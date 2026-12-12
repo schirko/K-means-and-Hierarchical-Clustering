@@ -1,0 +1,135 @@
+File: iowa_liquor_sales_2025_1262_rows.zip (653 MB zipped)
+Inside the zip:
+  iowa_liquor_sales_2025_1262_rows_part_0001.csv  (124 MB unzipped)
+  iowa_liquor_sales_2025_1262_rows_part_0002.csv  (155 MB unzipped)
+  iowa_liquor_sales_2025_1262_rows_part_0003.csv  (121 MB unzipped)
+  iowa_liquor_sales_2025_1262_rows_part_0004.csv  (137 MB unzipped)
+  iowa_liquor_sales_2025_1262_rows_part_0005.csv  (117 MB unzipped)
+Reading: iowa_liquor_sales_2025_1262_rows_part_0002.csv
+
+Rows: 719,323
+Columns: 23
+
+Column                                  Filled       Empty    Distinct  Example
+invoice_id                             719,323           0 over 50,000  INV-81161100028
+ordered_on                             719,323           0          88  2025-04-01
+store_no                               719,323           0       2,089  4364
+store_name                             719,323           0       2,085  KUM & GO #22 / GRINNELL
+store_address                          718,992         331       2,076  715 LANG CREEK AVE
+store_city                             718,992         331         469  GRINNELL
+store_zip_code                         718,992         331         504  50112
+county_fips_code                       718,992         331          99  19157
+county_name                            718,992         331          99  POWESHIEK
+category_code                          719,323           0          44  1081600
+category_name                          719,323           0          48  WHISKEY LIQUEUR
+vendor_number                          719,323           0         188  421
+vendor_name                            719,323           0         189  SAZERAC COMPANY  INC
+item_no                                719,323           0       3,621  64866
+im_desc                                719,323           0       2,988  FIREBALL CINNAMON WHISKEY
+pack                                   719,323           0          17  12
+bottle_volume_ml                       719,323           0          19  750
+state_bottle_cost                       85,875     633,448         698  
+state_bottle_retail                     85,875     633,448         698  
+sales_bottles                          719,323           0         207  2
+sales_dollars                          719,323           0       6,842  27
+sales_liters                           719,323           0         421  1.5
+sales_gallons                          719,323           0         412  0.39
+
+Smallest and largest text value in each column (dates and numbers are compared as text):
+  invoice_id                        INV-81122600001               RINV-05837000018
+  ordered_on                        2025-04-01                    2025-07-14
+  store_no                          010003                        9052
+  store_name                        173 CRAFT DISTILLERY (ET)     YESWAY STORE #1198 / SWEA CI
+  store_address                     1 HAWKEYE DR                  PO BOX 261  310 W DILLON
+  store_city                        ACKLEY                        ZWINGLE
+  store_zip_code                    50002                         57222
+  county_fips_code                  19001                         19197
+  county_name                       ADAIR                         WRIGHT
+  category_code                     1011100                       1901000
+  category_name                     100% AGAVE TEQUILA            WHITE RUM
+  vendor_number                     035                           989
+  vendor_name                       10TH MOUNTAIN WHISKEY AND SP  ZING ZANG, LLC
+  item_no                           10006                         999996
+  im_desc                           10TH MOUNTAIN AMERICAN SINGL  ZUBROWKA BISON GRASS VODKA
+  pack                              1                             9
+  bottle_volume_ml                  100                           800
+  state_bottle_cost                 0.97                          96.67
+  state_bottle_retail               1.46                          97.5
+  sales_bottles                     -1                            984
+  sales_dollars                     -10.13                        999.36
+  sales_liters                      -0.05                         990
+  sales_gallons                     -0.01                         99.85
+
+First three rows, one value per line:
+  Row 1
+    invoice_id: INV-81161100028
+    ordered_on: 2025-04-01
+    store_no: 4364
+    store_name: KUM & GO #22 / GRINNELL
+    store_address: 715 LANG CREEK AVE
+    store_city: GRINNELL
+    store_zip_code: 50112
+    county_fips_code: 19157
+    county_name: POWESHIEK
+    category_code: 1081600
+    category_name: WHISKEY LIQUEUR
+    vendor_number: 421
+    vendor_name: SAZERAC COMPANY  INC
+    item_no: 64866
+    im_desc: FIREBALL CINNAMON WHISKEY
+    pack: 12
+    bottle_volume_ml: 750
+    state_bottle_cost: 
+    state_bottle_retail: 
+    sales_bottles: 2
+    sales_dollars: 27
+    sales_liters: 1.5
+    sales_gallons: 0.39
+  Row 2
+    invoice_id: INV-81160900035
+    ordered_on: 2025-04-01
+    store_no: 010368
+    store_name: ROYAL LIQUOR AND SMOKE / GRINNELL
+    store_address: 229 WEST STREET
+    store_city: GRINNELL
+    store_zip_code: 50112
+    county_fips_code: 19157
+    county_name: POWESHIEK
+    category_code: 1081600
+    category_name: WHISKEY LIQUEUR
+    vendor_number: 421
+    vendor_name: SAZERAC COMPANY  INC
+    item_no: 64870
+    im_desc: FIREBALL CINNAMON WHISKEY
+    pack: 48
+    bottle_volume_ml: 100
+    state_bottle_cost: 
+    state_bottle_retail: 
+    sales_bottles: 48
+    sales_dollars: 72
+    sales_liters: 4.8
+    sales_gallons: 1.26
+  Row 3
+    invoice_id: INV-81161000016
+    ordered_on: 2025-04-01
+    store_no: 3888
+    store_name: WAL-MART 0647 / GRINNELL
+    store_address: 415 INDUSTRIAL AVE
+    store_city: GRINNELL
+    store_zip_code: 50112
+    county_fips_code: 19157
+    county_name: POWESHIEK
+    category_code: 1081600
+    category_name: WHISKEY LIQUEUR
+    vendor_number: 421
+    vendor_name: SAZERAC COMPANY  INC
+    item_no: 64868
+    im_desc: FIREBALL CINNAMON WHISKEY
+    pack: 6
+    bottle_volume_ml: 1750
+    state_bottle_cost: 
+    state_bottle_retail: 
+    sales_bottles: 6
+    sales_dollars: 144
+    sales_liters: 10.5
+    sales_gallons: 2.77
