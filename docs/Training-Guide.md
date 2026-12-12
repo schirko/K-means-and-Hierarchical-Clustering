@@ -39,7 +39,7 @@ This takes a few minutes the first time. It installs the exact versions listed i
 python -m pytest
 ```
 
-A good result ends with a line like `17 passed`. Any `failed` or `error` line means something is wrong: copy the output and check the Development Guide for the step that added the failing test.
+A good result ends with a line like `31 passed`. Any `failed` or `error` line means something is wrong: copy the output and check the Development Guide for the step that added the failing test.
 
 Run the tests for what changed after each change, and the full suite before each push.
 
@@ -56,15 +56,15 @@ Run the tests for what changed after each change, and the full suite before each
 
 ## Run a notebook in PyCharm
 
-1. In the Project panel on the left, open the `notebooks` folder and double-click `01-explore-and-prepare.ipynb`.
+1. In the Project panel on the left, open the `notebooks` folder and double-click a notebook. Run them in order: `01-explore-and-prepare.ipynb`, then `02-cluster-the-customers.ipynb`.
 2. If PyCharm asks which interpreter or Jupyter server to use, choose the project's `.venv` (the managed server is fine).
 3. Click **Run All** in the notebook toolbar (the double green arrow). The first run takes a little longer while the Jupyter server starts.
 4. Scroll down as it runs. Each code cell shows its result underneath, followed by the explanation.
 
 How to tell it worked:
 - No cell shows a red error.
-- Step 1 prints `Check against UCI's published figures: PASSED`.
-- Four charts appear: two sets of six histograms, a bar chart and a correlation grid.
+- Notebook 1: Step 1 prints `Check against UCI's published figures: PASSED`, and four charts appear (two sets of six histograms, a bar chart and a correlation grid).
+- Notebook 2: Step 1 prints `Number of groups the gap statistic rule picks: 2`, Step 2 lists 252 and 188 customers, and four charts appear (a panel of four, a scatter of dots, a tree and a stacked bar chart). Step 1 takes the longest, up to a minute, because it clusters the data several hundred times.
 
 If a cell fails with `ModuleNotFoundError`, the notebook is not using the `.venv` interpreter. Check Settings > Project > Python Interpreter, then restart the notebook's kernel.
 

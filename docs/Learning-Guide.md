@@ -22,6 +22,27 @@ Clustering sorts things into groups when nobody has told you what the groups are
 - After the log and scaling, all six categories count equally.
 - Grocery, Milk and Detergents_Paper rise and fall together. That looks like shops restocking shelves, as opposed to kitchens buying fresh and frozen food. Notebook 2 tests whether the clusters split that way.
 
+## What notebook 2 showed
+
+- The customers fall into two groups: 252 fresh-and-frozen buyers (mostly hotels, restaurants and cafes) and 188 shelf-goods buyers (mostly retailers). The smaller group brings in 58% of the spend.
+- Two different methods placed 90% of customers the same way, and the groups match the sales channel for 86% of customers without the method ever seeing it.
+- The groups overlap. They are two ends of a range, not two islands.
+
+## Four ways to judge the number of groups
+
+| Tool | Plain meaning | Its weakness |
+|---|---|---|
+| Spread removed (elbow) | How much tighter groups get when one more is added | The total always improves; only the size of each gain is informative |
+| Silhouette | Whether customers sit closer to their own group than the next one. -1 to 1; above 0.5 is clear separation, around 0.25 means overlap | Favours round, similar-sized groups |
+| Gap statistic | Whether the data is more tightly grouped than data with no groups would be | Depends on how the "no groups" data is made up |
+| Stability | Whether the same groups come back when the customer list is redrawn at random | Takes many runs; a stable grouping can still be unhelpful |
+
+No one of these settles it. The project uses all four and looks for agreement.
+
+## Linkage, in one paragraph
+
+Hierarchical clustering joins the two closest groups, over and over. "Closest" can mean nearest members (single), farthest members (complete), average distance (average), or least added scatter (Ward). On this data the first three mostly peel off isolated customers. Ward gives usable groups, because it has the same goal as k-means.
+
 ## Decisions so far
 
 | Decision | Why |
@@ -31,6 +52,9 @@ Clustering sorts things into groups when nobody has told you what the groups are
 | Phase 1 does the analysis properly instead of reproducing the 2020 assignment | The project is about the method, not the assignment |
 | Log first, then scale | Scaling a column that still has a long tail leaves the tail in place |
 | Channel and Region held out of clustering | Codes are not distances, and a held-out label is an outside check on the groups |
+| Two groups, not three | All four kinds of evidence agree on two; three does not come back reliably |
+| K-means as the working answer, Ward as the cross-check | K-means was more stable and gives a simple rule for placing new customers |
+| Groups named from what they buy, in code | Group numbers are arbitrary and can swap between runs |
 | The data file ships with the project | Works offline and gives the same result on every run; the licence allows it |
 | Three phases, small to large | Prove the method where it can be checked by hand before scaling up or building a product |
 | Data preparation lives in one tested function (`segmentation\prep.py`) | Preparation is the step most easily got wrong; one checked copy is used everywhere |

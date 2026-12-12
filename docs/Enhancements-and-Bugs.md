@@ -7,7 +7,7 @@ The one task list for this project. Numbers are never reused or changed.
 | # | Type | Description | Priority |
 |---|---|---|---|
 | 3 | Enhancement | Phase 1 notebook 1: explore and prepare the wholesale data (Milestone 3). Built and run in the build environment; run it in PyCharm on the project PC to close | High |
-| 4 | Enhancement | Phase 1 notebook 2: choose the number of groups, run k-means and hierarchical clustering, compare them, describe the groups (Milestone 4) | High |
+| 4 | Enhancement | Phase 1 notebook 2: choose the number of groups, run k-means and hierarchical clustering, compare them, describe the groups (Milestone 4). Built and run in the build environment; run it in PyCharm on the project PC to close | High |
 | 5 | Enhancement | Choose the Phase 2 transaction dataset and verify its licence (Milestone 5) | Medium |
 | 6 | Enhancement | Build customer features: recency, frequency, spend, location (Milestone 6) | Medium |
 | 7 | Enhancement | Method comparison and stability testing (Milestone 7) | Medium |
@@ -20,7 +20,8 @@ The one task list for this project. Numbers are never reused or changed.
 | 15 | Task | Decide what to do about the old Using-R repo: its files carry the author's name, and the project rule is to keep the name off public sites | Medium |
 | 19 | Task | Older commits in other public repositories (including the Using-R repo) may still carry the personal email address. Check each public repo and re-stamp where needed | Medium |
 | 20 | Task | The download path in segmentation\data.py has never been exercised, because the data file ships with the project. Test it once (rename the file, run the loader) or remove the download code | Low |
-| 21 | Task | After the log step, 18 customers (4%) stand out on the low side in at least one category. Check in notebook 2 whether they bend the clusters | Medium |
+| 22 | Enhancement | Re-test the three-group view (big all-round buyers versus shelf goods only) on the larger Phase 2 data; on 440 customers it is plausible but not stable enough to act on | Medium |
+| 23 | Enhancement | Record each customer's distance from the border between groups, so border customers can be flagged instead of forced into a group | Low |
 
 ## Closed
 
@@ -32,3 +33,4 @@ The one task list for this project. Numbers are never reused or changed.
 | 17 | Task | Install the pinned packages and run the tests on the project PC (Python 3.14). Done: 14 tests collected, none failed. Closed 2026-12-12 | High |
 | 14 | Bug | Commits on the public repo carried a personal email address. Fixed: git now uses the GitHub noreply address, all commits were re-stamped and force-pushed, and a fresh clone was checked. Closed 2026-12-12 | High |
 | 18 | Task | Get the UCI wholesale data file into data\raw and commit it, so the project works offline. Done: file added and checked against UCI's published figures. Closed 2026-12-12 | Medium |
+| 21 | Task | Check whether the 18 customers who stand out after the log step bend the clusters. They do not: they split 8 and 10 across the two groups, and leaving them out moves 2 of the other 422 customers. Closed 2026-12-12 | Medium |

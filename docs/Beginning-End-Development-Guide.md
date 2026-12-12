@@ -156,6 +156,59 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 - All 17 tests passed. One of them runs `validate_wholesale` on the shipped data file.
 - Not yet checked: a run inside PyCharm on the project PC (item 3).
 
+### Step 8 — Notebook 2: cluster the customers (2026-12-12, Milestone 4)
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `notebooks\02-cluster-the-customers.ipynb` | The second notebook, eight steps |
+| `segmentation\cluster.py` | Tested helpers: `fit_kmeans`, `order_by_size`, `scan_k`, `gap_statistic`, `choose_k_from_gap`, `stability`, `agreement`, `profile_groups` |
+| `tests\test_cluster.py` | 14 tests, 31 in total |
+
+**The result.** Two groups.
+
+| Group | Customers | Share of spend | Typical annual spend |
+|---|---|---|---|
+| Fresh-and-frozen buyers | 252 (57%) | 42% | Fresh 10,348; Frozen 2,225; Grocery 2,406; Milk 1,871; Detergents_Paper 328 |
+| Shelf-goods buyers | 188 (43%) | 58% | Grocery 11,527; Milk 7,690; Detergents_Paper 4,495; Fresh 5,406 |
+
+**The evidence for two groups** (rule 3: several kinds of evidence).
+
+| Evidence | 2 groups | 3 groups | 4 groups |
+|---|---|---|---|
+| Spread removed by adding the group | 30% | 11% | 6% |
+| Silhouette | 0.29 | 0.26 | 0.19 |
+| Gap statistic rule | picks 2 | | |
+| Stability, typical redraw | 0.96 | 0.88 | 0.71 |
+| Stability, worst 5% of redraws | 0.70 | 0.34 | 0.37 |
+
+**The checks on the result.**
+
+| Check | Result |
+|---|---|
+| Second method (Ward hierarchical) | Same group for 396 of 440 customers (90%) |
+| Held-out label (sales channel) | Group matches channel for 378 of 440 (86%). 97% of fresh-and-frozen buyers are hotels, restaurants or cafes; 94% of retailers are shelf-goods buyers |
+| Unusual customers left out | 2 of the other 422 change group. Closes Enhancements-and-Bugs.md item 21 |
+| Ward dendrogram | The last join (height 35.2) is the tallest step; the one before is 24.5 |
+
+**Decisions.**
+- **Two groups, with k-means as the working answer.** K-means was the more stable method, and "nearest centre" gives a simple rule for placing a new customer later.
+- **Ward linkage for the hierarchical method.** Single, average and complete linkage split off a few isolated customers (439/1, 438/2, 402/38) instead of dividing the list. The notebook shows all four and names each exactly (rule 4).
+- **Groups are named in code from what they buy**, not from a group number, because k-means numbers its groups arbitrarily. `fit_kmeans` also renumbers groups largest first so runs are repeatable.
+- **Stability is measured by resampling**: 100 random redraws of the customer list, each clustered from scratch and scored against the full-data grouping with the adjusted Rand score.
+- **The gap statistic is written in the project** (`gap_statistic`), because scikit-learn does not provide one. It follows the 2001 paper by Tibshirani, Walther and Hastie, and is tested on made-up data with a known number of groups and on data with none.
+- **Three groups is reported as a secondary view only.** It reads sensibly (the shelf-goods group divides into big all-round buyers and shelf-goods-only buyers), but one redraw in twenty matches it poorly. It is carried to Phase 2 as item 22.
+
+**Limits recorded in the notebook.** A silhouette of 0.29 means the groups overlap: about one customer in ten sits near the border. The data is one distributor, one year, in unnamed money units, with nothing on margin, order frequency or location.
+
+**How it was checked.**
+- The notebook was run from a clean start in the build environment and finished without errors, in about 15 seconds.
+- Every figure quoted in the notebook's text was compared with the output of its code cell. Four were wrong in the first draft (the dendrogram heights, one share of spend, one ratio and one description of the gap chart) and were corrected.
+- Each chart was opened and looked at. Three had labels or legends overlapping other marks and were fixed.
+- All 31 tests passed.
+- Not yet checked: a run inside PyCharm on the project PC (items 3 and 4).
+
 ## 5. Change log
 
 | Date | Change |
@@ -168,6 +221,7 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 | 2026-12-12 | Commit email switched to the GitHub noreply address; history re-stamped and force-pushed; Milestone 2 closed |
 | 2026-12-12 | Phase 1 direction changed: no reproduction of the 2020 assignment; Milestones 3 and 4 reworded |
 | 2026-12-12 | Notebook 1, data file, data README, chart style module and data check added; 17 tests |
+| 2026-12-12 | Notebook 2 and clustering helpers added; Phase 1 result: two groups; 31 tests |
 
 ---
 IntelliDec LLC
