@@ -6,7 +6,6 @@ The one task list for this project. Numbers are never reused or changed.
 
 | # | Type | Description | Priority |
 |---|---|---|---|
-| 5 | Enhancement | Choose the Phase 2 transaction dataset and verify its licence (Milestone 5). Research done 2026-12-12; Iowa Liquor Sales recommended; awaiting the owner's decision | Medium |
 | 6 | Enhancement | Build customer features: recency, frequency, spend, location (Milestone 6) | Medium |
 | 7 | Enhancement | Method comparison and stability testing (Milestone 7) | Medium |
 | 8 | Enhancement | Segment profiles and maps written up (Milestone 8) | Medium |
@@ -20,10 +19,9 @@ The one task list for this project. Numbers are never reused or changed.
 | 22 | Enhancement | Re-test the three-group view (big all-round buyers versus shelf goods only) on the larger Phase 2 data; on 440 customers it is plausible but not stable enough to act on | Medium |
 | 23 | Enhancement | Record each customer's distance from the border between groups, so border customers can be flagged instead of forced into a group | Low |
 | 24 | Task | The notebooks stored in the repo hold results from the build environment (Python 3.13). After a run on the project PC, commit the notebooks so the stored results come from Python 3.14 | Low |
-| 25 | Task | If Iowa Liquor Sales is chosen: download one year, then confirm the column list (store location in particular), the number of rows and the number of stores. None of the three could be read from the official pages on 2026-12-12 | High |
-| 26 | Task | Decide the tool's audience: small wholesale distributors (recommended in Market-Research.md) or any small business | High |
-| 27 | Task | Decide the three or four questions the tool answers, before building Phase 2, so Phase 2 builds what those questions need | High |
+| 25 | Task | Iowa Liquor Sales 2025 is downloaded (a 653 MB zip in data\raw). Run scripts\inspect_iowa.py, then confirm from data\iowa-summary.txt the column list (store location in particular), the number of rows and the number of stores | High |
 | 28 | Task | Talk to three to five small wholesale distributors about how they sort customers today and whether they can export sales data, before Phase 3 | Medium |
+| 29 | Task | Find out which other states publish store-level wholesale sales data, as a second test of the tool away from Iowa | Low |
 
 ## Closed
 
@@ -39,3 +37,6 @@ The one task list for this project. Numbers are never reused or changed.
 | 3 | Enhancement | Phase 1 notebook 1: explore and prepare the wholesale data, with a background section on the two methods (Milestone 3). Closed 2026-12-12 | High |
 | 4 | Enhancement | Phase 1 notebook 2: choose the number of groups, run k-means and hierarchical clustering, compare them, describe the groups (Milestone 4). Closed 2026-12-12 | High |
 | 13 | Task | Confirm the Olist dataset licence. A course site and an OpenML listing both give it as CC BY-NC-SA 4.0 (non-commercial); the Kaggle page itself could not be read. Treated as non-commercial and ruled out for Phase 2. Closed 2026-12-12 | Medium |
+| 5 | Enhancement | Choose the Phase 2 transaction dataset and verify its licence (Milestone 5). Iowa Liquor Sales chosen, licence CC BY 4.0. Closed 2026-12-12 | Medium |
+| 26 | Task | Decide the tool's audience. Decided: small wholesale distributors. Closed 2026-12-12 | High |
+| 27 | Task | Decide the questions the tool answers. Four approved, with question 2 (slipping away) built first; see Tool-Design.md. Closed 2026-12-12 | High |

@@ -1,0 +1,56 @@
+# Tool Design — Customer Segmentation Tool for Small Wholesale Distributors
+
+**Status:** the audience, design rules, four questions and build order were approved by the owner on 2026-12-12. Nothing here is built. This document is filled in as decisions are made and becomes the Milestone 9 design.
+
+## Who it is for (decided 2026-12-12)
+
+A small wholesale distributor: sells to other businesses, keeps invoices in an accounting or ERP system, has no data analyst on staff, and is too small for the analytics suites built for mid-market distributors. The reasoning is in Market-Research.md.
+
+## Design rules (decided 2026-12-12)
+
+1. **Works on the user's own sales file.** The tool is not tied to any state, product or dataset. Iowa Liquor Sales is practice and test data only.
+2. **Nothing may depend on Iowa.** No Iowa county lists, licence types or product codes in the tool's logic. Location features use what any US business has (zip code, or latitude and longitude) and public data that covers every state.
+3. **Every answer says how far it can be trusted.** Stability, agreement between methods and border customers are shown, not hidden. This comes from Phase 1.
+4. **Plain language first.** Each result is explained the way the notebooks explain theirs: how to read it, what it means, what to do next.
+
+## The questions the tool answers (approved 2026-12-12)
+
+| # | Question in the user's words | What the tool shows | What it needs in the sales file |
+|---|---|---|---|
+| 1 | Which of my customers buy alike? | Groups of customers by what they buy, each described in money and named by its buying pattern | Customer, product or category, amount |
+| 2 | Which customers are slipping away? | Customers buying less often or less in total than their own past pattern, largest accounts first | Customer, date, amount |
+| 3 | Which customers do not fit their label? | Customers whose account type says one thing and whose buying says another (Phase 1 found 54 of these among 440) | Customer, product or category, amount, plus an account type |
+| 4 | Where is each group? | A map of customers coloured by group, and which groups cluster in which areas | Customer, plus zip code or address |
+
+**Running through all four: how sure is this?** Each group carries a confidence note, and customers near a border between groups are listed as "could go either way".
+
+## Minimum sales file
+
+One row per invoice line, or per invoice, with at least:
+
+| Column | Required | Used for |
+|---|---|---|
+| Customer name or number | Yes | Everything |
+| Date | Yes | Question 2 |
+| Amount | Yes | Everything |
+| Product or product category | For questions 1 and 3 | What they buy |
+| Customer type (the user's own label) | For question 3 | Label check |
+| Zip code or address | For question 4 | Map |
+
+The tool should run with only the required columns and switch each question on as its column is present.
+
+## Build order (approved 2026-12-12)
+
+1. **Question 2, slipping away.** First, because a sales manager can act on it the same day.
+2. **Question 1, buy alike.** The Phase 1 method, on the larger data.
+3. **Question 3, label check.**
+4. **Question 4, where.**
+
+The owner reviewed the four questions and found nothing missing.
+
+## Not decided yet
+
+Pricing, hosting, how files are uploaded and protected, whether data is stored at all, and the name. These belong to Milestone 9.
+
+---
+IntelliDec LLC

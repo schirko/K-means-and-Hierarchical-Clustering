@@ -26,3 +26,6 @@ Thumbs.db
 
 # College R original (kept locally for reference; lives in the old repo)
 r-original/
+
+# Large downloaded data (too big for GitHub; see data/README.md for how to get it)
+data/raw/iowa*

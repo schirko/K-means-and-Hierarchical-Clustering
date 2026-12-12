@@ -305,6 +305,43 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 
 **Status.** These are recommendations awaiting the owner's decision (Enhancements-and-Bugs.md items 26 to 28).
 
+### Step 13 — Audience, dataset and draft tool questions decided (2026-12-12)
+
+**Decisions by the owner.**
+1. The tool is for small wholesale distributors.
+2. Phase 2 starts with Iowa Liquor Sales. Milestone 5 is Done: dataset chosen, licence CC BY 4.0 per the data.gov catalogue.
+3. Claude drafts the questions the tool answers, for the owner to edit.
+
+**A question the owner raised: will the tool depend on Iowa?** No, and that is now a design rule. The tool works on the user's own sales file from any state. Iowa is practice and test data, chosen because the state acts as the wholesaler there and publishes what each store buys. Nothing Iowa-specific may enter the tool's logic, and location features must use what any US business has (zip code or coordinates). Finding a second state's data as a further test is logged as item 29.
+
+**What was drafted.** Tool-Design.md, with four questions: which customers buy alike, which are slipping away, which do not fit their label, and where each group is. A confidence note runs through all four. It also lists the minimum sales file. It is a draft awaiting the owner's edits (item 27).
+
+**What was changed.**
+- `.gitignore` now excludes `data\raw\iowa-*.csv`. A year of this data is expected to be too large for GitHub, which rejects files over 100 MB. The file size is not yet known.
+- `data\README.md` gained a section on the Iowa data: source, licence and how to download it.
+- Learning-Guide.md gained plain-language notes on RFM and Klaviyo, two terms from the market research.
+
+**Next.** The owner downloads the 2025 file (item 25). The build environment cannot reach the state's site.
+
+### Step 14 — Tool questions approved; Iowa file downloaded (2026-12-12)
+
+**Decisions by the owner.** The four questions in Tool-Design.md are approved with nothing added, and question 2 (which customers are slipping away) is built first. This closes item 27.
+
+**The download.** The owner downloaded the 2025 file from the Iowa Data Hub. It arrived as `iowa_liquor_sales_2025_1262_rows.zip`, 653 MB, in `data\raw`.
+
+**Two things that did not match what was expected, and the fixes.**
+
+| Expected | What happened | Fix |
+|---|---|---|
+| A `.csv` file named `iowa-liquor-sales-2025.csv` | A `.zip` with the state's own file name, using underscores | `.gitignore` now excludes `data/raw/iowa*`, which covers any Iowa download whatever its name or type. The earlier rule (`iowa-*.csv`) would not have matched, and `git add data` would have tried to commit a 653 MB file |
+| The file could be read from the build environment | It is larger than the 400 MB that can be copied there | `scripts\inspect_iowa.py` summarizes the file on the project PC and writes a small text file, `data\iowa-summary.txt`, that can be read and committed |
+
+**About the script.** It finds the Iowa file in `data\raw` (zip or csv), reads it 200,000 rows at a time so memory stays low, and reports: what is inside the zip, the number of rows, and for every column how many values are filled, how many are empty, how many distinct values there are, the smallest and largest value, and an example. It reads everything as text and changes nothing.
+
+**How it was checked.** The script was run in the build environment on a made-up zip of 450,000 rows with a second file inside it and deliberately empty values. Row count, distinct store count (2,000) and empty counts matched what was put in. It has not yet run on the real file.
+
+**A slip to record.** The push that followed the last set of doc changes went to a different project: its output showed the branch `master`, and this repository uses `main`. The local history of this project confirmed no new commit here. Those doc changes are included in the next commit.
+
 ## 5. Change log
 
 | Date | Change |
@@ -322,6 +359,8 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 | 2026-12-12 | Milestones 3 and 4 closed; Phase 1 complete |
 | 2026-12-12 | Phase 2 dataset research recorded; Iowa Liquor Sales recommended |
 | 2026-12-12 | Goal and how it was set recorded; Market-Research.md added |
+| 2026-12-12 | Audience and Phase 2 dataset decided; Milestone 5 closed; Tool-Design.md drafted; .gitignore excludes the Iowa download |
+| 2026-12-12 | Tool questions approved; Iowa 2025 file downloaded; inspect script added; .gitignore rule widened to data/raw/iowa* |
 
 ---
 IntelliDec LLC

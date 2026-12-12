@@ -49,6 +49,12 @@ Hierarchical clustering joins the two closest groups, over and over. "Closest" c
 
 A general tool that turns an uploaded file into customer groups already exists and is nearly free. Tools for wholesale distributors exist too, built for larger companies. The recommended place for this project's tool is in between: small wholesale distributors. Whether they want it has not been tested. See Market-Research.md.
 
+## Two terms from the market research
+
+**RFM** stands for recency, frequency and monetary value: how recently a customer last bought, how often they buy, and how much they spend. Scoring customers on those three is the oldest and simplest way to sort them, and most of the cheap segmentation tools are built on it. It describes how much and how often someone buys. It says nothing about what they buy, which is what Phase 1's groups are based on. Phase 2 uses both.
+
+**Klaviyo** is an email and text-message marketing platform for online shops. It appears in the research because it sells RFM analysis as an add-on, which shows that segmentation for online shops is already well served.
+
 ## Decisions so far
 
 | Decision | Why |
@@ -58,6 +64,8 @@ A general tool that turns an uploaded file into customer groups already exists a
 | Phase 1 does the analysis properly instead of reproducing the 2020 assignment | The project is about the method, not the assignment |
 | Log first, then scale | Scaling a column that still has a long tail leaves the tail in place |
 | Channel and Region held out of clustering | Codes are not distances, and a held-out label is an outside check on the groups |
+| The tool is for small wholesale distributors | A general upload-and-segment tool already exists and is nearly free; small distributors sit between those and the suites built for larger ones |
+| The tool must not depend on any one state or dataset | It runs on the user's own sales file; Iowa is test data |
 | Two groups, not three | All four kinds of evidence agree on two; three does not come back reliably |
 | K-means as the working answer, Ward as the cross-check | K-means was more stable and gives a simple rule for placing new customers |
 | Groups named from what they buy, in code | Group numbers are arbitrary and can swap between runs |
