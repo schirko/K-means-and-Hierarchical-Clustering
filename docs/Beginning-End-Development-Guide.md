@@ -235,6 +235,14 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 - Both pictures were opened and looked at. Panel titles that ran into each other were put on two lines.
 - All 31 tests passed.
 
+### Step 10 — Phase 1 closed (2026-12-12)
+
+**What was confirmed.** Both notebooks were run in PyCharm on the project PC (Python 3.14.7) by the project owner, who reported that they ran. With that, Milestones 3 and 4 are Done and Phase 1 is complete.
+
+**What that confirmation does and does not cover.** The build environment ran both notebooks cleanly on Python 3.13 and all 31 tests pass there and on a fresh clone of the repository. The run on the project PC is confirmed by report, not by output seen in the build environment: the notebook files in the repository still hold the results from the build run. Enhancements-and-Bugs.md item 24 tracks committing a copy with results from the project PC.
+
+**Phase 1 in one paragraph.** 440 wholesale customers were prepared (log, then scale), and four kinds of evidence agreed on two groups: 252 fresh-and-frozen buyers and 188 shelf-goods buyers. K-means and Ward hierarchical clustering agree on 90% of customers, the groups match the held-out sales channel for 86%, and the result is stable under resampling. The groups overlap, and that limit is stated in the notebook.
+
 ## 5. Change log
 
 | Date | Change |
@@ -249,6 +257,7 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 | 2026-12-12 | Notebook 1, data file, data README, chart style module and data check added; 17 tests |
 | 2026-12-12 | Notebook 2 and clustering helpers added; Phase 1 result: two groups; 31 tests |
 | 2026-12-12 | Background section on k-means and hierarchical clustering added to notebook 1 |
+| 2026-12-12 | Milestones 3 and 4 closed; Phase 1 complete |
 
 ---
 IntelliDec LLC

@@ -4,14 +4,14 @@
 
 - **Status:** In Progress
 - **Updated:** 2026-12-12
-- **Summary:** Both Phase 1 notebooks are built and tested, with a two-group result; Milestones 3 and 4 close once the notebooks run on the project PC.
+- **Summary:** Phase 1 is complete with a two-group result; next is choosing the Phase 2 transaction dataset and confirming its licence.
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|
 | 1 | Project setup: new GitHub repo connected, .gitignore, docs folder | Done | — | 2026-12-11 |
 | 2 | Python environment: requirements.txt, tests folder, first passing test | Done | — | 2026-12-12 |
-| 3 | Phase 1: data explored and prepared (notebook 1) | In Progress | — | — |
-| 4 | Phase 1: number of groups chosen, k-means and hierarchical clustering compared, groups described (notebook 2) | In Progress | — | — |
+| 3 | Phase 1: data explored and prepared (notebook 1) | Done | — | 2026-12-12 |
+| 4 | Phase 1: number of groups chosen, k-means and hierarchical clustering compared, groups described (notebook 2) | Done | — | 2026-12-12 |
 | 5 | Phase 2: transaction dataset chosen and its licence verified | Planned | — | — |
 | 6 | Phase 2: customer features built (recency, frequency, spend, location) | Planned | — | — |
 | 7 | Phase 2: method comparison and stability testing | Planned | — | — |

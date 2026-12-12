@@ -6,7 +6,7 @@ Customer segmentation with k-means and hierarchical clustering, built in three p
 
 | Phase | What it delivers | Status |
 |---|---|---|
-| 1 | 440 wholesale customers segmented step by step: data preparation, choice of the number of groups, two clustering methods compared, groups described in business terms | In progress |
+| 1 | 440 wholesale customers segmented step by step: data preparation, choice of the number of groups, two clustering methods compared, groups described in business terms | Done |
 | 2 | Segmentation of real transaction data, with a geographic angle, more methods and stability testing | Planned |
 | 3 | A customer segmentation tool: upload a sales file, get segments explained in plain language | Planned |
 

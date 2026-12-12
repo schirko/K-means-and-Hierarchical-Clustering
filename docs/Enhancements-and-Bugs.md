@@ -6,8 +6,6 @@ The one task list for this project. Numbers are never reused or changed.
 
 | # | Type | Description | Priority |
 |---|---|---|---|
-| 3 | Enhancement | Phase 1 notebook 1: explore and prepare the wholesale data (Milestone 3). Built and run in the build environment; run it in PyCharm on the project PC to close | High |
-| 4 | Enhancement | Phase 1 notebook 2: choose the number of groups, run k-means and hierarchical clustering, compare them, describe the groups (Milestone 4). Built and run in the build environment; run it in PyCharm on the project PC to close | High |
 | 5 | Enhancement | Choose the Phase 2 transaction dataset and verify its licence (Milestone 5) | Medium |
 | 6 | Enhancement | Build customer features: recency, frequency, spend, location (Milestone 6) | Medium |
 | 7 | Enhancement | Method comparison and stability testing (Milestone 7) | Medium |
@@ -22,6 +20,7 @@ The one task list for this project. Numbers are never reused or changed.
 | 20 | Task | The download path in segmentation\data.py has never been exercised, because the data file ships with the project. Test it once (rename the file, run the loader) or remove the download code | Low |
 | 22 | Enhancement | Re-test the three-group view (big all-round buyers versus shelf goods only) on the larger Phase 2 data; on 440 customers it is plausible but not stable enough to act on | Medium |
 | 23 | Enhancement | Record each customer's distance from the border between groups, so border customers can be flagged instead of forced into a group | Low |
+| 24 | Task | The notebooks stored in the repo hold results from the build environment (Python 3.13). After a run on the project PC, commit the notebooks so the stored results come from Python 3.14 | Low |
 
 ## Closed
 
@@ -34,3 +33,5 @@ The one task list for this project. Numbers are never reused or changed.
 | 14 | Bug | Commits on the public repo carried a personal email address. Fixed: git now uses the GitHub noreply address, all commits were re-stamped and force-pushed, and a fresh clone was checked. Closed 2026-12-12 | High |
 | 18 | Task | Get the UCI wholesale data file into data\raw and commit it, so the project works offline. Done: file added and checked against UCI's published figures. Closed 2026-12-12 | Medium |
 | 21 | Task | Check whether the 18 customers who stand out after the log step bend the clusters. They do not: they split 8 and 10 across the two groups, and leaving them out moves 2 of the other 422 customers. Closed 2026-12-12 | Medium |
+| 3 | Enhancement | Phase 1 notebook 1: explore and prepare the wholesale data, with a background section on the two methods (Milestone 3). Closed 2026-12-12 | High |
+| 4 | Enhancement | Phase 1 notebook 2: choose the number of groups, run k-means and hierarchical clustering, compare them, describe the groups (Milestone 4). Closed 2026-12-12 | High |
