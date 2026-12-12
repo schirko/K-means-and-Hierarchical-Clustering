@@ -45,6 +45,10 @@ No one of these settles it. The project uses all four and looks for agreement.
 
 Hierarchical clustering joins the two closest groups, over and over. "Closest" can mean nearest members (single), farthest members (complete), average distance (average), or least added scatter (Ward). On this data the first three mostly peel off isolated customers. Ward gives usable groups, because it has the same goal as k-means.
 
+## Where the tool fits in the market
+
+A general tool that turns an uploaded file into customer groups already exists and is nearly free. Tools for wholesale distributors exist too, built for larger companies. The recommended place for this project's tool is in between: small wholesale distributors. Whether they want it has not been tested. See Market-Research.md.
+
 ## Decisions so far
 
 | Decision | Why |

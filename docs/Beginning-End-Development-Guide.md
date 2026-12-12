@@ -6,6 +6,15 @@ The main record of this project: every step, what was built, why, and how it was
 
 Build a customer segmentation project around k-means and hierarchical clustering that serves three goals: learning, a professional portfolio piece, and a business product under IntelliDec LLC. The idea began as a 2020 graduate-school assignment on the same dataset. This project is a fresh build that does the analysis properly; it does not reproduce the assignment.
 
+### The goal, stated plainly
+
+Build a customer segmentation tool: a small business uploads its sales records and gets back its customers sorted into groups, each described in plain language with suggested actions. The three phases are the route to it. Phase 1 proves the method on a small dataset where the answer can be checked. Phase 2 applies it to real transactions over time, with locations. Phase 3 builds the tool on that tested pipeline.
+
+### How the goal was set, and two cautions (recorded 2026-12-12)
+
+- **The goal began as a proposal from Claude.** The owner asked how to make an earlier assignment into a much bigger project. Claude proposed the three phases ending in a tool, and the owner agreed. On 2026-12-12 the owner was asked directly whether the tool should stay as the end point, and confirmed that it does.
+- **The business case was thin.** Until 2026-12-12 nothing recorded who would use the tool, what they would pay for, or what it would do better than existing products. The owner asked for that to be researched before the Phase 2 dataset is chosen. The result is in Market-Research.md and summarized in Step 12.
+
 ## 2. Starting point and working rules
 
 **The data for Phase 1.** The UCI Wholesale Customers dataset: 440 customers of a wholesale distributor in Portugal, with annual spending in six product categories (Fresh, Milk, Grocery, Frozen, Detergents_Paper, Delicassen) plus Channel and Region labels. It is small enough that results can be checked by hand.
@@ -243,6 +252,59 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 
 **Phase 1 in one paragraph.** 440 wholesale customers were prepared (log, then scale), and four kinds of evidence agreed on two groups: 252 fresh-and-frozen buyers and 188 shelf-goods buyers. K-means and Ward hierarchical clustering agree on 90% of customers, the groups match the held-out sales channel for 86%, and the result is stable under resampling. The groups overlap, and that limit is stated in the notebook.
 
+### Step 11 — Phase 2 dataset research (2026-12-12, Milestone 5)
+
+**What we were looking for.** A dataset of real transactions for Phase 2 that meets four tests: a licence that allows commercial use (so it could sit inside a paid product), customers who buy repeatedly (so buying behaviour over time can be measured), customer locations (for the geographic angle), and more customers than Phase 1's 440.
+
+**What was compared.** Sources were read on 2026-12-12.
+
+| Dataset | Licence | Commercial use | Repeat buying | Location | Size |
+|---|---|---|---|---|---|
+| Iowa Liquor Sales (State of Iowa) | CC BY 4.0, per the data.gov catalogue entries | Yes, with credit | Yes: stores reorder continuously, 2012 to the present | Store address, city, zip, county, and a store location field (per a 2015 write-up; not confirmed on the official page) | Not shown on the official pages |
+| Online Retail II (UCI) | CC BY 4.0, per the UCI page | Yes, with credit | Yes: two years, many customers are wholesalers | Country only | 1,067,371 rows |
+| Olist Brazilian E-Commerce (Kaggle) | CC BY-NC-SA 4.0, per a course site and an OpenML listing; Kaggle page not readable | No | Believed weak: most customers appear once (from prior knowledge, not checked) | Zip code coordinates | About 100,000 orders |
+| Instacart 2017 | Instacart's own terms | No: "non-commercial purposes" only | Yes | None | About 3 million orders, 200,000 users |
+
+**Recommendation: Iowa Liquor Sales.**
+- It is the only candidate that passes the licence, repeat-buying and location tests together.
+- It has the same shape as Phase 1: a wholesaler (here the state) selling to business customers (the stores). The tested Phase 1 steps carry over directly.
+- It is still being updated, so Phase 3 could run on current data.
+- It connects to the supply chain and mapping work in other projects.
+
+**Its weaknesses, stated plainly.**
+- The customers are stores, and there are believed to be a few thousand of them, not tens of thousands. That is several times Phase 1, with far more transactions per customer, but it is fewer customers than the plan first said. The exact count is unconfirmed (item 25).
+- One product family (spirits), so "what they buy" means types of spirits, price levels and bottle sizes.
+- The full file is large. Phase 2 would start with one or two years.
+- The column list and row count could not be read from the official pages today. The first task after a decision is to download one year and confirm them (item 25).
+
+**Runner-up: Online Retail II.** Same licence, confirmed size, and a good second test for the Phase 3 tool on a different kind of business. It was not chosen as the main dataset because location is country only and it is very widely used in tutorials.
+
+**Ruled out.** Olist and Instacart, on licence. This closes Enhancements-and-Bugs.md item 13.
+
+**Status.** Milestone 5 is In Progress until the owner decides.
+
+### Step 12 — Goal confirmed and market researched (2026-12-12)
+
+**Decisions by the owner.**
+1. The segmentation tool stays as the end point of the project.
+2. Research who would use it and what is already on the market, before choosing the Phase 2 dataset.
+
+**What the research found** (full detail and sources in Market-Research.md).
+- A general "upload a file, get customer segments" tool already exists. One listed product does it with k-means, DBSCAN or an RFM template and exports plain-English rules, free up to about 5,000 rows and from EUR 9.99 a month above that.
+- Cheap tools are aimed at online shops and marketing. Segmentation is also built into platforms such as Klaviyo (an add-on from USD 100 a month) and Shopify apps (USD 19 to 49 a month).
+- Analytics suites for wholesale distributors exist, aimed at mid-market companies, connected to ERP systems, with unpublished prices and set-up measured in months.
+- Small wholesale distributors appear to sit between the two. There are hundreds of thousands of wholesale businesses in the US, mostly very small; sources disagree on the count.
+
+**What was recommended.**
+1. Narrow the tool to small wholesale distributors, not any small business.
+2. Keep Iowa Liquor Sales as the Phase 2 dataset; a wholesaler selling to stores matches that audience.
+3. Decide which questions the tool answers before building Phase 2.
+4. Talk to three to five small distributors before Phase 3.
+
+**What is not known.** Whether anyone wants the tool. No potential user has been asked. The demand argument is reasoning from which products exist, not evidence from buyers.
+
+**Status.** These are recommendations awaiting the owner's decision (Enhancements-and-Bugs.md items 26 to 28).
+
 ## 5. Change log
 
 | Date | Change |
@@ -258,6 +320,8 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 | 2026-12-12 | Notebook 2 and clustering helpers added; Phase 1 result: two groups; 31 tests |
 | 2026-12-12 | Background section on k-means and hierarchical clustering added to notebook 1 |
 | 2026-12-12 | Milestones 3 and 4 closed; Phase 1 complete |
+| 2026-12-12 | Phase 2 dataset research recorded; Iowa Liquor Sales recommended |
+| 2026-12-12 | Goal and how it was set recorded; Market-Research.md added |
 
 ---
 IntelliDec LLC
