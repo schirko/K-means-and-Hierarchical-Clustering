@@ -209,6 +209,32 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 - All 31 tests passed.
 - Not yet checked: a run inside PyCharm on the project PC (items 3 and 4).
 
+### Step 9 — Background section added to notebook 1 (2026-12-12)
+
+**Why.** Notebook 1 went straight into the data. A reader who has not met clustering before had nothing explaining what k-means and hierarchical clustering are, so the reason for preparing the data had no context.
+
+**What was added.** A "Background" section after the setup step and before Step 1, in five parts:
+
+| Part | Content |
+|---|---|
+| The problem they solve | What clustering is, why there is no right answer to check against (unsupervised learning), and why everything rests on distance |
+| K-means | The assign-and-move loop, with a four-panel picture of it correcting a bad start on 14 made-up shops |
+| Hierarchical clustering | Joining the closest groups, with seven made-up shops shown as points and as a dendrogram |
+| The two side by side | A table comparing direction, number of groups, output, repeatability, weaknesses, speed and best use |
+| What they share | Both see only distances, which is why data preparation gets its own notebook |
+
+**Decisions.**
+- **Made-up examples, labelled as made-up in the chart titles and the text.** Six-dimensional data cannot be drawn, and a small two-measure example lets the steps be followed by eye. The label keeps anyone from mistaking them for project results.
+- **The k-means example computes its own steps** (assign, move, assign) in the notebook, so the picture is the method running, not a drawing of it. It also prints whether the groups stopped changing.
+- **The start in the k-means example is deliberately poor**, so the first assignment is visibly wrong for four shops and the correction can be seen.
+
+**How it was checked.**
+- The notebook was re-run from a clean start with no errors; it now has 38 cells and six charts.
+- The first choice of starting centres left one centre with no shops at all. It was replaced, and the printed check confirms the groups stop changing after the second round.
+- The description of the dendrogram was compared with the join heights the code produces (A with B at 0.58, D with E at 0.64, C at 1.68, F at 1.94, G at 3.27, the final join at 8.97).
+- Both pictures were opened and looked at. Panel titles that ran into each other were put on two lines.
+- All 31 tests passed.
+
 ## 5. Change log
 
 | Date | Change |
@@ -222,6 +248,7 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 | 2026-12-12 | Phase 1 direction changed: no reproduction of the 2020 assignment; Milestones 3 and 4 reworded |
 | 2026-12-12 | Notebook 1, data file, data README, chart style module and data check added; 17 tests |
 | 2026-12-12 | Notebook 2 and clustering helpers added; Phase 1 result: two groups; 31 tests |
+| 2026-12-12 | Background section on k-means and hierarchical clustering added to notebook 1 |
 
 ---
 IntelliDec LLC

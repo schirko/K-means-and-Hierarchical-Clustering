@@ -9,6 +9,8 @@ Clustering sorts things into groups when nobody has told you what the groups are
 - **K-means** picks a number of groups (k), places a centre for each, and moves the centres until each customer sits with its nearest centre.
 - **Hierarchical clustering** starts with every customer alone and keeps joining the two closest groups until there is one. The result is a tree (a dendrogram) that can be cut at any height to get any number of groups.
 
+For a fuller explanation with pictures, see the Background section at the top of notebook 1.
+
 ## Three ideas this project leans on
 
 1. **Scale matters.** Both methods work on distance. If one column runs to 100,000 and another to 1,000, the big column decides everything. Scaling puts columns on equal footing.  An easy mistake is to scale a copy of the data and then run the model on the original; the project guards against it by preparing data in one tested function.

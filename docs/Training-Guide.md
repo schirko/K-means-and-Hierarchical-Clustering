@@ -63,7 +63,7 @@ Run the tests for what changed after each change, and the full suite before each
 
 How to tell it worked:
 - No cell shows a red error.
-- Notebook 1: Step 1 prints `Check against UCI's published figures: PASSED`, and four charts appear (two sets of six histograms, a bar chart and a correlation grid).
+- Notebook 1: Step 1 prints `Check against UCI's published figures: PASSED`, and six charts appear (two explaining the methods on made-up shops, then two sets of six histograms, a bar chart and a correlation grid).
 - Notebook 2: Step 1 prints `Number of groups the gap statistic rule picks: 2`, Step 2 lists 252 and 188 customers, and four charts appear (a panel of four, a scatter of dots, a tree and a stacked bar chart). Step 1 takes the longest, up to a minute, because it clusters the data several hundred times.
 
 If a cell fails with `ModuleNotFoundError`, the notebook is not using the `.venv` interpreter. Check Settings > Project > Python Interpreter, then restart the notebook's kernel.

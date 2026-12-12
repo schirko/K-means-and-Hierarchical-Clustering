@@ -29,7 +29,7 @@ The limit: the groups overlap (silhouette 0.29). About one customer in ten sits 
 
 | Notebook | What it covers |
 |---|---|
-| [01-explore-and-prepare](notebooks/01-explore-and-prepare.ipynb) | The data, the two things that would distort clustering, and how they are fixed |
+| [01-explore-and-prepare](notebooks/01-explore-and-prepare.ipynb) | What k-means and hierarchical clustering are, then the data, the two things that would distort clustering, and how they are fixed |
 | [02-cluster-the-customers](notebooks/02-cluster-the-customers.ipynb) | How many groups the data supports, k-means and hierarchical clustering compared, the groups described and checked |
 
 Each step in a notebook follows the same pattern: what we are looking for, the code and its result, how to read it, what it means, and what's next and why.
