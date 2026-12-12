@@ -48,6 +48,15 @@ The tool should run with only the required columns and switch each question on a
 
 The owner reviewed the four questions and found nothing missing.
 
+## What the Iowa test data can and cannot exercise (2026-12-12)
+
+| Question | Iowa columns that serve it | Gap |
+|---|---|---|
+| 1. Buy alike | category_name, vendor_name, item, sales_dollars | None |
+| 2. Slipping away | ordered_on, sales_dollars | None |
+| 3. Label check | None directly | No account-type column; a store type must be derived from store names |
+| 4. Where | store_zip_code, county, address | No coordinates; use zip code centre points |
+
 ## Not decided yet
 
 Pricing, hosting, how files are uploaded and protected, whether data is stored at all, and the name. These belong to Milestone 9.

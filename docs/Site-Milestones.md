@@ -4,7 +4,7 @@
 
 - **Status:** In Progress
 - **Updated:** 2026-12-12
-- **Summary:** Phase 1 is complete and Iowa Liquor Sales is chosen for Phase 2; next the owner downloads one year of it so its columns and size can be confirmed.
+- **Summary:** Phase 1 is complete and the Iowa 2025 data is confirmed (3.04 million rows, 2,243 stores); next is building one row per store for the first tool question.
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|

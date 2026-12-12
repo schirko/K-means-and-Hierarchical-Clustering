@@ -342,6 +342,61 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 
 **A slip to record.** The push that followed the last set of doc changes went to a different project: its output showed the branch `master`, and this repository uses `main`. The local history of this project confirmed no new commit here. Those doc changes are included in the next commit.
 
+### Step 15 — First look inside the Iowa file (2026-12-12)
+
+**What we were looking for.** Three things the choice of Iowa rests on: store locations, the number of stores, and the number of rows.
+
+**What the first run showed.** The zip holds five CSV files, 117 to 155 MB each, about 654 MB in total. The script read one of them, the largest: 719,323 rows covering 2025-04-01 to 2025-07-14, with 23 columns.
+
+| Question | Answer from the file read | Verdict |
+|---|---|---|
+| Store locations? | Address, city, zip code, county code and county name, filled in all but 331 rows. No latitude and longitude column | Good enough, and better for the tool: a zip code is something any distributor has |
+| How many stores? | 2,089 distinct store numbers in this one file | About five times Phase 1's 440 customers. The full-year figure is still to come |
+| How many rows? | 719,323 in one of five files | The year is probably about 3 million rows, estimated from file sizes. Not yet counted |
+
+**Other things the file shows.**
+- **What each row is:** one product on one invoice to one store, with bottles, dollars and volume.
+- **What stores buy:** 48 category names (for example whiskey liqueur, white rum), 189 vendors, about 3,600 items. These are the "what they buy" columns for question 1.
+- **When they buy:** an order date on every row, which is what question 2 needs.
+- **No account-type column.** Store names carry chain names, so a store type can be derived (item 32).
+- **Returns exist:** negative bottles and dollars, and invoice numbers starting with RINV (item 33).
+- **Bottle cost and retail price are mostly empty,** in about 88% of rows (item 34).
+
+**A fault in the script, found by reading its own output.** It was written on the assumption that the zip held one CSV, and it picked the largest. The summary's first lines listed five files and said which one it read, which is how the fault showed. It now reads every CSV in the zip in name order, stops if their columns differ, reports the rows in each file, and gives the smallest, largest and total for number columns. The first version compared numbers as text, so "999.36" appeared as the largest sale.
+
+**How the fix was checked.** Run in the build environment on a made-up zip with two CSV files stored out of order and a third file that is not a CSV. Rows per file (300,000 and 250,000), the total, and the planted smallest and largest sales (-10.13 and 1,200.50) all came out right. Not yet run on the real file.
+
+**Correction to earlier notes.** Step 11 said the file had a store location field, based on a 2015 write-up. The current file does not. The data README is corrected.
+
+### Step 16 — Full-year Iowa figures confirmed (2026-12-12)
+
+The corrected script was run on the project PC and read all five files. Its row counts per file add up to its total, and the second file's count (719,323) matches the first run.
+
+| Measure | Full year 2025 |
+|---|---|
+| Rows (invoice lines) | 3,044,689 |
+| Stores | 2,243 distinct store numbers |
+| Days with orders | 311 |
+| Sales | 520.7 million dollars, 37.1 million bottles |
+| Types of spirit | 48 category names |
+| Vendors | 234 |
+| Items | 5,048 item numbers |
+| Counties | 99 |
+| Zip codes | 508 |
+| Rows with no address | 2,092 (0.07%) |
+| Largest single line | 260,832 dollars |
+| Returns | Present: the smallest line is -2,213.28 dollars |
+| Bottle cost and retail price | Filled in 1,831,160 rows (60%) |
+
+**What it means.**
+- All three checks pass. Iowa stays as the Phase 2 dataset. This closes items 25 and 30.
+- 2,243 customers is about five times Phase 1, as estimated. The estimate of about 3 million rows was right.
+- Store names (2,300) outnumber store numbers (2,243), so some stores changed name during the year. Store number is the customer key, not the name.
+- One zip code falls outside Iowa's range (57222 against 50002 upward), so at least one address needs checking before mapping.
+- Cost and price are filled in 60% of rows over the year, not the 12% seen in the one file read first. Item 34 is reworded.
+
+**Another push to the wrong project.** The push after this run again showed the branch `master` and went to a different project. This project's local history shows its last commit is still the one before these changes. The commands are repeated with a check that prints the branch and the remote address first.
+
 ## 5. Change log
 
 | Date | Change |
@@ -361,6 +416,8 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 | 2026-12-12 | Goal and how it was set recorded; Market-Research.md added |
 | 2026-12-12 | Audience and Phase 2 dataset decided; Milestone 5 closed; Tool-Design.md drafted; .gitignore excludes the Iowa download |
 | 2026-12-12 | Tool questions approved; Iowa 2025 file downloaded; inspect script added; .gitignore rule widened to data/raw/iowa* |
+| 2026-12-12 | Iowa file columns confirmed from one of five files; inspect script fixed to read all five |
+| 2026-12-12 | Full-year Iowa figures confirmed: 3,044,689 rows, 2,243 stores |
 
 ---
 IntelliDec LLC

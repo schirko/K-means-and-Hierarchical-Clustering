@@ -19,9 +19,12 @@ The one task list for this project. Numbers are never reused or changed.
 | 22 | Enhancement | Re-test the three-group view (big all-round buyers versus shelf goods only) on the larger Phase 2 data; on 440 customers it is plausible but not stable enough to act on | Medium |
 | 23 | Enhancement | Record each customer's distance from the border between groups, so border customers can be flagged instead of forced into a group | Low |
 | 24 | Task | The notebooks stored in the repo hold results from the build environment (Python 3.13). After a run on the project PC, commit the notebooks so the stored results come from Python 3.14 | Low |
-| 25 | Task | Iowa Liquor Sales 2025 is downloaded (a 653 MB zip in data\raw). Run scripts\inspect_iowa.py, then confirm from data\iowa-summary.txt the column list (store location in particular), the number of rows and the number of stores | High |
 | 28 | Task | Talk to three to five small wholesale distributors about how they sort customers today and whether they can export sales data, before Phase 3 | Medium |
 | 29 | Task | Find out which other states publish store-level wholesale sales data, as a second test of the tool away from Iowa | Low |
+| 31 | Enhancement | Put stores on a map without a coordinates column: use zip code centre points from public Census data, which works for any US business | Medium |
+| 32 | Enhancement | Derive a store-type label from store names (chain or independent; grocery, convenience, liquor store) to use as the held-out label and for the label check. The file has no account-type column | Medium |
+| 33 | Task | Decide how to treat returns: some rows have negative bottles and dollars, and some invoice numbers start with RINV | Medium |
+| 34 | Task | Bottle cost and retail price are empty in 40% of the year's rows (1,213,529 of 3,044,689). Decide whether margin can be used for the stores and months where it is filled, or left out | Low |
 
 ## Closed
 
@@ -40,3 +43,5 @@ The one task list for this project. Numbers are never reused or changed.
 | 5 | Enhancement | Choose the Phase 2 transaction dataset and verify its licence (Milestone 5). Iowa Liquor Sales chosen, licence CC BY 4.0. Closed 2026-12-12 | Medium |
 | 26 | Task | Decide the tool's audience. Decided: small wholesale distributors. Closed 2026-12-12 | High |
 | 27 | Task | Decide the questions the tool answers. Four approved, with question 2 (slipping away) built first; see Tool-Design.md. Closed 2026-12-12 | High |
+| 25 | Task | Confirm the Iowa 2025 file: 3,044,689 rows, 2,243 stores, 23 columns; address, city, zip and county present, no coordinates. Closed 2026-12-12 | High |
+| 30 | Bug | scripts\inspect_iowa.py read only the largest CSV in the zip. Fixed to read all five and re-run on the project PC. Closed 2026-12-12 | High |

@@ -36,7 +36,20 @@ https://data.iowa.gov/catalog/dataset/1262
 
 **How to summarize it.** Run `python scripts/inspect_iowa.py` from the project folder. It writes `data/iowa-summary.txt`.
 
-**Not yet confirmed.** The column list, the number of rows and the number of stores. See docs/Enhancements-and-Bugs.md item 25.
+**What is in it.** Five CSV files inside one zip, 23 columns each. One row is one product on one invoice to one store.
+
+| Columns | Meaning |
+|---|---|
+| invoice_id, ordered_on | The invoice and its date |
+| store_no, store_name | The store (the customer) |
+| store_address, store_city, store_zip_code, county_fips_code, county_name | Where the store is. There is no latitude and longitude column |
+| category_code, category_name | The type of spirit |
+| vendor_number, vendor_name | The supplier |
+| item_no, im_desc, pack, bottle_volume_ml | The product |
+| state_bottle_cost, state_bottle_retail | Cost and retail price per bottle; filled in 60% of rows |
+| sales_bottles, sales_dollars, sales_liters, sales_gallons | What was sold. Negative values are returns |
+
+**Size, confirmed 2026-12-12.** 3,044,689 rows, 2,243 stores, 311 days with orders, 520.7 million dollars of sales. The full summary is in `data/iowa-summary.txt`.
 
 ---
 IntelliDec LLC

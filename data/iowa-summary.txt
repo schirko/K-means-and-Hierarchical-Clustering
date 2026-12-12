@@ -5,131 +5,140 @@ Inside the zip:
   iowa_liquor_sales_2025_1262_rows_part_0003.csv  (121 MB unzipped)
   iowa_liquor_sales_2025_1262_rows_part_0004.csv  (137 MB unzipped)
   iowa_liquor_sales_2025_1262_rows_part_0005.csv  (117 MB unzipped)
-Reading: iowa_liquor_sales_2025_1262_rows_part_0002.csv
+Reading all 5 CSV files.
 
-Rows: 719,323
+Rows in each file:
+  iowa_liquor_sales_2025_1262_rows_part_0001.csv: 580,081
+  iowa_liquor_sales_2025_1262_rows_part_0002.csv: 719,323
+  iowa_liquor_sales_2025_1262_rows_part_0003.csv: 544,446
+  iowa_liquor_sales_2025_1262_rows_part_0004.csv: 646,770
+  iowa_liquor_sales_2025_1262_rows_part_0005.csv: 554,069
+
+Rows: 3,044,689
 Columns: 23
 
-Column                                  Filled       Empty    Distinct  Example
-invoice_id                             719,323           0 over 50,000  INV-81161100028
-ordered_on                             719,323           0          88  2025-04-01
-store_no                               719,323           0       2,089  4364
-store_name                             719,323           0       2,085  KUM & GO #22 / GRINNELL
-store_address                          718,992         331       2,076  715 LANG CREEK AVE
-store_city                             718,992         331         469  GRINNELL
-store_zip_code                         718,992         331         504  50112
-county_fips_code                       718,992         331          99  19157
-county_name                            718,992         331          99  POWESHIEK
-category_code                          719,323           0          44  1081600
-category_name                          719,323           0          48  WHISKEY LIQUEUR
-vendor_number                          719,323           0         188  421
-vendor_name                            719,323           0         189  SAZERAC COMPANY  INC
-item_no                                719,323           0       3,621  64866
-im_desc                                719,323           0       2,988  FIREBALL CINNAMON WHISKEY
-pack                                   719,323           0          17  12
-bottle_volume_ml                       719,323           0          19  750
-state_bottle_cost                       85,875     633,448         698  
-state_bottle_retail                     85,875     633,448         698  
-sales_bottles                          719,323           0         207  2
-sales_dollars                          719,323           0       6,842  27
-sales_liters                           719,323           0         421  1.5
-sales_gallons                          719,323           0         412  0.39
+Column                        Filled       Empty     Distinct  Example
+invoice_id                 3,044,689           0  over 50,000  INV-78192100069
+ordered_on                 3,044,689           0          311  2025-01-01
+store_no                   3,044,689           0        2,243  2505
+store_name                 3,044,689           0        2,300  HY-VEE WINE AND SPIRITS (1038) / BOONE
+store_address              3,042,597       2,092        2,207  1111  8TH ST
+store_city                 3,042,597       2,092          473  BOONE
+store_zip_code             3,042,597       2,092          508  50036
+county_fips_code           3,042,597       2,092           99  19015
+county_name                3,042,597       2,092           99  BOONE
+category_code              3,044,689           0           44  1022200
+category_name              3,044,689           0           48  100% AGAVE TEQUILA
+vendor_number              3,044,689           0          232  395
+vendor_name                3,044,689           0          234  PROXIMO
+item_no                    3,044,689           0        5,048  87510
+im_desc                    3,044,689           0        4,356  1800 SILVER
+pack                       3,044,689           0           18  12
+bottle_volume_ml           3,044,689           0           21  750
+state_bottle_cost          1,831,160   1,213,529        1,053  
+state_bottle_retail        1,831,160   1,213,529        1,102  
+sales_bottles              3,044,689           0          321  3
+sales_dollars              3,044,689           0       10,797  74.25
+sales_liters               3,044,689           0          713  2.25
+sales_gallons              3,044,689           0        1,126  0.59
 
-Smallest and largest text value in each column (dates and numbers are compared as text):
-  invoice_id                        INV-81122600001               RINV-05837000018
-  ordered_on                        2025-04-01                    2025-07-14
-  store_no                          010003                        9052
-  store_name                        173 CRAFT DISTILLERY (ET)     YESWAY STORE #1198 / SWEA CI
-  store_address                     1 HAWKEYE DR                  PO BOX 261  310 W DILLON
-  store_city                        ACKLEY                        ZWINGLE
-  store_zip_code                    50002                         57222
-  county_fips_code                  19001                         19197
-  county_name                       ADAIR                         WRIGHT
-  category_code                     1011100                       1901000
-  category_name                     100% AGAVE TEQUILA            WHITE RUM
-  vendor_number                     035                           989
-  vendor_name                       10TH MOUNTAIN WHISKEY AND SP  ZING ZANG, LLC
-  item_no                           10006                         999996
-  im_desc                           10TH MOUNTAIN AMERICAN SINGL  ZUBROWKA BISON GRASS VODKA
-  pack                              1                             9
-  bottle_volume_ml                  100                           800
-  state_bottle_cost                 0.97                          96.67
-  state_bottle_retail               1.46                          97.5
-  sales_bottles                     -1                            984
-  sales_dollars                     -10.13                        999.36
-  sales_liters                      -0.05                         990
-  sales_gallons                     -0.01                         99.85
+Columns that hold numbers (smallest, largest, total):
+  store_no                        2,106.00       10,736.00     15,695,308,037.00
+  store_zip_code                 50,002.00       57,222.00    155,927,536,051.00
+  county_fips_code               19,001.00       19,197.00     58,154,073,313.00
+  category_code               1,011,100.00    1,901,000.00  3,233,893,903,600.00
+  vendor_number                      35.00          993.00      1,024,279,375.00
+  item_no                           258.00      999,996.00    176,513,335,157.00
+  pack                                1.00           48.00         35,654,616.00
+  bottle_volume_ml                   20.00        5,250.00      2,340,475,225.00
+  state_bottle_cost                   0.00        3,750.00         25,896,896.14
+  state_bottle_retail                 1.00        5,625.00         39,018,532.35
+  sales_bottles                    -528.00       13,200.00         37,115,620.00
+  sales_dollars                  -2,213.28      260,832.00        520,698,318.70
+  sales_liters                     -189.00       13,200.00         26,771,655.51
+  sales_gallons                     -49.92        3,487.07          6,794,612.13
+
+Other columns (first and last value in alphabetical order):
+  invoice_id              INV-78191800001                 RINV-060441
+  ordered_on              2025-01-01                      2025-12-31
+  store_name              'DA BOOZE BARN / WEST BEND      YETTER LOCKER INC / LAKE CITY
+  store_address           1 GROVE RD                      PO BOX 261  310 W DILLON
+  store_city              ACKLEY                          ZWINGLE
+  county_name             ADAIR                           WRIGHT
+  category_name           100% AGAVE TEQUILA              WHITE RUM
+  vendor_name             10TH MOUNTAIN WHISKEY AND SPIR  ZING ZANG, LLC
+  im_desc                 10TH MOUNTAIN AMERICAN SINGLE   ZUBROWKA BISON GRASS VODKA
 
 First three rows, one value per line:
   Row 1
-    invoice_id: INV-81161100028
-    ordered_on: 2025-04-01
-    store_no: 4364
-    store_name: KUM & GO #22 / GRINNELL
-    store_address: 715 LANG CREEK AVE
-    store_city: GRINNELL
-    store_zip_code: 50112
-    county_fips_code: 19157
-    county_name: POWESHIEK
-    category_code: 1081600
-    category_name: WHISKEY LIQUEUR
-    vendor_number: 421
-    vendor_name: SAZERAC COMPANY  INC
-    item_no: 64866
-    im_desc: FIREBALL CINNAMON WHISKEY
+    invoice_id: INV-78192100069
+    ordered_on: 2025-01-01
+    store_no: 2505
+    store_name: HY-VEE WINE AND SPIRITS (1038) / BOONE
+    store_address: 1111  8TH ST
+    store_city: BOONE
+    store_zip_code: 50036
+    county_fips_code: 19015
+    county_name: BOONE
+    category_code: 1022200
+    category_name: 100% AGAVE TEQUILA
+    vendor_number: 395
+    vendor_name: PROXIMO
+    item_no: 87510
+    im_desc: 1800 SILVER
     pack: 12
     bottle_volume_ml: 750
     state_bottle_cost: 
     state_bottle_retail: 
-    sales_bottles: 2
-    sales_dollars: 27
-    sales_liters: 1.5
-    sales_gallons: 0.39
+    sales_bottles: 3
+    sales_dollars: 74.25
+    sales_liters: 2.25
+    sales_gallons: 0.59
   Row 2
-    invoice_id: INV-81160900035
-    ordered_on: 2025-04-01
-    store_no: 010368
-    store_name: ROYAL LIQUOR AND SMOKE / GRINNELL
-    store_address: 229 WEST STREET
-    store_city: GRINNELL
-    store_zip_code: 50112
-    county_fips_code: 19157
-    county_name: POWESHIEK
-    category_code: 1081600
-    category_name: WHISKEY LIQUEUR
-    vendor_number: 421
-    vendor_name: SAZERAC COMPANY  INC
-    item_no: 64870
-    im_desc: FIREBALL CINNAMON WHISKEY
-    pack: 48
-    bottle_volume_ml: 100
+    invoice_id: INV-78192100072
+    ordered_on: 2025-01-01
+    store_no: 2505
+    store_name: HY-VEE WINE AND SPIRITS (1038) / BOONE
+    store_address: 1111  8TH ST
+    store_city: BOONE
+    store_zip_code: 50036
+    county_fips_code: 19015
+    county_name: BOONE
+    category_code: 1022200
+    category_name: 100% AGAVE TEQUILA
+    vendor_number: 065
+    vendor_name: JIM BEAM BRANDS
+    item_no: 88540
+    im_desc: HORNITOS LIME SHOT
+    pack: 12
+    bottle_volume_ml: 750
     state_bottle_cost: 
     state_bottle_retail: 
-    sales_bottles: 48
-    sales_dollars: 72
-    sales_liters: 4.8
-    sales_gallons: 1.26
+    sales_bottles: 12
+    sales_dollars: 270
+    sales_liters: 9
+    sales_gallons: 2.37
   Row 3
-    invoice_id: INV-81161000016
-    ordered_on: 2025-04-01
-    store_no: 3888
-    store_name: WAL-MART 0647 / GRINNELL
-    store_address: 415 INDUSTRIAL AVE
-    store_city: GRINNELL
-    store_zip_code: 50112
-    county_fips_code: 19157
-    county_name: POWESHIEK
-    category_code: 1081600
-    category_name: WHISKEY LIQUEUR
+    invoice_id: INV-78192100070
+    ordered_on: 2025-01-01
+    store_no: 2505
+    store_name: HY-VEE WINE AND SPIRITS (1038) / BOONE
+    store_address: 1111  8TH ST
+    store_city: BOONE
+    store_zip_code: 50036
+    county_fips_code: 19015
+    county_name: BOONE
+    category_code: 1022200
+    category_name: 100% AGAVE TEQUILA
     vendor_number: 421
     vendor_name: SAZERAC COMPANY  INC
-    item_no: 64868
-    im_desc: FIREBALL CINNAMON WHISKEY
-    pack: 6
-    bottle_volume_ml: 1750
+    item_no: 88036
+    im_desc: MARGARITAVILLE SILVER TEQUILA
+    pack: 12
+    bottle_volume_ml: 750
     state_bottle_cost: 
     state_bottle_retail: 
-    sales_bottles: 6
-    sales_dollars: 144
-    sales_liters: 10.5
-    sales_gallons: 2.77
+    sales_bottles: 3
+    sales_dollars: 41.85
+    sales_liters: 2.25
+    sales_gallons: 0.59
