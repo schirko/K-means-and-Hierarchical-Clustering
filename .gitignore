@@ -1,0 +1,28 @@
+# Python virtual environment (rebuilt from requirements, never committed)
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# PyCharm settings (per-machine)
+.idea/
+
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+
+# Secrets and local settings
+.env
+.env.*
+
+# OS clutter
+Thumbs.db
+.DS_Store
+
+# College R original (kept locally for reference; lives in the old repo)
+r-original/
