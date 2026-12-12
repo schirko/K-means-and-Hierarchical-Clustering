@@ -14,7 +14,15 @@ python -m venv .venv
 .venv\Scripts\activate
 ```
 
-3. Open the folder in PyCharm and select the `.venv` interpreter.
+3. Install the packages and confirm the tests pass:
+
+```powershell
+.venv\Scripts\activate
+pip install -r requirements.txt
+python -m pytest
+```
+
+4. Open the folder in PyCharm and select the `.venv` interpreter.
 
 ## Things that are not in the repository
 
@@ -23,8 +31,9 @@ python -m venv .venv
 | `.venv\` | Recreated by step 2 |
 | `.idea\` | Recreated by PyCharm when the folder is opened |
 | `r-original\` (college R script and write-up) | Download both files from https://github.com/schirko/K-means-and-Hierarchical-Clustering-Using-R into a new `r-original\` folder |
+| `data\raw\wholesale-customers.csv` (until it is committed) | Fetched from UCI automatically the first time the data loader runs |
 
-Package installation, data downloads and tool setup are added here as they are built.
+Phase 2 data downloads and tool setup are added here as they are built.
 
 ---
 IntelliDec LLC

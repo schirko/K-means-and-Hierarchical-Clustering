@@ -22,6 +22,8 @@ Clustering sorts things into groups when nobody has told you what the groups are
 | New repo instead of renaming the old one | Keeps the college version intact as the "before"; the new project is Python, not R |
 | College files kept locally in `r-original\`, not in the new repo | They are needed for reference in Phase 1 but carry the author's name, and the old repo already holds them |
 | Three phases, small to large | Prove the method where it can be checked by hand before scaling up or building a product |
+| Data preparation lives in one tested function (`segmentation\prep.py`) | This is the step the college version got wrong; one checked copy is used everywhere |
+| Package versions pinned exactly | The environment can be rebuilt the same way later |
 | Geography included in Phase 2 | Ties segmentation to location and delivery questions, which sets the project apart from standard examples |
 
 ## For whoever continues the work

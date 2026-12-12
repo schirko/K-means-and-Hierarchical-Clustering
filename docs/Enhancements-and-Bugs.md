@@ -21,6 +21,8 @@ The one task list for this project. Numbers are never reused or changed.
 | 14 | Task | Check which email address git attaches to commits (git config user.email); switch to a GitHub noreply address if it is the personal one and the repo is public | High |
 | 15 | Task | Decide what to do about the old Using-R repo: its files carry the author's name, and the project rule is to keep the name off public sites | Medium |
 | 16 | Task | Record whether the new GitHub repo is public or private in Disaster-Recovery.md | Low |
+| 17 | Task | Run `pip install -r requirements.txt` and `python -m pytest` on the project PC (Python 3.14). The 14 tests passed on Python 3.13 in the build environment only. Closes item 2 | High |
+| 18 | Task | Download the UCI wholesale data file into data\raw (the Phase 1 notebook does this on first run) and commit it, so the project works offline | Medium |
 
 ## Closed
 

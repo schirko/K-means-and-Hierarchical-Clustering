@@ -75,6 +75,34 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 
 **How it was checked.** Each file was written to the project folder and the folder listing confirmed all files present. Dataset facts were checked against the UCI page on 2026-12-11: 440 instances, licence CC BY 4.0.
 
+### Step 4 — Python environment, first code and tests (2026-12-11, Milestone 2)
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `requirements.txt` | The packages the project needs, pinned to exact versions |
+| `pytest.ini` | Tells pytest where the tests are and how to find the project code |
+| `segmentation\prep.py` | Prepares spending data for clustering: keeps the six spend columns, optionally takes the log, then standardizes |
+| `segmentation\data.py` | Loads the UCI wholesale data from `data\raw\`, downloading it once if it is not there |
+| `tests\test_prep.py` | 12 tests of the preparation code |
+| `tests\test_data.py` | 2 tests of the loader (no network needed) |
+
+**Why.**
+- The preparation step is where the college version went wrong (the data was scaled but the models ran on the unscaled copy). Putting it in one tested function means every notebook and, later, the tool use the same checked code.
+- `prepare_features` refuses bad input (missing columns, missing values, negative spend, a column with one value) instead of silently producing wrong numbers.
+- Exact version pins mean the environment can be rebuilt the same way later.
+- The tests use three-customer tables so each expected value can be worked out by hand. One test shows the reason for the log step: with one very large customer, two ordinary customers look identical without the log and distinct with it.
+
+**Package versions** (latest available on 2026-12-11): numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, scipy 1.18.1, matplotlib 3.11.2, seaborn 0.13.2, jupyter 1.1.1, pytest 9.2.0.
+
+**A difference from R worth knowing.** scikit-learn standardizes with the population standard deviation (divide by n). R's `scale()` divides by n - 1. With 440 customers the two differ by about 0.1 percent, which does not change cluster membership in practice, but the numbers will not match the R output to the last digit.
+
+**How it was checked.**
+- All 14 tests passed in the build environment (Python 3.13.18) with the pinned versions installed.
+- Not yet checked: the same install and test run on the project PC, which has Python 3.14.7. See Enhancements-and-Bugs.md item 17. Milestone 2 stays In Progress until that passes.
+- Not yet checked: the download path in `data.py`. The build environment cannot reach the UCI site. It is exercised the first time the Phase 1 notebook runs (item 18).
+
 ## 5. Change log
 
 | Date | Change |
@@ -82,6 +110,7 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 | 2026-12-11 | Project connected to new GitHub repo; .gitignore added; college files moved to r-original (untracked) |
 | 2026-12-11 | College assignment reviewed; three-phase plan agreed |
 | 2026-12-11 | README.md and docs folder created |
+| 2026-12-11 | requirements.txt, pytest.ini, segmentation package (prep.py, data.py) and 14 tests added |
 
 ---
 IntelliDec LLC
