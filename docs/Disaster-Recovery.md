@@ -11,6 +11,23 @@ How to rebuild everything outside the PC. Updated in the same change as any sett
 
 Repository visibility: the new repository is **public** (recorded 2026-12-11). Anyone can read its files and its commit history, including the author name and email attached to each commit.
 
+## Settings on the PC that affect outside services
+
+| Setting | Value | Since |
+|---|---|---|
+| Git author name (global) | The GitHub username | 2026-12-11 |
+| Git author email (global) | The GitHub noreply address shown under GitHub Settings > Emails | 2026-12-12 |
+
+On a rebuilt PC, set both before the first commit:
+
+```powershell
+git config --global user.name "GITHUB-USERNAME"
+git config --global user.email "NOREPLY-ADDRESS-FROM-GITHUB-SETTINGS"
+git config user.email
+```
+
+Replace the two capitalized values with the real ones. The last line must print an address ending in `users.noreply.github.com`.
+
 ## Not in use yet
 
 No VPS, Coolify app, DNS record, email, database or scheduled job exists for this project. Each is recorded here when it is created.
@@ -29,6 +46,7 @@ git push -u origin main
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | Git global author email changed to the GitHub noreply address; repository history re-stamped and force-pushed |
 | 2026-12-11 | New repository's visibility recorded as public |
 | 2026-12-11 | New GitHub repository created and connected; local project's remote changed from the Using-R repository to the new one |
 

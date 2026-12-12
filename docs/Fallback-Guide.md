@@ -30,8 +30,7 @@ python -m pytest
 |---|---|
 | `.venv\` | Recreated by step 2 |
 | `.idea\` | Recreated by PyCharm when the folder is opened |
-| `r-original\` (college R script and write-up) | Download both files from https://github.com/schirko/K-means-and-Hierarchical-Clustering-Using-R into a new `r-original\` folder |
-| `data\raw\wholesale-customers.csv` (until it is committed) | Fetched from UCI automatically the first time the data loader runs |
+| `r-original\` (earlier assignment files, background only) | Download both files from https://github.com/schirko/K-means-and-Hierarchical-Clustering-Using-R into a new `r-original\` folder |
 
 Phase 2 data downloads and tool setup are added here as they are built.
 

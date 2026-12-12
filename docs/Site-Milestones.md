@@ -3,15 +3,15 @@
 ## Current Status
 
 - **Status:** In Progress
-- **Updated:** 2026-12-11
-- **Summary:** Python environment, data-preparation code and 14 tests are written; Milestone 2 closes once the tests pass on the project PC.
+- **Updated:** 2026-12-12
+- **Summary:** Notebook 1 (explore and prepare the data) is built and tested; Milestone 3 closes once it runs on the project PC, then notebook 2 does the clustering.
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|
 | 1 | Project setup: new GitHub repo connected, .gitignore, docs folder | Done | — | 2026-12-11 |
-| 2 | Python environment: requirements.txt, tests folder, first passing test | In Progress | — | — |
-| 3 | Phase 1: reproduce the college analysis in a Python notebook (the "before") | Planned | — | — |
-| 4 | Phase 1: corrected analysis and before/after comparison (the "after") | Planned | — | — |
+| 2 | Python environment: requirements.txt, tests folder, first passing test | Done | — | 2026-12-12 |
+| 3 | Phase 1: data explored and prepared (notebook 1) | In Progress | — | — |
+| 4 | Phase 1: number of groups chosen, k-means and hierarchical clustering compared, groups described (notebook 2) | Planned | — | — |
 | 5 | Phase 2: transaction dataset chosen and its licence verified | Planned | — | — |
 | 6 | Phase 2: customer features built (recency, frequency, spend, location) | Planned | — | — |
 | 7 | Phase 2: method comparison and stability testing | Planned | — | — |

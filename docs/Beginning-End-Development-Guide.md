@@ -4,37 +4,28 @@ The main record of this project: every step, what was built, why, and how it was
 
 ## 1. Purpose
 
-Expand a 2020 graduate-school assignment on k-means and hierarchical clustering into a larger project that serves three goals: learning, a professional portfolio piece, and a business product under IntelliDec LLC.
+Build a customer segmentation project around k-means and hierarchical clustering that serves three goals: learning, a professional portfolio piece, and a business product under IntelliDec LLC. The idea began as a 2020 graduate-school assignment on the same dataset. This project is a fresh build that does the analysis properly; it does not reproduce the assignment.
 
-## 2. Starting point: review of the college assignment
+## 2. Starting point and working rules
 
-**What it was.** An R script (about 85 lines) and a Word write-up for a machine learning course, dated June 2020. It clustered the UCI Wholesale Customers dataset: 440 customers of a wholesale distributor, with annual spending in six product categories (Fresh, Milk, Grocery, Frozen, Detergents_Paper, Delicassen) plus Channel and Region columns.
+**The data for Phase 1.** The UCI Wholesale Customers dataset: 440 customers of a wholesale distributor in Portugal, with annual spending in six product categories (Fresh, Milk, Grocery, Frozen, Detergents_Paper, Delicassen) plus Channel and Region labels. It is small enough that results can be checked by hand.
 
-**What it did.**
-- Loaded the data and drew a correlation plot.
-- Dropped Channel and Region and scaled the data.
-- Ran k-means and chose the number of clusters with three methods: elbow (suggested 4), silhouette (suggested 2) and gap statistic (suggested 9, later 3).
-- Ran hierarchical clustering and cut the tree into 3 clusters (261, 134 and 45 customers).
-- Concluded that 3 clusters was the right answer.
+**Working rules for the analysis.** These hold for every notebook and, later, the tool.
 
-**What was found on review (2026-12-11).**
-
-| # | Finding | Evidence | Why it matters |
-|---|---|---|---|
-| 1 | The models ran on unscaled data | The script creates a scaled table `df` but calls `kmeans(custs, 3)` and `hclust(dist(custs))` on the raw table. The write-up reports sums of squares in the billions; on scaled data with 440 rows and 6 columns the total cannot exceed 439 x 6 = 2,634 | The large-spend categories dominate the distance calculation, so the clusters mostly reflect Fresh and Grocery spend |
-| 2 | Nine clusters was chosen for having the lowest sum of squares | Write-up, Part 1 question 4 | Within-cluster sum of squares always falls as clusters are added, so it cannot pick a winner by itself |
-| 3 | "Complete linkage" was actually Ward linkage | The script uses `method="ward.D2"` under a "Complete linkage" comment | The write-up describes a method that was not the one run |
-| 4 | Two lines refer to objects that do not exist | `head(data,5)` and `fviz_nbclust(nb)` | The script does not run cleanly from top to bottom |
-| 5 | Skewed data was not transformed | The write-up itself notes that outlying values were "throwing the clustering off" | Spending data has a long right tail; a log transform is the usual fix |
-| 6 | A `normalize` function is defined and never used | Script, data preparation section | Dead code; the write-up says the data was normalized |
-
-The write-up's instincts were good: it noticed the three methods disagreeing, noticed poor separation, and tried scaling as a fix. The fix did not reach the models. That gap is the core of the Phase 1 story.
+| # | Rule | Why |
+|---|---|---|
+| 1 | Models run only on the output of `prepare_features` | Clustering measures distance. Unscaled columns and long tails distort distance, so the prepared table is the only one a model may see |
+| 2 | Log first, then scale | Scaling a column that still has a long tail leaves the tail in place |
+| 3 | The number of groups is chosen from several kinds of evidence | Within-group spread always falls as groups are added, so it cannot pick a winner alone. Elbow, silhouette, gap statistic and stability are weighed together |
+| 4 | Every method is named exactly as run | A linkage or distance named in the text must be the one in the code |
+| 5 | Every notebook runs top to bottom from a clean start | A notebook that only works in the order its author happened to run it cannot be trusted or handed over |
+| 6 | Label columns are held out of clustering and used as an outside check | Category codes are not distances, and a held-out label is independent evidence that the groups are real |
 
 ## 3. The plan
 
 Agreed 2026-12-11.
 
-- **Phase 1: redo it right in Python.** A notebook that reproduces the college result, fixes the findings above, and shows before and after side by side.
+- **Phase 1: segment the wholesale customers properly.** Notebook 1 explores and prepares the data. Notebook 2 chooses the number of groups, runs k-means and hierarchical clustering, compares them and describes the groups in business terms.
 - **Phase 2: real transaction data.** Tens of thousands of customers, features built from buying behaviour (recency, frequency, spend) and location, more methods (Gaussian mixtures, DBSCAN), and a stability test that checks whether segments survive resampling. The geographic angle is included.
 - **Phase 3: a customer segmentation tool.** A small business uploads a sales file and gets segments described in plain language with suggested actions.
 
@@ -65,9 +56,9 @@ Agreed 2026-12-11.
 
 **Snags.** The first push to the new address failed with "repository not found" because the repo had not been created on GitHub yet. Creating it (empty, no README) fixed it.
 
-### Step 2 — Review the college files and agree the plan (2026-12-11)
+### Step 2 — Agree the plan (2026-12-11)
 
-Read the R script and the Word write-up. Findings and plan are in sections 2 and 3.
+Read the 2020 assignment files for background and agreed the three-phase plan in section 3.
 
 ### Step 3 — Docs folder and README (2026-12-11)
 
@@ -89,19 +80,81 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 | `tests\test_data.py` | 2 tests of the loader (no network needed) |
 
 **Why.**
-- The preparation step is where the college version went wrong (the data was scaled but the models ran on the unscaled copy). Putting it in one tested function means every notebook and, later, the tool use the same checked code.
+- Preparation is the step most easily got wrong in clustering work: it is easy to scale a copy of the data and then model the original. Putting it in one tested function means every notebook and, later, the tool use the same checked code.
 - `prepare_features` refuses bad input (missing columns, missing values, negative spend, a column with one value) instead of silently producing wrong numbers.
 - Exact version pins mean the environment can be rebuilt the same way later.
 - The tests use three-customer tables so each expected value can be worked out by hand. One test shows the reason for the log step: with one very large customer, two ordinary customers look identical without the log and distinct with it.
 
 **Package versions** (latest available on 2026-12-11): numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, scipy 1.18.1, matplotlib 3.11.2, seaborn 0.13.2, jupyter 1.1.1, pytest 9.2.0.
 
-**A difference from R worth knowing.** scikit-learn standardizes with the population standard deviation (divide by n). R's `scale()` divides by n - 1. With 440 customers the two differ by about 0.1 percent, which does not change cluster membership in practice, but the numbers will not match the R output to the last digit.
+**A detail worth knowing.** scikit-learn standardizes with the population standard deviation (divide by n). R's `scale()` divides by n - 1. With 440 customers the two differ by about 0.1 percent, so results from the two tools will not match to the last digit.
 
 **How it was checked.**
 - All 14 tests passed in the build environment (Python 3.13.18) with the pinned versions installed.
-- Not yet checked: the same install and test run on the project PC, which has Python 3.14.7. See Enhancements-and-Bugs.md item 17. Milestone 2 stays In Progress until that passes.
+- Checked 2026-12-12 on the project PC (Python 3.14.7): the pytest record in the project folder lists all 14 tests and no failures from the latest run. The same 14 tests also passed on a fresh clone of the public repo in the build environment. Milestone 2 is Done.
 - Not yet checked: the download path in `data.py`. The build environment cannot reach the UCI site. It is exercised the first time the Phase 1 notebook runs (item 18).
+
+### Step 5 — Remove a personal email address from the public history (2026-12-11 to 2026-12-12)
+
+**What was found.** The repository is public. Git stamps every commit with an author name and email, and the commits pushed so far carried a personal email address. GitHub's "Keep my email addresses private" setting was already on, but it only covers actions taken on the GitHub website; commits made on the PC use git's own setting.
+
+**What was done.**
+1. Set git's global author name to the GitHub username and its email to the GitHub noreply address.
+2. Re-stamped every commit with `git rebase -r --root --exec "git commit --amend --no-edit --reset-author"`.
+3. Replaced the history on GitHub with `git push --force`.
+
+**Snags, and what they taught.**
+- First attempt: the address given to git was the personal one again, so nothing changed. The check step (`git config user.email`) is there to catch this before the push.
+- Second attempt: the instruction's placeholder text was pasted in as the address. Instructions for a value the reader must supply now give the exact value where it can be worked out, or name the placeholder in capitals and say to replace it.
+- GitHub's noreply address has the form `ID+username@users.noreply.github.com` for accounts created after mid-2017.
+
+**Trade-off accepted.** Force-pushing replaces history. That is safe on a new single-user repository. GitHub may keep the replaced commits reachable by their old IDs for a time; deleting and recreating the repository would remove them fully and was not done.
+
+**How it was checked.** A fresh clone of the public repository on 2026-12-12 showed the noreply address as both author and committer on all 4 commits, and a search of the files for the old address found nothing. The 14 tests passed on that clone.
+
+### Step 6 — Change of direction for Phase 1 (2026-12-12)
+
+**Decision.** Phase 1 was first planned as a before-and-after: reproduce the 2020 assignment in Python, then correct it. That was dropped. The project is not about the assignment; it is about doing the analysis properly. Milestones 3 and 4 were reworded to match (the numbers did not change): Milestone 3 is now notebook 1, explore and prepare; Milestone 4 is notebook 2, the clustering.
+
+**What changed in the docs.** The review of the assignment in section 2 was replaced by the working rules that came out of it. The README no longer describes or links to the assignment.
+
+**Trade-off.** A before-and-after makes a good story about growth. A clean build is simpler to follow, keeps the focus on the method, and has nothing in it that needs explaining away.
+
+### Step 7 — Notebook 1: explore and prepare the data (2026-12-12, Milestone 3)
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `notebooks\01-explore-and-prepare.ipynb` | The first notebook, eight steps |
+| `data\raw\wholesale-customers.csv` | The dataset, 440 rows |
+| `data\README.md` | Where the data came from, its licence and how it was checked |
+| `segmentation\style.py` | One look and one set of colours for every chart |
+| `segmentation\data.py` | Added `validate_wholesale`, which checks a table against the figures UCI publishes |
+| `tests\test_data.py` | 3 more tests, 17 in total |
+
+**What the notebook found.**
+
+| Finding | Figure |
+|---|---|
+| Long tails | The largest customer spends 13 to 50 times the typical amount, depending on the category. Skew is between 2.6 and 11.2 |
+| Unequal scales | As recorded, Fresh carries 44.6% of the influence on distance and Delicassen 2.2%. Fresh, Grocery and Milk together carry 85% |
+| After log and scaling | Every category carries 16.67%. Skew is between -1.6 and -0.2 |
+| Unusual customers | Scaled only: 43 values far above typical, across 26 customers. Log then scaled: 21 values across 18 customers, 20 of them on the low side |
+| What moves together | Grocery, Milk and Detergents_Paper (correlations 0.68 to 0.80). Fresh and Frozen form a weaker pair (0.39) |
+
+**Decisions.**
+- **Log before scaling** (rule 2). The cost is recorded honestly in the notebook: the log trades a few very large customers for 18 customers who stand out because they buy almost nothing in one category. That is tracked as Enhancements-and-Bugs.md item 21.
+- **Channel and Region held out** (rule 6), to be used in notebook 2 as an outside check.
+- **The data file ships with the project.** The build environment cannot reach the UCI site, so the file was taken from the `datasetsICR` package on CRAN (via CRAN's mirror on GitHub), which redistributes the UCI data. It was then checked against the figures on the UCI page: 440 rows, the smallest, largest, average and standard deviation of all six spend columns, and the customer counts by channel and region. All matched. The licence (CC BY 4.0) allows redistribution with credit.
+- **Chart colours are fixed in one file**, so a category or group keeps its colour across notebooks. Positive-versus-negative charts use blue and red with a neutral grey middle.
+
+**How it was checked.**
+- The notebook was run from a clean start in the build environment and finished without errors.
+- Every figure quoted in the notebook's text was compared with the output of its code cell.
+- Each chart was opened and looked at for overlapping labels and readable axes.
+- All 17 tests passed. One of them runs `validate_wholesale` on the shipped data file.
+- Not yet checked: a run inside PyCharm on the project PC (item 3).
 
 ## 5. Change log
 
@@ -111,6 +164,10 @@ Created `README.md` and the `docs\` folder with the standard documents. Document
 | 2026-12-11 | College assignment reviewed; three-phase plan agreed |
 | 2026-12-11 | README.md and docs folder created |
 | 2026-12-11 | requirements.txt, pytest.ini, segmentation package (prep.py, data.py) and 14 tests added |
+| 2026-12-11 | Repository visibility (public) recorded |
+| 2026-12-12 | Commit email switched to the GitHub noreply address; history re-stamped and force-pushed; Milestone 2 closed |
+| 2026-12-12 | Phase 1 direction changed: no reproduction of the 2020 assignment; Milestones 3 and 4 reworded |
+| 2026-12-12 | Notebook 1, data file, data README, chart style module and data check added; 17 tests |
 
 ---
 IntelliDec LLC

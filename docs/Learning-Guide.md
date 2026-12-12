@@ -11,24 +11,35 @@ Clustering sorts things into groups when nobody has told you what the groups are
 
 ## Three ideas this project leans on
 
-1. **Scale matters.** Both methods work on distance. If one column runs to 100,000 and another to 1,000, the big column decides everything. Scaling puts columns on equal footing. The college version scaled the data and then ran the models on the unscaled copy, which is the main thing Phase 1 corrects.
+1. **Scale matters.** Both methods work on distance. If one column runs to 100,000 and another to 1,000, the big column decides everything. Scaling puts columns on equal footing.  An easy mistake is to scale a copy of the data and then run the model on the original; the project guards against it by preparing data in one tested function.
 2. **Skew matters.** A few very large customers pull centres toward them. Taking the logarithm of spend shrinks the gap between a big customer and a huge one, so ordinary customers are grouped on their own patterns.
 3. **Picking k is a judgement backed by evidence.** Elbow, silhouette and gap statistic often disagree. The total within-group spread always shrinks as k grows, so "lowest spread" is never a reason to choose a k. A segment count is good when the groups are stable, separable and useful to act on.
+
+## What notebook 1 showed
+
+- As recorded, the Fresh column alone carries about 45% of the influence on distance and Delicassen about 2%. Clustering the raw table would mostly sort customers by how much Fresh they buy.
+- The largest customer spends 13 to 50 times the typical amount, depending on the category.
+- After the log and scaling, all six categories count equally.
+- Grocery, Milk and Detergents_Paper rise and fall together. That looks like shops restocking shelves, as opposed to kitchens buying fresh and frozen food. Notebook 2 tests whether the clusters split that way.
 
 ## Decisions so far
 
 | Decision | Why |
 |---|---|
-| New repo instead of renaming the old one | Keeps the college version intact as the "before"; the new project is Python, not R |
-| College files kept locally in `r-original\`, not in the new repo | They are needed for reference in Phase 1 but carry the author's name, and the old repo already holds them |
+| New repo with a fresh history | The project is a fresh Python build, not a port of earlier work |
+| Earlier assignment files kept locally in `r-original\`, not in the repo | Background only; they carry the author's name |
+| Phase 1 does the analysis properly instead of reproducing the 2020 assignment | The project is about the method, not the assignment |
+| Log first, then scale | Scaling a column that still has a long tail leaves the tail in place |
+| Channel and Region held out of clustering | Codes are not distances, and a held-out label is an outside check on the groups |
+| The data file ships with the project | Works offline and gives the same result on every run; the licence allows it |
 | Three phases, small to large | Prove the method where it can be checked by hand before scaling up or building a product |
-| Data preparation lives in one tested function (`segmentation\prep.py`) | This is the step the college version got wrong; one checked copy is used everywhere |
+| Data preparation lives in one tested function (`segmentation\prep.py`) | Preparation is the step most easily got wrong; one checked copy is used everywhere |
 | Package versions pinned exactly | The environment can be rebuilt the same way later |
 | Geography included in Phase 2 | Ties segmentation to location and delivery questions, which sets the project apart from standard examples |
 
 ## For whoever continues the work
 
-- Read Beginning-End-Development-Guide.md section 2 for the review of the college assignment. Phase 1 is built around those findings.
+- Read Beginning-End-Development-Guide.md section 2 for the six working rules. Every notebook follows them.
 - The task list is Enhancements-and-Bugs.md. The plan is Site-Milestones.md.
 - Notebooks go in `notebooks\` and follow the pattern: what we are looking for, code, result, how to read it, what it means, what is next and why.
 

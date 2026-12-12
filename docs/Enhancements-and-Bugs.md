@@ -6,9 +6,8 @@ The one task list for this project. Numbers are never reused or changed.
 
 | # | Type | Description | Priority |
 |---|---|---|---|
-| 2 | Enhancement | Python environment: requirements.txt, tests folder, first passing test (Milestone 2) | High |
-| 3 | Enhancement | Phase 1 notebook reproducing the college analysis in Python (Milestone 3) | High |
-| 4 | Enhancement | Phase 1 corrected analysis and before/after comparison (Milestone 4) | High |
+| 3 | Enhancement | Phase 1 notebook 1: explore and prepare the wholesale data (Milestone 3). Built and run in the build environment; run it in PyCharm on the project PC to close | High |
+| 4 | Enhancement | Phase 1 notebook 2: choose the number of groups, run k-means and hierarchical clustering, compare them, describe the groups (Milestone 4) | High |
 | 5 | Enhancement | Choose the Phase 2 transaction dataset and verify its licence (Milestone 5) | Medium |
 | 6 | Enhancement | Build customer features: recency, frequency, spend, location (Milestone 6) | Medium |
 | 7 | Enhancement | Method comparison and stability testing (Milestone 7) | Medium |
@@ -18,10 +17,10 @@ The one task list for this project. Numbers are never reused or changed.
 | 11 | Enhancement | Complete the pre-launch checklist (Milestone 11) | Low |
 | 12 | Enhancement | Go live (Milestone 12) | Low |
 | 13 | Task | Confirm the Olist dataset licence on its Kaggle page. It could not be confirmed on 2026-12-11. If it is non-commercial, it can be used for the Phase 2 analysis but not shipped inside a paid product | Medium |
-| 14 | Bug | The repo is public and its commits carry a personal email address and a first name (confirmed 2026-12-11 by reading a commit on GitHub). Fix: set git to the GitHub noreply address, rewrite the pushed commits, and turn on GitHub's email privacy settings so it cannot recur | High |
 | 15 | Task | Decide what to do about the old Using-R repo: its files carry the author's name, and the project rule is to keep the name off public sites | Medium |
-| 17 | Task | Run `pip install -r requirements.txt` and `python -m pytest` on the project PC (Python 3.14). The 14 tests passed on Python 3.13 in the build environment only. Closes item 2 | High |
-| 18 | Task | Download the UCI wholesale data file into data\raw (the Phase 1 notebook does this on first run) and commit it, so the project works offline | Medium |
+| 19 | Task | Older commits in other public repositories (including the Using-R repo) may still carry the personal email address. Check each public repo and re-stamp where needed | Medium |
+| 20 | Task | The download path in segmentation\data.py has never been exercised, because the data file ships with the project. Test it once (rename the file, run the loader) or remove the download code | Low |
+| 21 | Task | After the log step, 18 customers (4%) stand out on the low side in at least one category. Check in notebook 2 whether they bend the clusters | Medium |
 
 ## Closed
 
@@ -29,3 +28,7 @@ The one task list for this project. Numbers are never reused or changed.
 |---|---|---|---|
 | 1 | Enhancement | Project setup: new GitHub repo connected, .gitignore, docs folder (Milestone 1). Closed 2026-12-11 | High |
 | 16 | Task | Record whether the new GitHub repo is public or private in Disaster-Recovery.md. Public. Closed 2026-12-11 | Low |
+| 2 | Enhancement | Python environment: requirements.txt, tests folder, first passing test (Milestone 2). Closed 2026-12-12 | High |
+| 17 | Task | Install the pinned packages and run the tests on the project PC (Python 3.14). Done: 14 tests collected, none failed. Closed 2026-12-12 | High |
+| 14 | Bug | Commits on the public repo carried a personal email address. Fixed: git now uses the GitHub noreply address, all commits were re-stamped and force-pushed, and a fresh clone was checked. Closed 2026-12-12 | High |
+| 18 | Task | Get the UCI wholesale data file into data\raw and commit it, so the project works offline. Done: file added and checked against UCI's published figures. Closed 2026-12-12 | Medium |
