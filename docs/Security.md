@@ -17,7 +17,7 @@ Every security measure and check for this project.
 
 ## Open checks
 
-- Commit email address: see Enhancements-and-Bugs.md item 14.
+- Commits on the public repository carry a personal email address (found 2026-12-11, not yet fixed): see Enhancements-and-Bugs.md item 14.
 - Old repository carries the author's name: see item 15.
 
 ## Later

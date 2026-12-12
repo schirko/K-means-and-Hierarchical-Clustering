@@ -9,7 +9,7 @@ How to rebuild everything outside the PC. Updated in the same change as any sett
 | GitHub | Project code and docs | https://github.com/schirko/K-means-and-Hierarchical-Clustering, default branch `main` | 2026-12-11 |
 | GitHub | College original (R script and write-up) | https://github.com/schirko/K-means-and-Hierarchical-Clustering-Using-R, default branch `main` | 2020 |
 
-Repository visibility (public or private) is not yet recorded: see Enhancements-and-Bugs.md item 16.
+Repository visibility: the new repository is **public** (recorded 2026-12-11). Anyone can read its files and its commit history, including the author name and email attached to each commit.
 
 ## Not in use yet
 
@@ -29,6 +29,7 @@ git push -u origin main
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | New repository's visibility recorded as public |
 | 2026-12-11 | New GitHub repository created and connected; local project's remote changed from the Using-R repository to the new one |
 
 ---
