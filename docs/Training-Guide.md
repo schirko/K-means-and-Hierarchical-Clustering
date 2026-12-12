@@ -39,9 +39,25 @@ This takes a few minutes the first time. It installs the exact versions listed i
 python -m pytest
 ```
 
-A good result ends with a line like `31 passed`. Any `failed` or `error` line means something is wrong: copy the output and check the Development Guide for the step that added the failing test.
+A good result ends with a line like `41 passed`. Any `failed` or `error` line means something is wrong: copy the output and check the Development Guide for the step that added the failing test.
 
 Run the tests for what changed after each change, and the full suite before each push.
+
+## Build the Iowa tables (Phase 2)
+
+Needed once, and again only if the download changes.
+
+1. Download the 2025 file as described in `data\README.md` and leave the zip in `data\raw`.
+2. In PyCharm's Terminal:
+
+```powershell
+.venv\Scripts\activate
+python scripts\build_iowa_tables.py
+```
+
+It prints a progress line every 200,000 lines and takes a few minutes. It needs about 1 GB of free memory.
+
+How to tell it worked: the last line reads `PASSED: every line, dollar and bottle is accounted for.` and four files appear in `data\processed`. If it reads `FAILED`, do not use the tables; the lines after it say what does not add up.
 
 ## What the code folders are
 
@@ -50,6 +66,8 @@ Run the tests for what changed after each change, and the full suite before each
 | `segmentation\` | The project's Python code |
 | `tests\` | The tests |
 | `data\raw\` | Data files as downloaded, never edited by hand |
+| `data\processed\` | Tables built from the raw files by the project's scripts |
+| `scripts\` | Commands run from the Terminal |
 | `notebooks\` | Jupyter notebooks (added in Milestone 3) |
 | `docs\` | Project documents |
 | `r-original\` | Earlier assignment files, kept locally and not in git |

@@ -1,0 +1,24 @@
+Source: iowa_liquor_sales_2025_1262_rows.zip
+
+Totals taken straight from the invoice lines
+  Lines:                    3,044,689
+  Dollars (net):       520,698,318.70
+  Bottles (net):           37,115,620
+  Liters (net):         26,771,655.51
+  Dollars returned:        416,168.05
+
+Tables written
+  iowa-store-day.csv.gz           80,957 rows
+  iowa-store-category.csv.gz     434,047 rows
+  iowa-stores.csv                  2,243 rows
+
+About the stores
+  Stores:                            2,243
+  Stores with no zip code:               1
+  Stores that used several names:       95
+  First order date:               2025-01-01
+  Last order date:                2025-12-31
+  Store-days with a net return:      1,805
+
+Check: do the tables add up to the invoice lines?
+  PASSED: every line, dollar and bottle is accounted for.

@@ -51,5 +51,20 @@ https://data.iowa.gov/catalog/dataset/1262
 
 **Size, confirmed 2026-12-12.** 3,044,689 rows, 2,243 stores, 311 days with orders, 520.7 million dollars of sales. The full summary is in `data/iowa-summary.txt`.
 
+## processed/ (built from the Iowa download)
+
+Made by `python scripts/build_iowa_tables.py`. Never edited by hand; rebuild them instead.
+
+| File | One row per | Columns |
+|---|---|---|
+| iowa-store-day.csv.gz | Store per day it ordered | store_no, ordered_on, dollars, bottles, liters, returned_dollars, lines |
+| iowa-store-category.csv.gz | Store per month per type of spirit | store_no, month, category_name, dollars, bottles, liters |
+| iowa-stores.csv | Store | store_no, store_name, names_used, store_address, store_city, store_zip_code, county_name, first_order, last_order, order_days, dollars |
+| iowa-build-report.txt | | Totals, and a check that the tables add up to the invoice lines |
+
+Dollars are net of returns. `returned_dollars` is the amount returned, as a positive number. `store_no` must be read as text: some start with a zero.
+
+Derived from Iowa Liquor Sales, Iowa Department of Revenue, CC BY 4.0.
+
 ---
 IntelliDec LLC

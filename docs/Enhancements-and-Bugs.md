@@ -6,7 +6,7 @@ The one task list for this project. Numbers are never reused or changed.
 
 | # | Type | Description | Priority |
 |---|---|---|---|
-| 6 | Enhancement | Build customer features: recency, frequency, spend, location (Milestone 6) | Medium |
+| 6 | Enhancement | Build customer features: recency, frequency, spend, location (Milestone 6). Step 1 built: per-store tables from the Iowa download. Awaiting a run of scripts\build_iowa_tables.py on the project PC | Medium |
 | 7 | Enhancement | Method comparison and stability testing (Milestone 7) | Medium |
 | 8 | Enhancement | Segment profiles and maps written up (Milestone 8) | Medium |
 | 9 | Enhancement | Phase 3 tool design: features, security, hosting (Milestone 9) | Low |
@@ -23,8 +23,8 @@ The one task list for this project. Numbers are never reused or changed.
 | 29 | Task | Find out which other states publish store-level wholesale sales data, as a second test of the tool away from Iowa | Low |
 | 31 | Enhancement | Put stores on a map without a coordinates column: use zip code centre points from public Census data, which works for any US business | Medium |
 | 32 | Enhancement | Derive a store-type label from store names (chain or independent; grocery, convenience, liquor store) to use as the held-out label and for the label check. The file has no account-type column | Medium |
-| 33 | Task | Decide how to treat returns: some rows have negative bottles and dollars, and some invoice numbers start with RINV | Medium |
 | 34 | Task | Bottle cost and retail price are empty in 40% of the year's rows (1,213,529 of 3,044,689). Decide whether margin can be used for the stores and months where it is filled, or left out | Low |
+| 35 | Task | The Iowa tables do not yet carry vendor or item, only type of spirit. Add them if question 1 (buy alike) needs finer detail | Low |
 
 ## Closed
 
@@ -45,3 +45,4 @@ The one task list for this project. Numbers are never reused or changed.
 | 27 | Task | Decide the questions the tool answers. Four approved, with question 2 (slipping away) built first; see Tool-Design.md. Closed 2026-12-12 | High |
 | 25 | Task | Confirm the Iowa 2025 file: 3,044,689 rows, 2,243 stores, 23 columns; address, city, zip and county present, no coordinates. Closed 2026-12-12 | High |
 | 30 | Bug | scripts\inspect_iowa.py read only the largest CSV in the zip. Fixed to read all five and re-run on the project PC. Closed 2026-12-12 | High |
+| 33 | Task | Decide how to treat returns. Decided: returns are netted off the store's total for the day, and the amount returned is kept in its own column. Closed 2026-12-12 | Medium |

@@ -397,6 +397,42 @@ The corrected script was run on the project PC and read all five files. Its row 
 
 **Another push to the wrong project.** The push after this run again showed the branch `master` and went to a different project. This project's local history shows its last commit is still the one before these changes. The commands are repeated with a check that prints the branch and the remote address first.
 
+### Step 17 — From 3 million invoice lines to per-store tables (2026-12-12, Milestone 6)
+
+**What we were looking for.** A way to work with the Iowa data that does not need the 653 MB download every time, and that the build environment can read. Every tool question is about stores, not invoice lines, so the lines are added up into small tables once.
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `segmentation\iowa.py` | `read_lines` (reads the zip a piece at a time), `clean_lines` (dates and numbers), `build_tables` (adds up), `check_tables` (proves nothing was lost) |
+| `scripts\build_iowa_tables.py` | Runs the build and writes the tables and a report to `data\processed` |
+| `tests\test_iowa.py` | 10 tests, 41 in total |
+
+**The tables.**
+
+| Table | One row per | Serves |
+|---|---|---|
+| `iowa-store-day.csv.gz` | Store per day it ordered: dollars, bottles, liters, dollars returned, number of lines | Question 2 (slipping away): how recently and how often each store orders |
+| `iowa-store-category.csv.gz` | Store per month per type of spirit | Question 1 (buy alike) |
+| `iowa-stores.csv` | Store: latest name, latest known address, first and last order, days ordered, total dollars | Questions 3 and 4, and the customer key |
+
+**Decisions.**
+- **Returns are netted** (closes item 33). A return reduces the store's total for that day. The amount returned is also kept in its own column, so returns can be studied without being lost in the net figure.
+- **The store number is the customer key, kept as text.** Some store numbers start with a zero, which would be lost if they were read as numbers. Names are not used as keys because 57 more names than numbers exist in the data.
+- **A store's name is its latest name; its address is its latest known address.** A store whose latest lines have no address still gets the one seen earlier.
+- **An unreadable date or amount stops the build.** Skipping bad lines silently would make the totals wrong without anyone knowing.
+- **Orders are counted as days with an order, not invoices.** The invoice number in the file appears to identify a line, not a whole invoice, and that has not been confirmed. A day with an order is unambiguous.
+- **The tables are committed; the download is not.** They are small, and with them in the repository the analysis can be re-run and checked without the download.
+
+**The built-in check.** While reading, the build keeps grand totals taken straight from the invoice lines. At the end `check_tables` compares every table against them: lines, dollars, bottles and returned dollars. The report ends with PASSED or lists what does not add up, and the script exits with an error if anything is off.
+
+**How it was checked.**
+- 10 tests on seven made-up invoice lines, where each total can be worked out by hand: a sale and a return on the same day (60.00 less 10.50 is 49.50), a store that changed its name, a store number with a leading zero, a store whose first lines have no address, files stored out of order inside a zip, and an unreadable amount.
+- One test alters a dollar in a finished table and confirms the check reports it.
+- A full-scale run in the build environment on 3,000,000 made-up lines for 2,243 stores in five files: 18 seconds, about 660 MB of memory at peak, check PASSED. The made-up data is deliberately more scattered than real data, so its output files (about 20 MB in total) are an upper limit.
+- Not yet checked: a run on the real download. The report should show 3,044,689 lines and 520,698,318.70 dollars, the figures from `data\iowa-summary.txt`.
+
 ## 5. Change log
 
 | Date | Change |
@@ -418,6 +454,7 @@ The corrected script was run on the project PC and read all five files. Its row 
 | 2026-12-12 | Tool questions approved; Iowa 2025 file downloaded; inspect script added; .gitignore rule widened to data/raw/iowa* |
 | 2026-12-12 | Iowa file columns confirmed from one of five files; inspect script fixed to read all five |
 | 2026-12-12 | Full-year Iowa figures confirmed: 3,044,689 rows, 2,243 stores |
+| 2026-12-12 | Iowa table builder, script and 10 tests added; returns rule decided; Milestone 6 started |
 
 ---
 IntelliDec LLC

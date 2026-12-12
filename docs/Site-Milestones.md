@@ -4,7 +4,7 @@
 
 - **Status:** In Progress
 - **Updated:** 2026-12-12
-- **Summary:** Phase 1 is complete and the Iowa 2025 data is confirmed (3.04 million rows, 2,243 stores); next is building one row per store for the first tool question.
+- **Summary:** Phase 2 has started: the step that turns 3 million Iowa invoice lines into small per-store tables is built and tested, and needs one run on the project PC.
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 3 | Phase 1: data explored and prepared (notebook 1) | Done | — | 2026-12-12 |
 | 4 | Phase 1: number of groups chosen, k-means and hierarchical clustering compared, groups described (notebook 2) | Done | — | 2026-12-12 |
 | 5 | Phase 2: transaction dataset chosen and its licence verified | Done | — | 2026-12-12 |
-| 6 | Phase 2: customer features built (recency, frequency, spend, location) | Planned | — | — |
+| 6 | Phase 2: customer features built (recency, frequency, spend, location) | In Progress | — | — |
 | 7 | Phase 2: method comparison and stability testing | Planned | — | — |
 | 8 | Phase 2: segment profiles and maps written up | Planned | — | — |
 | 9 | Phase 3: tool design (features, security, hosting) agreed | Planned | — | — |
