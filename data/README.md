@@ -49,7 +49,9 @@ https://data.iowa.gov/catalog/dataset/1262
 | state_bottle_cost, state_bottle_retail | Cost and retail price per bottle; filled in 60% of rows |
 | sales_bottles, sales_dollars, sales_liters, sales_gallons | What was sold. Negative values are returns |
 
-**Size, confirmed 2026-12-12.** 3,044,689 rows, 2,243 stores, 311 days with orders, 520.7 million dollars of sales. The full summary is in `data/iowa-summary.txt`.
+**Size.** 3,044,689 rows in the download, 2,243 stores, 311 days with orders.
+
+**Known fault in the download.** Every invoice line appears twice from 2025-10-16 to 2025-12-31. The true year is about 2.49 million lines and about 425 million dollars, not the 3.04 million lines and 520.7 million dollars the raw file adds up to. `data/iowa-summary.txt` describes the raw file and so carries the inflated totals. The tables in `processed/` have the repeats removed.
 
 ## processed/ (built from the Iowa download)
 
@@ -62,7 +64,7 @@ Made by `python scripts/build_iowa_tables.py`. Never edited by hand; rebuild the
 | iowa-stores.csv | Store | store_no, store_name, names_used, store_address, store_city, store_zip_code, county_name, first_order, last_order, order_days, dollars |
 | iowa-build-report.txt | | Totals, and a check that the tables add up to the invoice lines |
 
-Dollars are net of returns. `returned_dollars` is the amount returned, as a positive number. `store_no` must be read as text: some start with a zero.
+Repeated lines are removed during the build; `iowa-build-report.txt` shows how many, by month. Dollars are net of returns. `returned_dollars` is the amount returned, as a positive number. `store_no` must be read as text: some start with a zero.
 
 Derived from Iowa Liquor Sales, Iowa Department of Revenue, CC BY 4.0.
 

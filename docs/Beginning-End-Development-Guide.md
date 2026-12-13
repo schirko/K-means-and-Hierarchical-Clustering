@@ -433,6 +433,59 @@ The corrected script was run on the project PC and read all five files. Its row 
 - A full-scale run in the build environment on 3,000,000 made-up lines for 2,243 stores in five files: 18 seconds, about 660 MB of memory at peak, check PASSED. The made-up data is deliberately more scattered than real data, so its output files (about 20 MB in total) are an upper limit.
 - Not yet checked: a run on the real download. The report should show 3,044,689 lines and 520,698,318.70 dollars, the figures from `data\iowa-summary.txt`.
 
+### Step 18 — The download holds every line twice from 16 October (2026-12-12)
+
+**How it was found.** The first build on the real download passed its own check: 3,044,689 lines and 520,698,318.70 dollars, matching the earlier summary to the cent. The tables were then opened to start the next notebook, and the first look at sales by month showed this:
+
+| Month | Dollars as built |
+|---|---|
+| January to September | 31 to 36 million each |
+| October | 59.6 million |
+| November | 69.4 million |
+| December | 83.3 million |
+
+A holiday season does not double a wholesaler's sales. So the jump was tested instead of explained away.
+
+**What the tests showed.**
+
+| Test | January to 15 October | 16 October to December |
+|---|---|---|
+| Lines per day a store ordered | about 30 | about 63 |
+| Share of order days with an even number of lines | 49% | 100% of 17,411 |
+| Share of order days with an even number of bottles | about half | 100% |
+| Price per bottle | about 14 dollars | about 14 dollars |
+
+If lines were arriving twice, every count would be even. Before 16 October about half are, as chance would give. From 16 October every one of 17,411 order days is, and the lines per order day double on that date exactly. Price per bottle does not move, so it is the same goods counted twice, not more expensive goods.
+
+**Conclusion.** The state's 2025 file holds every invoice line twice from 2025-10-16 to the end of the year. The cause is unknown. The Iowa Data Hub entries were reissued in June 2026, and a fault in that move is a guess, nothing more.
+
+**What it does to the figures.** Halving the lines from 16 October gives an estimate of the true year:
+
+| Measure | As built | Estimated true figure |
+|---|---|---|
+| Lines | 3,044,689 | about 2,491,560 |
+| Dollars | 520.7 million | about 424.9 million |
+| Bottles | 37.1 million | about 30.4 million |
+| December dollars | 83.3 million | about 41.7 million |
+
+These are estimates until the tables are rebuilt. The number of stores (2,243) and every store's order dates are unaffected.
+
+**Corrections to earlier steps.** The totals in Steps 16 and 17 and in the first `data\iowa-summary.txt` are the as-built figures and are too high. They are left in place as the record of what was seen at the time.
+
+**The fix.**
+- `read_lines` now reads every column, so that a repeat can be recognized as identical in all of them, including the invoice line number.
+- `RepeatFilter` removes any line that exactly matches a line already read, whether the copy is next to the original or in a different file. It remembers a 64-bit fingerprint of each line, about 8 bytes a line, so memory stays low.
+- Two lines that differ only in their invoice line number are **not** treated as repeats. A store can order the same product twice.
+- The build report now shows lines read, repeats removed and lines kept, in total and by month.
+- A second check, `monthly_health`, marks any month whose lines per order day is well away from the typical month. It would have flagged October to December on the first build.
+
+**Why the first check passed.** It compared the tables with the invoice lines. The tables were a faithful sum of lines that were themselves wrong. A check of whether work was done correctly cannot tell you whether the input was right. That needs a check against what is plausible, which is what the month-by-month table is for.
+
+**How the fix was checked.**
+- 4 new tests, 45 in total: repeats within one piece and across pieces are removed; the same goods on a different invoice line are kept; building from data where every line arrives twice gives tables identical to building from clean data; a month with doubled lines is flagged.
+- A full-scale run in the build environment: 2,500,000 made-up lines with 527,286 repeats planted from 16 October, some right after their originals and some at the end of a different file. All 527,286 were removed and none of the originals; every month then showed the same lines per order day; both checks passed. 34 seconds, about 710 MB of memory.
+- Not yet checked: the real download. If the repeats there are exact copies, the report will show about 553,000 removed, all from October to December, and about 2,491,560 lines kept. If it removes none, the copies differ in some column and the rule needs another look.
+
 ## 5. Change log
 
 | Date | Change |
@@ -455,6 +508,7 @@ The corrected script was run on the project PC and read all five files. Its row 
 | 2026-12-12 | Iowa file columns confirmed from one of five files; inspect script fixed to read all five |
 | 2026-12-12 | Full-year Iowa figures confirmed: 3,044,689 rows, 2,243 stores |
 | 2026-12-12 | Iowa table builder, script and 10 tests added; returns rule decided; Milestone 6 started |
+| 2026-12-12 | Found every Iowa line repeated from 2025-10-16; builder now removes repeats and reports month by month; 45 tests |
 
 ---
 IntelliDec LLC

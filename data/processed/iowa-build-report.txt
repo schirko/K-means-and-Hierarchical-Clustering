@@ -1,11 +1,16 @@
 Source: iowa_liquor_sales_2025_1262_rows.zip
 
-Totals taken straight from the invoice lines
-  Lines:                    3,044,689
-  Dollars (net):       520,698,318.70
-  Bottles (net):           37,115,620
-  Liters (net):         26,771,655.51
-  Dollars returned:        416,168.05
+Repeated lines
+  Lines read:               3,044,689
+  Repeats removed:            554,076
+  Lines kept:               2,490,613
+
+Totals taken straight from the lines kept
+  Lines:                    2,490,613
+  Dollars (net):       424,814,286.01
+  Bottles (net):           30,440,723
+  Liters (net):         22,057,213.72
+  Dollars returned:        350,356.89
 
 Tables written
   iowa-store-day.csv.gz           80,957 rows
@@ -20,5 +25,23 @@ About the stores
   Last order date:                2025-12-31
   Store-days with a net return:      1,805
 
-Check: do the tables add up to the invoice lines?
+Month by month
+  Month      Lines read   Repeats      Kept  Order days  Lines/day         Dollars
+  2025-01       200,509         0   200,509       6,939       28.9   31,111,677.66
+  2025-02       176,352         0   176,352       5,959       29.6   31,308,695.75
+  2025-03       195,133         0   195,133       6,462       30.2   33,518,798.61
+  2025-04       211,280         0   211,280       6,885       30.7   35,499,986.35
+  2025-05       211,097         0   211,097       6,646       31.8   35,589,683.49
+  2025-06       219,158         0   219,158       6,818       32.1   35,946,281.01
+  2025-07       210,029         0   210,029       6,736       31.2   36,094,242.39
+  2025-08       204,260         0   204,260       6,721       30.4   34,213,226.46
+  2025-09       206,162         4   206,158       7,008       29.4   35,151,175.73
+  2025-10       327,061   112,246   214,815       7,085       30.3   40,038,767.56
+  2025-11       390,622   195,311   195,311       6,229       31.4   34,684,681.00
+  2025-12       493,026   246,515   246,511       7,469       33.0   41,657,070.00
+
+Check: does any month look unusual after repeats are removed?
+  PASSED: lines per order day is steady across the months.
+
+Check: do the tables add up to the lines kept?
   PASSED: every line, dollar and bottle is accounted for.

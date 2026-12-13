@@ -4,7 +4,7 @@
 
 - **Status:** In Progress
 - **Updated:** 2026-12-12
-- **Summary:** Phase 2 has started: the step that turns 3 million Iowa invoice lines into small per-store tables is built and tested, and needs one run on the project PC.
+- **Summary:** The Iowa download holds every invoice line twice from 16 October 2025; the builder now removes the repeats and the tables need one rebuild on the project PC.
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|

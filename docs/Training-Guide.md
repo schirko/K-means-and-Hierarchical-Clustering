@@ -39,7 +39,7 @@ This takes a few minutes the first time. It installs the exact versions listed i
 python -m pytest
 ```
 
-A good result ends with a line like `41 passed`. Any `failed` or `error` line means something is wrong: copy the output and check the Development Guide for the step that added the failing test.
+A good result ends with a line like `45 passed`. Any `failed` or `error` line means something is wrong: copy the output and check the Development Guide for the step that added the failing test.
 
 Run the tests for what changed after each change, and the full suite before each push.
 
@@ -57,7 +57,9 @@ python scripts\build_iowa_tables.py
 
 It prints a progress line every 200,000 lines and takes a few minutes. It needs about 1 GB of free memory.
 
-How to tell it worked: the last line reads `PASSED: every line, dollar and bottle is accounted for.` and four files appear in `data\processed`. If it reads `FAILED`, do not use the tables; the lines after it say what does not add up.
+How to tell it worked: four files appear in `data\processed`, and the report ends with two checks that both read `PASSED`. The first says no month looks unusual; the second says the tables add up to the lines kept. A `WARNING` or `FAILED` means do not use the tables until the cause is understood.
+
+For the 2025 download, expect about 553,000 repeats removed, all in October to December. That is a known fault in the state's file, described in `data\README.md`.
 
 ## What the code folders are
 

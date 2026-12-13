@@ -25,6 +25,9 @@ The one task list for this project. Numbers are never reused or changed.
 | 32 | Enhancement | Derive a store-type label from store names (chain or independent; grocery, convenience, liquor store) to use as the held-out label and for the label check. The file has no account-type column | Medium |
 | 34 | Task | Bottle cost and retail price are empty in 40% of the year's rows (1,213,529 of 3,044,689). Decide whether margin can be used for the stores and months where it is filled, or left out | Low |
 | 35 | Task | The Iowa tables do not yet carry vendor or item, only type of spirit. Add them if question 1 (buy alike) needs finer detail | Low |
+| 36 | Bug | The Iowa 2025 download holds every invoice line twice from 2025-10-16 to 2025-12-31, so the tables built on 2026-12-12 overstate the year by about 553,000 lines and about 96 million dollars. The builder now removes exact repeats. Rebuild the tables on the project PC and confirm the report | High |
+| 37 | Task | Tell the Iowa Data Hub about the repeated lines in the 2025 file (contact address is on the data.gov catalogue page). Check first whether a fresh download still has them | Low |
+| 38 | Task | Check the other yearly Iowa files for repeated lines before using any of them | Low |
 
 ## Closed
 

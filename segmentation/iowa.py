@@ -13,11 +13,18 @@ Three tables come out:
 Returns (lines with negative amounts) are netted off: they reduce the
 store's total for that day.  The amount returned is also kept in its own
 column so it can be looked at separately.
+
+Repeated lines are removed.  The 2025 download holds every invoice line
+twice from 16 October onward.  A line is treated as a repeat only when
+every column, including the invoice line number, matches a line already
+read.
 """
 
 import zipfile
+from collections import Counter
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 LINE_COLUMNS = [
@@ -39,7 +46,9 @@ NUMBER_COLUMNS = ["sales_bottles", "sales_dollars", "sales_liters"]
 def read_lines(path, chunk_rows=200_000):
     """Yield the download a piece at a time, as text, from a .zip or a .csv."""
     path = Path(path)
-    options = dict(chunksize=chunk_rows, dtype=str, keep_default_na=False, usecols=LINE_COLUMNS)
+    # Every column is read, so that a repeated line can be recognized as
+    # identical in all of them.
+    options = dict(chunksize=chunk_rows, dtype=str, keep_default_na=False)
     if path.suffix.lower() != ".zip":
         yield from pd.read_csv(path, **options)
         return
@@ -50,6 +59,32 @@ def read_lines(path, chunk_rows=200_000):
         for name in names:
             with archive.open(name) as handle:
                 yield from pd.read_csv(handle, **options)
+
+
+class RepeatFilter:
+    """Remove lines that are exact repeats of a line already read.
+
+    Each line is reduced to a 64-bit fingerprint of all its columns, and
+    the fingerprints seen so far are remembered.  That costs about 8 bytes
+    a line, where keeping the lines themselves would cost hundreds.  Two
+    different lines sharing a fingerprint is possible in principle; for a
+    few million lines the chance is far below one in a million.
+    """
+
+    def __init__(self):
+        self._seen = np.array([], dtype=np.uint64)
+        self.removed_by_month = Counter()
+        self.read_by_month = Counter()
+
+    def keep_new(self, chunk):
+        prints = pd.util.hash_pandas_object(chunk, index=False).to_numpy()
+        repeat = pd.Series(prints).duplicated().to_numpy() | np.isin(prints, self._seen)
+        self._seen = np.concatenate([self._seen, prints[~repeat]])
+
+        month = chunk["ordered_on"].str[:7]
+        self.read_by_month.update(month.value_counts().to_dict())
+        self.removed_by_month.update(month[repeat].value_counts().to_dict())
+        return chunk[~repeat]
 
 
 def clean_lines(chunk):
@@ -72,14 +107,18 @@ def build_tables(chunks):
     """Add up cleaned pieces into the three tables.
 
     Returns (store_day, store_category, stores, totals) where totals is a
-    dict of grand totals taken straight from the lines, for checking the
-    tables against.
+    dict of grand totals taken straight from the lines that were kept, for
+    checking the tables against.  It also records how many lines were read
+    and how many were removed as repeats, in total and by month.
     """
     day_parts, category_parts, store_parts = [], [], []
     totals = {"lines": 0, "dollars": 0.0, "bottles": 0.0, "liters": 0.0, "returned_dollars": 0.0}
+    repeats = RepeatFilter()
 
     for chunk in chunks:
-        lines = clean_lines(chunk)
+        lines = clean_lines(repeats.keep_new(chunk))
+        if lines.empty:
+            continue
         totals["lines"] += len(lines)
         totals["dollars"] += lines["sales_dollars"].sum()
         totals["bottles"] += lines["sales_bottles"].sum()
@@ -111,6 +150,11 @@ def build_tables(chunks):
 
     if not day_parts:
         raise ValueError("No lines were read")
+
+    totals["lines_read"] = sum(repeats.read_by_month.values())
+    totals["repeats_removed"] = sum(repeats.removed_by_month.values())
+    totals["read_by_month"] = dict(sorted(repeats.read_by_month.items()))
+    totals["repeats_by_month"] = {m: repeats.removed_by_month.get(m, 0) for m in totals["read_by_month"]}
 
     store_day = (
         pd.concat(day_parts)
@@ -183,8 +227,33 @@ def check_tables(store_day, store_category, stores, totals, tolerance=0.01):
         allowed = max(tolerance, abs(expected) * 1e-6)
         if abs(found - expected) > allowed:
             problems.append(f"{name}: tables say {found:,.2f}, lines say {expected:,.2f}")
+    if "lines_read" in totals and totals["lines_read"] - totals["repeats_removed"] != totals["lines"]:
+        problems.append("lines read less repeats removed does not equal lines kept")
     if stores["store_no"].duplicated().any():
         problems.append("stores table has a store number more than once")
     if set(stores["store_no"]) != set(store_day["store_no"]):
         problems.append("stores table and store-day table list different stores")
     return problems
+
+
+def monthly_health(store_day, totals, low=0.6, high=1.4):
+    """A month-by-month table for spotting a month that does not look right.
+
+    For each month: lines read, repeats removed, lines kept, days on which
+    a store ordered, lines per order day, and dollars.  A month is marked
+    unusual when its lines per order day is well away from the typical
+    month.  A check that the tables add up cannot catch a download that is
+    itself wrong; this one can.
+    """
+    month = store_day["ordered_on"].dt.strftime("%Y-%m")
+    table = store_day.groupby(month).agg(
+        order_days=("store_no", "size"), lines_kept=("lines", "sum"), dollars=("dollars", "sum")
+    )
+    table.index.name = "month"
+    table.insert(0, "lines_read", pd.Series(totals["read_by_month"]))
+    table.insert(1, "repeats_removed", pd.Series(totals["repeats_by_month"]))
+    table["lines_per_order_day"] = table["lines_kept"] / table["order_days"]
+    typical = table["lines_per_order_day"].median()
+    ratio = table["lines_per_order_day"] / typical
+    table["unusual"] = (ratio < low) | (ratio > high)
+    return table

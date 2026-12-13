@@ -55,6 +55,19 @@ A general tool that turns an uploaded file into customer groups already exists a
 
 **Klaviyo** is an email and text-message marketing platform for online shops. It appears in the research because it sells RFM analysis as an add-on, which shows that segmentation for online shops is already well served.
 
+## A lesson from the Iowa data: adding up is not the same as being right
+
+The first build of the Iowa tables passed its check to the cent, and the data was still wrong: the state's file holds every invoice line twice from 16 October. The check compared the tables with the invoice lines, and the lines were the problem.
+
+Two kinds of check are needed, and they answer different questions:
+
+| Check | Question | Catches |
+|---|---|---|
+| Reconciliation | Do my tables add up to my input? | Mistakes in my own code |
+| Plausibility | Does the result look like the real world? | Mistakes in the input |
+
+What gave it away was a plausibility check done by eye: December sales 2.3 times a normal month. The proof was a simple one. If every line arrives twice, every count is even, and from 16 October every one of 17,411 order days had an even number of lines. The build now carries a month-by-month table so that the next fault of this kind is flagged without anyone having to notice it.
+
 ## Decisions so far
 
 | Decision | Why |

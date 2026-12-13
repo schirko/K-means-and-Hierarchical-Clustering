@@ -5,12 +5,22 @@ import zipfile
 import pandas as pd
 import pytest
 
-from segmentation.iowa import LINE_COLUMNS, build_tables, check_tables, clean_lines, read_lines
+from segmentation.iowa import (
+    RepeatFilter,
+    build_tables,
+    check_tables,
+    clean_lines,
+    monthly_health,
+    read_lines,
+)
+
+
+_next_invoice = iter(range(1, 10_000))
 
 
 def line(day, store, name, category, bottles, dollars, zip_code="50112"):
     return {
-        "invoice_id": "INV-1", "ordered_on": day, "store_no": store, "store_name": name,
+        "invoice_id": f"INV-{next(_next_invoice):05d}", "ordered_on": day, "store_no": store, "store_name": name,
         "store_address": "1 MAIN ST" if zip_code else "", "store_city": "GRINNELL" if zip_code else "",
         "store_zip_code": zip_code, "county_fips_code": "19157",
         "county_name": "POWESHIEK" if zip_code else "", "category_code": "1", "category_name": category,
@@ -39,8 +49,7 @@ def lines_two():
 
 
 def built():
-    chunks = [lines_one()[LINE_COLUMNS], lines_two()[LINE_COLUMNS]]
-    return build_tables(chunks)
+    return build_tables([lines_one(), lines_two()])
 
 
 def test_clean_lines_gives_dates_numbers_and_month():
@@ -127,3 +136,47 @@ def test_read_lines_reads_a_plain_csv(tmp_path):
 def test_build_tables_refuses_empty_input():
     with pytest.raises(ValueError):
         build_tables([])
+
+
+def test_repeat_filter_removes_exact_repeats_within_and_across_pieces():
+    first = lines_one()
+    again = pd.concat([first.iloc[[0]], first.iloc[[0]], lines_two()], ignore_index=True)
+    repeats = RepeatFilter()
+    assert len(repeats.keep_new(first)) == 4
+    kept = repeats.keep_new(again)
+    assert len(kept) == 3                                 # both copies of the old line dropped
+    assert repeats.removed_by_month == {"2025-01": 2}
+    assert sum(repeats.read_by_month.values()) == 9
+
+
+def test_same_goods_on_a_different_invoice_line_are_not_repeats():
+    # lines_two holds two rum lines alike in everything except the invoice line number.
+    repeats = RepeatFilter()
+    assert len(repeats.keep_new(lines_two())) == 3
+
+
+def test_build_gives_the_same_tables_when_every_line_arrives_twice():
+    one, two = lines_one(), lines_two()
+    clean = build_tables([one, two])
+    doubled = build_tables([one, pd.concat([two, one]), two])
+    for a, b in zip(clean[:3], doubled[:3]):
+        pd.testing.assert_frame_equal(a, b)
+    totals = doubled[3]
+    assert totals["lines_read"] == 14
+    assert totals["repeats_removed"] == 7
+    assert totals["lines"] == 7
+    assert check_tables(*doubled) == []
+
+
+def test_monthly_health_flags_a_month_with_doubled_lines():
+    days = pd.to_datetime(["2025-01-06", "2025-02-03", "2025-03-03", "2025-04-07"])
+    store_day = pd.DataFrame({
+        "store_no": "1", "ordered_on": days, "dollars": [100.0, 100.0, 100.0, 200.0],
+        "lines": [30, 31, 29, 60],
+    })
+    months = ["2025-01", "2025-02", "2025-03", "2025-04"]
+    totals = {"read_by_month": dict(zip(months, [30, 31, 29, 60])),
+              "repeats_by_month": dict(zip(months, [0, 0, 0, 0]))}
+    health = monthly_health(store_day, totals)
+    assert list(health["unusual"]) == [False, False, False, True]
+    assert health.loc["2025-04", "lines_per_order_day"] == 60
