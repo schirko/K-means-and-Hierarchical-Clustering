@@ -563,6 +563,73 @@ Lateness is days since the last order divided by the store's usual gap between o
 - All 55 tests passed.
 - Not yet checked: a run in PyCharm on the project PC (item 42).
 
+### Step 21 — Notebook 4: which customers buy alike? (2026-12-13, Milestones 6 to 8)
+
+**What we were looking for.** The second tool question: groups of stores that buy alike, found with the Phase 1 method and checked against things the method was not shown.
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `segmentation\mix.py` | `family_shares` (a store's spend as shares by family), `buying_style` (price per liter, bottle size), `standardize`, `group_centres`, `nearest_group` |
+| `segmentation\labels.py` | `store_type` (kind of business from a store's name) and `spirit_family` (48 category names into 12 families) |
+| `tests\test_mix.py`, `tests\test_labels.py` | 42 tests, 97 in total |
+| `notebooks\04-customers-who-buy-alike.ipynb` | Eight steps |
+
+**The result.** Three groups among the 2,085 stores with enough buying to judge.
+
+| Group | Stores | Share of spend | What sets it apart | Typical 2025 spend |
+|---|---|---|---|---|
+| Whiskey-liqueur buyers | 1,075 | 16% | 20% of spend on whiskey liqueur (others 5% to 7%) | 51,873 |
+| Broad-range buyers | 793 | 75% | The widest range, American whiskey at 20% | 171,368 |
+| Tequila-and-brandy buyers | 217 | 9% | Tequila at 23% (3 times average), brandy at 14% (nearly 5 times) | 138,158 |
+
+**The evidence for three groups.**
+
+| Evidence | 2 groups | 3 groups | 4 groups |
+|---|---|---|---|
+| Spread removed by adding the group | 17% | 12% | 6% |
+| Silhouette | 0.20 | 0.23 | 0.19 |
+| Stability, typical redraw | 0.96 | 0.96 | 0.94 |
+| Stability, worst 5% of redraws | 0.88 | 0.91 | 0.82 |
+| Gap statistic rule | no answer: the gap rises through 8 groups | | |
+
+**The checks on the result.**
+
+| Check | Result |
+|---|---|
+| Second method (Ward hierarchical) | Same group for 1,792 of 2,085 stores (86%). The largest step in the Ward tree is the one that leaves three groups |
+| Kind of business, from store names | 87% of convenience stores are whiskey-liqueur buyers; all 94 big-box stores, 87% of grocery stores and 66% of pharmacies are broad-range buyers |
+| Bottle size | Typical 0.39 and 0.38 liters for the two smaller groups, 0.94 for broad-range buyers |
+| Price per liter | About 22 and 24 dollars for the two smaller groups, 18 for broad-range buyers |
+| Same store, two halves of the year | 1,796 of 1,978 stores (91%) land in the same group in both halves |
+| Unusual stores left out | 185 of the other 1,779 stores change group (10%) |
+| Link to notebook 3 | 6% to 7.5% of each group is overdue or quiet: no group is slipping faster |
+
+**Decisions.**
+- **Cluster on the make-up of spend, not the amounts.** Stores run from a few thousand dollars a year to over ten million. Amounts would sort them by size. Shares describe what a store buys; size is reported afterwards.
+- **48 category names into 12 families.** Several names are near-duplicates, including two spellings each for two categories, and 48 columns would spread a store's spend too thin to compare. An unknown name goes to "Other", so next year's new category cannot break the build.
+- **Whiskey liqueur is its own family.** It is 6% of all sales, is sold mostly in very small bottles, and turned out to be the single most telling family.
+- **No log transform this time.** Shares are bounded between 0 and 1. Rule 2 (log first) is about long-tailed amounts and does not apply to shares.
+- **Stores under 5,000 dollars or with fewer than 6 order days are left out.** That is 158 stores carrying 0.4% of spend.
+- **Three groups, with the gap statistic's abstention stated.** Rule 3 asks for several kinds of evidence. Three of the four point to three groups; the fourth could not choose. That is reported, not hidden.
+- **The kind of business is worked out from store names and never fed to the clustering** (rule 6). It is a rough label, used only as an outside check. Rules are applied in a fixed order so that "PIT STOP LIQUORS" is a liquor store and "WAL-MART" is not a "mart".
+- **Groups are named in code from what they buy:** highest tequila share, highest whiskey-liqueur share, and the remaining one.
+- **No reason is offered for where the tequila-and-brandy group is.** The data shows that more than half of its stores are in four cities. It does not show why, and the notebook says so.
+
+**Where this result is weaker than Phase 1, stated in the notebook.**
+- Silhouette is 0.23 (Phase 1: 0.29); the two methods agree on 86% (Phase 1: 90%).
+- Removing unusual stores moves 10% of the rest (Phase 1: under 1%). 15% of stores are unusual in at least one of 12 families.
+- The kind-of-business label is a set of name rules; 247 of the grouped stores could not be placed.
+
+**How it was checked.**
+- 42 new tests: 22 store names with their expected kind, including the cases where two rules compete; both spellings of the duplicated categories; shares worked out by hand (8,000 of 10,000 is 0.8); a net return counts as zero; half-year shares; price and bottle size by hand; a point is placed with its nearest centre.
+- The notebook was run from a clean start with no errors, in about 25 seconds.
+- Every figure in the notebook's text was compared with the output of its code. Four were corrected in the first draft: one typical share, one range, the wording of what the Ward tree's largest step means, and the range of at-risk shares.
+- Both charts were opened and looked at.
+- All 97 tests passed.
+- Not yet checked: a run in PyCharm on the project PC (item 43).
+
 ## 5. Change log
 
 | Date | Change |
@@ -588,6 +655,7 @@ Lateness is days since the last order divided by the store's usual gap between o
 | 2026-12-12 | Found every Iowa line repeated from 2025-10-16; builder now removes repeats and reports month by month; 45 tests |
 | 2026-12-13 | Rebuild confirmed: 554,076 repeats removed, 2,490,613 lines, 424.8 million dollars |
 | 2026-12-13 | Notebook 3 and segmentation\attrition.py added; two warning signs tested against what followed; 55 tests |
+| 2026-12-13 | Notebook 4, segmentation\mix.py and segmentation\labels.py added; three groups among 2,085 stores; 97 tests |
 
 ---
 IntelliDec LLC

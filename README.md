@@ -29,6 +29,7 @@ The limit: the groups overlap (silhouette 0.29). About one customer in ten sits 
 
 - **A fault found in the source data.** The state's 2025 file holds every invoice line twice from 16 October onward. It was noticed as an implausible jump in monthly sales, proven by a parity test (every count was even from that date), and removed in the build. See [docs/Beginning-End-Development-Guide.md](docs/Beginning-End-Development-Guide.md), Step 18.
 - **Customers slipping away.** Measuring each store's wait against its own ordering rhythm found nearly the same stores that went on to stop as a fixed "no order in 21 days" rule, with 16 to 56 fewer false alarms. Stores flagged as overdue were many times more likely to stop than stores on rhythm.
+- **Customers who buy alike.** Three groups by the make-up of each store's spend: whiskey-liqueur buyers (1,075 stores, mostly convenience stores), broad-range buyers (793 stores, 75% of spend) and tequila-and-brandy buyers (217 stores, concentrated in the larger cities). K-means and Ward agree on 86% of stores, 91% of stores stay in the same group across both halves of the year, and the groups differ on store type, bottle size and price, none of which the method was shown.
 
 ## Notebooks
 
@@ -37,6 +38,7 @@ The limit: the groups overlap (silhouette 0.29). About one customer in ten sits 
 | [01-explore-and-prepare](notebooks/01-explore-and-prepare.ipynb) | What k-means and hierarchical clustering are, then the data, the two things that would distort clustering, and how they are fixed |
 | [02-cluster-the-customers](notebooks/02-cluster-the-customers.ipynb) | How many groups the data supports, k-means and hierarchical clustering compared, the groups described and checked |
 | [03-customers-slipping-away](notebooks/03-customers-slipping-away.ipynb) | Two warning signs for customers who stop or shrink, each tested against what those customers did in the following three months |
+| [04-customers-who-buy-alike](notebooks/04-customers-who-buy-alike.ipynb) | 2,085 stores grouped by what they buy, checked with a second method, three outside measures and a half-year comparison |
 
 Each step in a notebook follows the same pattern: what we are looking for, the code and its result, how to read it, what it means, and what's next and why.
 

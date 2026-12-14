@@ -39,7 +39,7 @@ This takes a few minutes the first time. It installs the exact versions listed i
 python -m pytest
 ```
 
-A good result ends with a line like `55 passed`. Any `failed` or `error` line means something is wrong: copy the output and check the Development Guide for the step that added the failing test.
+A good result ends with a line like `97 passed`. Any `failed` or `error` line means something is wrong: copy the output and check the Development Guide for the step that added the failing test.
 
 Run the tests for what changed after each change, and the full suite before each push.
 
@@ -76,7 +76,7 @@ For the 2025 download, expect about 553,000 repeats removed, all in October to D
 
 ## Run a notebook in PyCharm
 
-1. In the Project panel on the left, open the `notebooks` folder and double-click a notebook. Run them in order: `01-explore-and-prepare.ipynb`, `02-cluster-the-customers.ipynb`, then `03-customers-slipping-away.ipynb`. Notebook 3 needs the Iowa tables in `data\processed`, which are in the repository.
+1. In the Project panel on the left, open the `notebooks` folder and double-click a notebook. Run them in order: `01-explore-and-prepare.ipynb`, `02-cluster-the-customers.ipynb`, `03-customers-slipping-away.ipynb`, then `04-customers-who-buy-alike.ipynb`. Notebooks 3 and 4 need the Iowa tables in `data\processed`, which are in the repository.
 2. If PyCharm asks which interpreter or Jupyter server to use, choose the project's `.venv` (the managed server is fine).
 3. Click **Run All** in the notebook toolbar (the double green arrow). The first run takes a little longer while the Jupyter server starts.
 4. Scroll down as it runs. Each code cell shows its result underneath, followed by the explanation.
@@ -86,6 +86,7 @@ How to tell it worked:
 - Notebook 1: Step 1 prints `Check against UCI's published figures: PASSED`, and six charts appear (two explaining the methods on made-up shops, then two sets of six histograms, a bar chart and a correlation grid).
 - Notebook 2: Step 1 prints `Number of groups the gap statistic rule picks: 2`, Step 2 lists 252 and 188 customers, and four charts appear (a panel of four, a scatter of dots, a tree and a stacked bar chart). Step 1 takes the longest, up to a minute, because it clusters the data several hundred times.
 - Notebook 3: Step 0 prints `Stores: 2,243` and `Dollars: 424,814,286`, three charts appear (monthly sales, how often stores order, and what each group did next), and several tables follow. It runs in a few seconds.
+- Notebook 4: Step 1 prints `Stores grouped: 2,085`, Step 2 prints `Number of groups the gap statistic rule picks: None` (that is expected and explained in the notebook), and Step 3 lists groups of 1,075, 793 and 217 stores. Two charts appear. Step 2 takes the longest, a minute or two.
 
 If a cell fails with `ModuleNotFoundError`, the notebook is not using the `.venv` interpreter. Check Settings > Project > Python Interpreter, then restart the notebook's kernel.
 

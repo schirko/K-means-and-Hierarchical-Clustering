@@ -64,6 +64,15 @@ A general tool that turns an uploaded file into customer groups already exists a
 - **Backtesting** is how these were checked: stand at a past date, raise the flags with only what was known then, and compare with what happened after. A warning sign that has not been tested this way is a guess.
 - Two cautions surfaced: a quarter-on-quarter comparison flags seasonal businesses every autumn, and a list drawn straight after the holidays has extra false alarms.
 
+## What notebook 4 showed
+
+- **Cluster on shares when customers differ greatly in size.** Turning each store's spend into shares that add up to 1 describes what it buys and takes size out. Size is then looked at separately.
+- Three groups of stores: whiskey-liqueur buyers (mostly convenience stores), broad-range buyers (supermarkets, big-box stores, most liquor stores; three quarters of the money) and tequila-and-brandy buyers (a small group of sizeable accounts in the larger cities).
+- **A held-out check is the strongest evidence a clustering can have.** The method saw only the mix of spirits. The groups still differed on kind of business, bottle size and price per liter.
+- **Checking over time.** 91% of stores were in the same group in both halves of the year, so a group describes how a store buys, not a passing state.
+- **Evidence can disagree or abstain.** The gap statistic could not pick a number of groups here. The honest report is that three kinds of evidence chose three and one gave no answer.
+- **This result is less firm than Phase 1's**, and the notebook says by how much: more overlap, and more movement when unusual stores are removed.
+
 ## A lesson from the Iowa data: adding up is not the same as being right
 
 The first build of the Iowa tables passed its check to the cent, and the data was still wrong: the state's file holds every invoice line twice from 16 October. The check compared the tables with the invoice lines, and the lines were the problem.
@@ -86,6 +95,8 @@ What gave it away was a plausibility check done by eye: December sales 2.3 times
 | Phase 1 does the analysis properly instead of reproducing the 2020 assignment | The project is about the method, not the assignment |
 | Log first, then scale | Scaling a column that still has a long tail leaves the tail in place |
 | Channel and Region held out of clustering | Codes are not distances, and a held-out label is an outside check on the groups |
+| Stores are clustered on the make-up of their spend, not the amounts | Stores differ a thousandfold in size; amounts would sort them by size |
+| 48 category names are gathered into 12 families | Near-duplicate names, and too many columns to compare stores on |
 | Lateness is measured against each customer's own rhythm | Most stores order weekly and many do not; tested against a fixed rule and found better |
 | Warning signs are tested against what happened next | An untested cut-off is a guess |
 | The tool is for small wholesale distributors | A general upload-and-segment tool already exists and is nearly free; small distributors sit between those and the suites built for larger ones |

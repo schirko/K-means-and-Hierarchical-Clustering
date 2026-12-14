@@ -64,6 +64,24 @@ Carried into the tool's design from the notebook:
 - With under two years of history, mark the buying-less sign as unable to allow for seasons.
 - The cut-offs should be settings, not fixed values. A distributor's customers may have a different rhythm from Iowa's stores.
 
+## Question 1 as built and tested (2026-12-13)
+
+How the groups are made, in the order the tool would do it:
+
+1. Turn each customer's spend into shares by product family, so size does not decide the groups.
+2. Leave out customers with too little buying to judge.
+3. Put every share on the same scale.
+4. Weigh the evidence on the number of groups: spread removed, silhouette and stability. The gap statistic is shown when it gives an answer and marked as abstaining when it does not.
+5. Run k-means, and Ward hierarchical clustering as a cross-check.
+6. Name each group from what sets it apart.
+7. Report how sure the result is: agreement between the two methods, and the share of customers who stay in their group from one half-year to the next.
+
+Carried into the tool's design from the notebook:
+- **The user must supply, or confirm, the product families.** Iowa's 48 names were gathered into 12 by hand. A distributor's own product categories will need the same step, and it is the part that needs their knowledge.
+- **A new customer is placed with the nearest group centre.** That is already built (`nearest_group`).
+- **A customer's distance from the border should be shown** (item 23), since about one in ten sits near one.
+- **Any outside information the user has is used as a check, never as an input:** account type, region, price band.
+
 ## What the Iowa test data can and cannot exercise (2026-12-12)
 
 | Question | Iowa columns that serve it | Gap |

@@ -4,7 +4,7 @@
 
 - **Status:** In Progress
 - **Updated:** 2026-12-13
-- **Summary:** The Iowa tables are rebuilt with repeats removed, and notebook 3 (which customers are slipping away) is built and tested; next is clustering the 2,243 stores by what they buy.
+- **Summary:** Two of the four tool questions are answered on real data (slipping away, buy alike); next are putting the groups on a map and the label check.
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|
@@ -14,8 +14,8 @@
 | 4 | Phase 1: number of groups chosen, k-means and hierarchical clustering compared, groups described (notebook 2) | Done | — | 2026-12-12 |
 | 5 | Phase 2: transaction dataset chosen and its licence verified | Done | — | 2026-12-12 |
 | 6 | Phase 2: customer features built (recency, frequency, spend, location) | In Progress | — | — |
-| 7 | Phase 2: method comparison and stability testing | Planned | — | — |
-| 8 | Phase 2: segment profiles and maps written up | Planned | — | — |
+| 7 | Phase 2: method comparison and stability testing | In Progress | — | — |
+| 8 | Phase 2: segment profiles and maps written up | In Progress | — | — |
 | 9 | Phase 3: tool design (features, security, hosting) agreed | Planned | — | — |
 | 10 | Phase 3: segmentation tool built and tested | Planned | — | — |
 | 11 | Pre-launch checklist complete | Planned | — | — |
