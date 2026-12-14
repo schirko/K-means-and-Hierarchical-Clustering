@@ -68,5 +68,18 @@ Repeated lines are removed during the build; `iowa-build-report.txt` shows how m
 
 Derived from Iowa Liquor Sales, Iowa Department of Revenue, CC BY 4.0.
 
+## raw/ zip code locations (to be added)
+
+**What it is.** The Census Bureau's gazetteer file for ZIP Code Tabulation Areas: one row per zip code area in the United States with the latitude and longitude of its centre.
+
+**Why it is needed.** The Iowa file has each store's zip code and no coordinates. This file turns a zip code into a point on a map, and works for any US business.
+
+**Source.** U.S. Census Bureau, Gazetteer Files.
+https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html
+
+**Licence.** A work of the US government, in the public domain.
+
+**Status.** Not yet downloaded. See docs/Enhancements-and-Bugs.md item 31.
+
 ---
 IntelliDec LLC

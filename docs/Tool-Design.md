@@ -82,6 +82,22 @@ Carried into the tool's design from the notebook:
 - **A customer's distance from the border should be shown** (item 23), since about one in ten sits near one.
 - **Any outside information the user has is used as a check, never as an input:** account type, region, price band.
 
+## Question 3 as built and tested (2026-12-14)
+
+| Shown to the user | Rule | What the tests support saying |
+|---|---|---|
+| "Firmly in this group" | Margin of 0.10 or more | Rarely placed differently by a second method or a later period |
+| "On the border between two groups" | Margin under 0.10 | About half are placed differently by a second method |
+| "Fits its label" | In the group most customers with that label are in | |
+| "Does not fit its label" | In another group, and firmly | "Worth a look: either an unusual customer or a label to correct" |
+| "Not judged" | The label has no typical group (under 80% in any one) | "Customers with this label buy in too many different ways to say" |
+
+Carried into the tool's design from the notebook:
+- **The label is the user's own account type.** It will be more reliable than a label guessed from a name, which is all the Iowa test allows.
+- **The margin line and the 80% rule are settings,** with 0.10 and 80% as defaults (item 48).
+- **Every misfit list is ranked by account size** and shows the margin beside each customer.
+- **Wording matters.** The tool never says a label is wrong or a customer is odd. It says the two disagree.
+
 ## What the Iowa test data can and cannot exercise (2026-12-12)
 
 | Question | Iowa columns that serve it | Gap |

@@ -16,11 +16,10 @@ The one task list for this project. Numbers are never reused or changed.
 | 15 | Task | Decide what to do about the old Using-R repo: its files carry the author's name, and the project rule is to keep the name off public sites | Medium |
 | 19 | Task | Older commits in other public repositories (including the Using-R repo) may still carry the personal email address. Check each public repo and re-stamp where needed | Medium |
 | 20 | Task | The download path in segmentation\data.py has never been exercised, because the data file ships with the project. Test it once (rename the file, run the loader) or remove the download code | Low |
-| 23 | Enhancement | Record each customer's distance from the border between groups, so border customers can be flagged instead of forced into a group | Low |
 | 24 | Task | The notebooks stored in the repo hold results from the build environment (Python 3.13). After a run on the project PC, commit the notebooks so the stored results come from Python 3.14 | Low |
 | 28 | Task | Talk to three to five small wholesale distributors about how they sort customers today and whether they can export sales data, before Phase 3 | Medium |
 | 29 | Task | Find out which other states publish store-level wholesale sales data, as a second test of the tool away from Iowa | Low |
-| 31 | Enhancement | Put stores on a map without a coordinates column: use zip code centre points from public Census data, which works for any US business | Medium |
+| 31 | Enhancement | Put stores on a map using zip code centre points. Needs the Census Bureau's ZIP Code Tabulation Areas gazetteer file downloaded into data\raw (owner); then notebook 6 | High |
 | 34 | Task | Bottle cost and retail price are empty in 40% of the year's rows (1,213,529 of 3,044,689). Decide whether margin can be used for the stores and months where it is filled, or left out | Low |
 | 35 | Task | The Iowa tables do not yet carry vendor or item, only type of spirit. Add them if question 1 (buy alike) needs finer detail | Low |
 | 37 | Task | Tell the Iowa Data Hub about the repeated lines in the 2025 file (contact address is on the data.gov catalogue page). Check first whether a fresh download still has them | Low |
@@ -30,9 +29,10 @@ The one task list for this project. Numbers are never reused or changed.
 | 41 | Task | Check whether a store that changes hands gets a new store number. If so, link old and new, or it shows as one customer lost and one gained | Medium |
 | 42 | Enhancement | Notebook 3 was run in the build environment only. Run it in PyCharm on the project PC | Medium |
 | 43 | Enhancement | Notebook 4 was run in the build environment only. Run it in PyCharm on the project PC to close Milestone 7 | Medium |
-| 44 | Enhancement | Question 3, the label check: list the stores whose kind of business and buying group disagree (for example the 73 convenience stores that buy like broad-range stores), with a measure of how far each is from its expected group | Medium |
 | 45 | Enhancement | The kind-of-business label cannot place 273 of 2,243 stores and will be wrong for some. Look for an official store-type field, for example in the state's licence data | Low |
 | 46 | Enhancement | The gap statistic gave no answer on the Iowa data (it rises through 8 groups). Find out whether a different reference distribution changes that, or drop it from the tool | Low |
+| 47 | Enhancement | Notebook 5 was run in the build environment only. Run it in PyCharm on the project PC | Medium |
+| 48 | Task | The margin line of 0.10 and the 80% rule for an expected group are choices. In the tool they should be settings, with these as defaults | Low |
 
 ## Closed
 
@@ -57,3 +57,5 @@ The one task list for this project. Numbers are never reused or changed.
 | 36 | Bug | The Iowa 2025 download holds every invoice line twice from 2025-10-16. Fixed: the builder removes exact repeats; the rebuild removed 554,076, leaving 2,490,613 lines and 424,814,286.01 dollars, with both checks passing. Closed 2026-12-13 | High |
 | 22 | Enhancement | Re-test the Phase 1 three-group view on larger data. Not testable as written: Phase 2 uses a different market. Phase 2 found three stable groups there on its own evidence. Closed 2026-12-13 | Medium |
 | 32 | Enhancement | Derive a store-type label from store names for use as a held-out check. Built as segmentation\labels.py with tests; places 88% of stores. Closed 2026-12-13 | Medium |
+| 23 | Enhancement | Record each customer's distance from the border between groups. Built as border_margin in segmentation\mix.py and tested against two independent signs of a shaky placement. Closed 2026-12-14 | Low |
+| 44 | Enhancement | Question 3, the label check. Built as segmentation\labelcheck.py and notebook 5: 132 firm misfits among 1,447 judged stores. Closed 2026-12-14 | Medium |

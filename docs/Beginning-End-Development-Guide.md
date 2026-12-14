@@ -630,6 +630,73 @@ Lateness is days since the last order divided by the store's usual gap between o
 - All 97 tests passed.
 - Not yet checked: a run in PyCharm on the project PC (item 43).
 
+### Step 22 — Notebook 5: which customers do not fit their label? (2026-12-14)
+
+**What we were looking for.** The third tool question: stores whose kind of business says one thing and whose buying says another. Two things had to exist first: a way to tell a firm placement from a border one, and a defensible meaning for "expected group".
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `segmentation\mix.py` | Added `border_margin`: for each store, its group, the runner-up group and a margin |
+| `segmentation\labelcheck.py` | `expected_groups` and `check_labels` |
+| `segmentation\iowa_groups.py` | `build_groups`: the notebook 4 groups in one call, so later notebooks get exactly the same ones |
+| `tests\test_labelcheck.py`, `tests\test_iowa_groups.py` | 7 tests, 104 in total |
+| `notebooks\05-customers-who-do-not-fit-their-label.ipynb` | Six steps |
+
+**The margin.** margin = 1 - (distance to own group centre / distance to the next nearest centre). Near 0 is on the border; near 1 is deep inside.
+
+It was tested before being used. Two signs of a shaky placement were already available from notebook 4 and were measured independently of the margin:
+
+| Margin | Stores | Ward places it differently | Changed group between half-years |
+|---|---|---|---|
+| 0 to 0.05 | 130 | 53% | 74% |
+| 0.05 to 0.10 | 112 | 32% | 31% |
+| 0.10 to 0.20 | 289 | 31% | 16% |
+| 0.20 to 0.35 | 469 | 16% | 4% |
+| 0.35 to 0.50 | 525 | 4% | 0.4% |
+| above 0.50 | 560 | 0.2% | 0% |
+
+A store with a margin under 0.10 is called a border store: 242 of 2,085 (12%). This closes item 23.
+
+**The label check.** A kind of business gets an expected group only when at least 80% of its stores share one group.
+
+| Kind of business | Stores | Share in its largest group | Judged |
+|---|---|---|---|
+| Convenience store | 1,018 | 87% whiskey-liqueur | Yes |
+| Grocery store | 335 | 87% broad-range | Yes |
+| Big-box store | 94 | 100% broad-range | Yes |
+| Liquor store | 292 | 60% | No |
+| Pharmacy | 73 | 66% | No |
+| Tobacco shop, other or unknown | 273 | under 50% | No |
+
+**The result.** Of 1,447 judged stores, 1,272 fit (88%) and 175 do not. 132 of the 175 are firm, worth 19.1 million dollars of 2025 spend (4.5%).
+
+| Kind of business | Buys like | Firm | On a border | Confirmed by bottle size and price |
+|---|---|---|---|---|
+| Convenience store | Tequila-and-brandy buyers | 54 | 4 | Spend is 2.6 times the convenience norm (135,416 against 52,317) |
+| Convenience store | Broad-range buyers | 46 | 27 | Larger bottles (0.55 liters against 0.38) |
+| Grocery store | Tequila-and-brandy buyers | 13 | 0 | Small bottles (0.36 against 1.05), higher price |
+| Grocery store | Whiskey-liqueur buyers | 19 | 12 | Weak: bottles of 0.90 liters, close to the grocery norm |
+
+**Decisions.**
+- **The margin was tested before it was trusted.** A made-up confidence number is worse than none. This one predicts two things it was not built from.
+- **A kind of business with no typical group is not judged.** Calling a liquor store a misfit when liquor stores are split 60/27/13 would be inventing an expectation. A third of stores are left unjudged as a result, and that is stated.
+- **A misfit on a border is reported separately from a firm one.** 43 of the 175 are border stores, where the mismatch may only be a store near a line.
+- **Each kind of misfit was checked against measures the grouping never used.** Three of four were confirmed. The fourth is reported as weak.
+- **The 0.10 line is described as cautious, not sharp.** Stores between 0.10 and 0.20 still change group 16% of the time, and the notebook says so.
+- **`build_groups` exists so that notebooks cannot drift apart.** A test confirms it gives the 1,075, 793 and 217 stores of notebook 4.
+
+**The main limit.** The labels are guessed from store names. Several of the largest "convenience store" misfits have names containing only "MART" or "STOP". Some are mislabelled, not unusual, and the method cannot tell which. In the tool the label will be the distributor's own account type.
+
+**How it was checked.**
+- 7 new tests: the margin worked out by hand (a point 1 unit from one centre and 9 from the other has a margin of 1 - 1/9; a point exactly between two centres has 0); a label gets an expectation at 9 of 10 and not at 3 of 5; the verdict counts on a 17-customer example; a border misfit is marked as not firm; `build_groups` reproduces notebook 4's group sizes on the real tables.
+- The notebook was run from a clean start with no errors.
+- Every figure in the notebook's text was compared with the output of its code. One statement was corrected ("most" of the ten largest have margins above 0.5 became "six of the ten"), and a caution was added about the stores just above the 0.10 line after reading the band table.
+- The chart was opened and looked at.
+- All 104 tests passed.
+- Not yet checked: a run in PyCharm on the project PC (item 47).
+
 ## 5. Change log
 
 | Date | Change |
@@ -656,6 +723,7 @@ Lateness is days since the last order divided by the store's usual gap between o
 | 2026-12-13 | Rebuild confirmed: 554,076 repeats removed, 2,490,613 lines, 424.8 million dollars |
 | 2026-12-13 | Notebook 3 and segmentation\attrition.py added; two warning signs tested against what followed; 55 tests |
 | 2026-12-13 | Notebook 4, segmentation\mix.py and segmentation\labels.py added; three groups among 2,085 stores; 97 tests |
+| 2026-12-14 | Notebook 5, border margin, label check and build_groups added; 132 firm misfits among 1,447 judged stores; 104 tests |
 
 ---
 IntelliDec LLC

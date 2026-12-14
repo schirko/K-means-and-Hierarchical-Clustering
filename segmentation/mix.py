@@ -84,3 +84,33 @@ def nearest_group(scaled, centres):
     points = scaled[centres.columns].to_numpy()
     distance = np.linalg.norm(points[:, None, :] - centres.to_numpy()[None, :, :], axis=2)
     return pd.Series(centres.index.to_numpy()[distance.argmin(axis=1)], index=scaled.index)
+
+
+def border_margin(scaled, centres):
+    """How firmly each row sits in its group.
+
+    For every row this finds the nearest group centre and the next
+    nearest, and compares the two distances:
+
+      group       the nearest group
+      runner_up   the next nearest
+      margin      1 - (distance to nearest / distance to runner-up)
+
+    A margin near 0 means the row is about as close to a second group as
+    to its own: it sits on the border and could go either way.  A margin
+    near 1 means it is deep inside its group.
+    """
+    points = scaled[centres.columns].to_numpy()
+    distance = np.linalg.norm(points[:, None, :] - centres.to_numpy()[None, :, :], axis=2)
+    order = distance.argsort(axis=1)
+    rows = np.arange(len(points))
+    nearest, second = distance[rows, order[:, 0]], distance[rows, order[:, 1]]
+    labels = centres.index.to_numpy()
+    return pd.DataFrame(
+        {
+            "group": labels[order[:, 0]],
+            "runner_up": labels[order[:, 1]],
+            "margin": 1 - nearest / np.where(second > 0, second, np.nan),
+        },
+        index=scaled.index,
+    )

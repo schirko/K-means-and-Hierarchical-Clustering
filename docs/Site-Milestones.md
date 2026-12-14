@@ -3,8 +3,8 @@
 ## Current Status
 
 - **Status:** In Progress
-- **Updated:** 2026-12-13
-- **Summary:** Two of the four tool questions are answered on real data (slipping away, buy alike); next are putting the groups on a map and the label check.
+- **Updated:** 2026-12-14
+- **Summary:** Three of the four tool questions are answered on real data; the last, the map, needs a Census zip code file downloaded to the project PC.
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|

@@ -73,6 +73,14 @@ A general tool that turns an uploaded file into customer groups already exists a
 - **Evidence can disagree or abstain.** The gap statistic could not pick a number of groups here. The honest report is that three kinds of evidence chose three and one gave no answer.
 - **This result is less firm than Phase 1's**, and the notebook says by how much: more overlap, and more movement when unusual stores are removed.
 
+## What notebook 5 showed
+
+- **A margin says how firmly a customer sits in its group**: 1 minus (distance to its own centre divided by distance to the next nearest). Near 0 is on a border.
+- **Test a confidence measure before trusting it.** The margin was checked against two things it was not built from: whether a second method places the store differently, and whether the store changes group over time. Both are common at low margins and almost absent at high ones.
+- **Only judge against an expectation the data supports.** Convenience, grocery and big-box stores each have a typical group. Liquor stores do not, so no liquor store is called a misfit.
+- 88% of judged stores fit their label. 132 clearly do not, and the largest kind is convenience stores that buy, and spend, like specialist accounts.
+- **A mismatch is a question, not an answer.** It can mean an unusual customer or a wrong label. Someone who knows the account has to say which.
+
 ## A lesson from the Iowa data: adding up is not the same as being right
 
 The first build of the Iowa tables passed its check to the cent, and the data was still wrong: the state's file holds every invoice line twice from 16 October. The check compared the tables with the invoice lines, and the lines were the problem.
