@@ -98,6 +98,24 @@ Carried into the tool's design from the notebook:
 - **Every misfit list is ranked by account size** and shows the margin beside each customer.
 - **Wording matters.** The tool never says a label is wrong or a customer is odd. It says the two disagree.
 
+## Question 4 as built and tested (2026-12-14)
+
+| Shown to the user | How it is worked out | What the tests support saying |
+|---|---|---|
+| Each customer on a map | Centre of the customer's zip code, from the Census gazetteer file; the same city's average as a fallback | Right to about 5 miles. Good for towns and territories, not for streets |
+| "Placed by zip code / by city / not placed" | Recorded for every customer | Nothing is dropped or guessed without saying so |
+| "This group is gathered in particular places" | Share of neighbours within 10 miles in the same group, against 999 shuffles of the labels | Only said when no more than a few shuffles in a thousand match the real figure |
+| "…and it is not just the kind of business" | The same test, shuffling only within each account type | |
+| A row per territory | Customers, spend, mix of groups, customers and spend at risk | |
+
+Carried into the tool's design from the notebook:
+- **No address leaves the user's computer.** Placement uses a file that ships with the tool. This is a selling point for a cautious small business and should be said plainly.
+- **Show the label and the place together.** Notebook 6 found that customers who do not fit their label often fit their place.
+- **Territories are the user's own** (item 52); counties were a stand-in.
+- **A base map is needed** (item 50), chosen so that it too sends no customer data out.
+- **The tool says where, never why.**
+- **US only for now.** The gazetteer covers US zip codes. Other countries would need their own file.
+
 ## What the Iowa test data can and cannot exercise (2026-12-12)
 
 | Question | Iowa columns that serve it | Gap |

@@ -68,18 +68,25 @@ Repeated lines are removed during the build; `iowa-build-report.txt` shows how m
 
 Derived from Iowa Liquor Sales, Iowa Department of Revenue, CC BY 4.0.
 
-## raw/ zip code locations (to be added)
+## raw/2025_Gaz_zcta_national.zip
 
-**What it is.** The Census Bureau's gazetteer file for ZIP Code Tabulation Areas: one row per zip code area in the United States with the latitude and longitude of its centre.
+**What it is.** The Census Bureau's 2025 gazetteer file for ZIP Code Tabulation Areas: one row per zip code area in the United States (33,791 of them) with the latitude and longitude of its centre and its land area.
 
-**Why it is needed.** The Iowa file has each store's zip code and no coordinates. This file turns a zip code into a point on a map, and works for any US business.
+**Why it is needed.** The Iowa file has each store's zip code and no coordinates. This file turns a zip code into a point on a map, and works for any US business. Notebook 6 uses it.
 
-**Source.** U.S. Census Bureau, Gazetteer Files.
-https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html
+**Source.** U.S. Census Bureau, Gazetteer Files, downloaded 2026-12-14 from
+https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/
 
 **Licence.** A work of the US government, in the public domain.
 
-**Status.** Not yet downloaded. See docs/Enhancements-and-Bugs.md item 31.
+**The file.** 952,026 bytes. It holds one text file, `2025_Gaz_zcta_national.txt`, dated 2025-09-08.
+SHA-256: `51516a4283bab5cd2376eec75609ddc4b363a18297e8adeeaac7b03cf7c84dbe`
+
+**Columns used.** `GEOID` (the 5-digit code, read as text because some start with zero), `INTPTLAT`, `INTPTLONG`, `ALAND_SQMI`. The 2025 file separates columns with bars (`|`); earlier years used tabs. `segmentation/geo.py` reads both.
+
+**Checked.** Every code is 5 digits and appears once; every latitude and longitude is in range; 2,237 of 2,243 Iowa stores match a code, and all of them fall inside Iowa.
+
+**In the repository?** Yes. It is small and free to share, and having it lets notebook 6 run from a fresh clone.
 
 ---
 IntelliDec LLC

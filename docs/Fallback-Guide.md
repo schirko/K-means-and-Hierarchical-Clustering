@@ -33,7 +33,9 @@ python -m pytest
 | `data\raw\iowa_liquor_sales_2025_1262_rows.zip` (653 MB) | Download again from the address in `data\README.md`. The tables built from it are in the repository, so this is only needed to rebuild them |
 | `r-original\` (earlier assignment files, background only) | Download both files from https://github.com/schirko/K-means-and-Hierarchical-Clustering-Using-R into a new `r-original\` folder |
 
-Phase 2 data downloads and tool setup are added here as they are built.
+The Census zip code file (`data\raw\2025_Gaz_zcta_national.zip`) is in the repository, so a clone brings it back. If it is ever needed again from its source, the address is in `data\README.md`.
+
+Tool setup is added here as it is built.
 
 ---
 IntelliDec LLC

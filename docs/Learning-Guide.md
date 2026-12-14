@@ -81,6 +81,16 @@ A general tool that turns an uploaded file into customer groups already exists a
 - 88% of judged stores fit their label. 132 clearly do not, and the largest kind is convenience stores that buy, and spend, like specialist accounts.
 - **A mismatch is a question, not an answer.** It can mean an unusual customer or a wrong label. Someone who knows the account has to say which.
 
+## What notebook 6 showed
+
+- **A zip code is enough to put a customer on a map.** The Census Bureau publishes the centre point of every zip code area. It is right to about 5 miles, works in any state and needs no outside service.
+- **A map can mislead, so test it.** Cities have more of everything. To ask whether a group is really gathered, count how many of each member's neighbours are in the same group, then shuffle the group labels many times and count again. If the real figure beats every shuffle, the gathering is not chance.
+- **Rule out the obvious cause.** Shuffling labels only among stores of the same kind of business showed the pattern was about place, not about where liquor stores are.
+- Tequila-and-brandy buyers are gathered in particular cities: six hold 65% of them. Neighbouring cities can be completely different.
+- The "misfit" convenience stores of notebook 5 buy like the stores around them. **A customer that does not fit its label may fit its place.**
+- Customers slipping away are spread out. That list is worked account by account, not territory by territory.
+- **Say what the data cannot tell you.** It shows where, not why.
+
 ## A lesson from the Iowa data: adding up is not the same as being right
 
 The first build of the Iowa tables passed its check to the cent, and the data was still wrong: the state's file holds every invoice line twice from 16 October. The check compared the tables with the invoice lines, and the lines were the problem.

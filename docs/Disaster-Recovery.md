@@ -11,6 +11,16 @@ How to rebuild everything outside the PC. Updated in the same change as any sett
 
 Repository visibility: the new repository is **public** (recorded 2026-12-11). Anyone can read its files and its commit history, including the author name and email attached to each commit.
 
+## Outside data sources
+
+Nothing here is a service the project depends on while running: each is a file downloaded once. They are listed so the data can be fetched again.
+
+| Source | What it gives | Where | In the repository | Since |
+|---|---|---|---|---|
+| UCI Machine Learning Repository | Wholesale customers data (Phase 1) | See `data\README.md` | Yes | 2026-12-12 |
+| Iowa Department of Revenue (Iowa Data Hub) | Iowa Liquor Sales 2025 (Phase 2) | See `data\README.md` | No (653 MB); the tables built from it are | 2026-12-12 |
+| U.S. Census Bureau | 2025 zip code centre points | https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/ | Yes | 2026-12-14 |
+
 ## Settings on the PC that affect outside services
 
 | Setting | Value | Since |
@@ -46,6 +56,7 @@ git push -u origin main
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | Outside data sources table added; Census Bureau zip code file added as a data source |
 | 2026-12-12 | Git global author email changed to the GitHub noreply address; repository history re-stamped and force-pushed |
 | 2026-12-11 | New repository's visibility recorded as public |
 | 2026-12-11 | New GitHub repository created and connected; local project's remote changed from the Using-R repository to the new one |

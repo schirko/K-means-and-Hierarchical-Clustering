@@ -697,6 +697,74 @@ A store with a margin under 0.10 is called a border store: 242 of 2,085 (12%). T
 - All 104 tests passed.
 - Not yet checked: a run in PyCharm on the project PC (item 47).
 
+### Step 23 — Notebook 6: where is each group of customers? (2026-12-14)
+
+**What we were looking for.** The fourth and last tool question. Three earlier findings pointed at place (tequila-and-brandy buyers in cities, misfit convenience stores in the same cities, one resort county going quiet). The question was whether those are one pattern or several.
+
+**The data added.** `data\raw\2025_Gaz_zcta_national.zip`, the Census Bureau's 2025 gazetteer file for ZIP Code Tabulation Areas, downloaded by the owner. 952,026 bytes, 33,791 zip code areas, public domain. It is small and free to share, so it is in the repository, which lets notebook 6 run from a fresh clone.
+
+A surprise on opening it: the 2025 file separates its columns with bars (`|`), where earlier years used tabs. The loader accepts both.
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `segmentation\geo.py` | `load_zip_centres`, `place_customers`, `miles_between`, `same_group_nearby`, `clustering_test` |
+| `tests\test_geo.py` | 15 tests, 119 in total |
+| `notebooks\06-where-each-group-is.ipynb` | Seven steps, three charts |
+
+**Placing the stores.** First choice is the centre of the store's zip code. Six stores had a zip code that is not in the Census file (not an area, or mistyped). Five of those were placed at the average position of the other stores in the same city; one, with no city or zip code recorded, was left off. Every placed store falls inside a box drawn around Iowa.
+
+| | Stores | Share of spend |
+|---|---|---|
+| Placed by zip code | 2,237 | 99.8% |
+| Placed by city | 5 | 0.2% |
+| Not placed | 1 | 0.03% |
+
+A typical zip code with a store covers 73 square miles, so a position can be about 5 miles out.
+
+**The gathering test.** For each store in a group, look at the other stores within a set distance and take the share that are in the same group. Compare it with the same figure after shuffling the group labels 999 times. A stricter form shuffles labels only among stores of the same kind of business, so that a pattern which merely follows where liquor stores are does not count.
+
+| Within | Group | Same-group neighbours | By chance | By chance, same kind of business |
+|---|---|---|---|---|
+| 5 miles | Tequila-and-brandy buyers | 32% | 10% | 12% |
+| 10 miles | Tequila-and-brandy buyers | 25% | 10% | 12% |
+| 25 miles | Tequila-and-brandy buyers | 16% | 10% | 11% |
+| 10 miles | Whiskey-liqueur buyers | 48% | 52% | 50% |
+| 10 miles | Broad-range buyers | 34% | 38% | 38% |
+
+No shuffle in 999 reached the tequila-and-brandy figure at any distance. The other two groups are at or just below chance.
+
+**The results.**
+- Tequila-and-brandy buyers appear in 13% of zip codes; whiskey-liqueur buyers in 91%; broad-range buyers in 58%.
+- Six cities (Des Moines, Davenport, Waterloo, Cedar Rapids, Burlington, Iowa City) hold 142 of the 217 tequila-and-brandy buyers (65%) and 17% of all grouped stores.
+- It is particular cities, not city size: Waterloo 58% and adjoining Cedar Falls 0 of 26; Des Moines 45% and West Des Moines 9%; Ames and Ankeny 2%.
+- The misfit convenience stores are the same pattern. Using cities chosen from other kinds of store only: 41 of 176 convenience stores (23%) in the ten cities where other stores often buy this way, 10 of 161 (6%) in other cities of that size, 7 of 681 (1%) in smaller places.
+- Customers slipping away are not gathered: 7.2% of an at-risk store's neighbours within 10 miles are also at risk, against 6.3% by chance (135 shuffles in 1,000 did as well). At 25 and 50 miles the gap is the same one point and less likely to be chance. Dickinson County, the resort county, is highest at 5 of 22 (23%).
+
+So the three earlier hints were two patterns: what a store buys is tied to where it is; whether it is slipping away mostly is not.
+
+**Decisions.**
+- **Zip code centres, not geocoding.** They work for any US state, need no outside service and send no customer address anywhere. The cost is accuracy of about 5 miles, which is stated.
+- **A fallback that is visible.** Every store carries how it was placed. Nothing is silently dropped or silently guessed.
+- **Test the picture.** Cities have more stores of every kind, so a map alone can mislead. The shuffle test puts a number on it, and the stricter form rules out the kind of business as the cause.
+- **Three distances.** The result must not depend on choosing 10 miles.
+- **A non-circular check for the convenience stores.** The cities were chosen without looking at convenience stores, then the convenience stores were counted.
+- **No explanation offered for why cities differ.** The data records what was bought and where, nothing about who shops there. The notebook says so and does not guess.
+- **No base map.** The build environment cannot reach map services and the notebook must run anywhere. The stores trace the state. A proper base map is a tool task (item 50).
+- **The Census file is committed.** Public domain and under 1 MB.
+
+**How it was checked.**
+- 15 new tests: both file layouts (bars and tabs, zipped and not); leading zeros kept; bad files rejected; placement by zip, then city, then not at all, with the fallback position worked by hand; distance against known values (one degree of latitude is 69.1 miles; Des Moines to Cedar Rapids about 100); the neighbour share worked by hand on four points; the gathering test finds a group planted in one town, stays quiet on scattered groups, and finds nothing once the kind of business is held fixed when the kind is the whole cause; the same seed gives the same result; the real file places the Iowa stores as counted above, all inside Iowa.
+- The tests found a real fault before the notebook was written: placement failed when no store needed the city fallback. Fixed.
+- The notebook was run from a clean start with no errors.
+- Every figure in the notebook's text was compared with the output of its code. Four statements written from an earlier look at the data were corrected (the share of zip codes each group appears in, and two county figures).
+- All three charts were opened and looked at. Labels that collided with circles and with a reference line were fixed.
+- All 119 tests passed.
+- Not yet checked: a run in PyCharm on the project PC (item 49).
+
+**Where this leaves the project.** Milestones 6 and 8 are Done, which completes Phase 2. Milestone 9, agreeing the tool's design, is In Progress (item 55).
+
 ## 5. Change log
 
 | Date | Change |
@@ -726,6 +794,7 @@ A store with a margin under 0.10 is called a border store: 242 of 2,085 (12%). T
 | 2026-12-14 | Notebook 5, border margin, label check and build_groups added; 132 firm misfits among 1,447 judged stores; 104 tests |
 | 2026-12-14 | Push 1b5752f checked on a fresh clone: 104 tests pass. Notebook 3 in the repo is now the owner's own run on the project PC, with no errors and every printed result identical to the build run (item 42 closed). Notebook 4 was pushed part-way through a run, with 2 of 11 code cells run; recorded as item 43 |
 | 2026-12-14 | Notebooks 4 and 5 run in full on the project PC by the owner. Checked by comparing the saved copies with the build run cell by cell: no errors, same charts, every printed figure and table identical. Items 43 and 47 closed; Milestone 7 Done |
+| 2026-12-14 | Notebook 6 and segmentation\geo.py added; Census 2025 zip code file added to data\raw; 2,242 of 2,243 stores placed; tequila-and-brandy buyers shown to be gathered in particular cities; 119 tests; Milestones 6 and 8 Done, Phase 2 complete |
 
 ---
 IntelliDec LLC

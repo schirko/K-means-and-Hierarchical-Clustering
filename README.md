@@ -7,7 +7,7 @@ Customer segmentation with k-means and hierarchical clustering, built in three p
 | Phase | What it delivers | Status |
 |---|---|---|
 | 1 | 440 wholesale customers segmented step by step: data preparation, choice of the number of groups, two clustering methods compared, groups described in business terms | Done |
-| 2 | A wholesaler's real transactions (Iowa Liquor Sales, 2.49 million invoice lines, 2,243 stores): which customers are slipping away, which buy alike, where they are | In progress |
+| 2 | A wholesaler's real transactions (Iowa Liquor Sales, 2.49 million invoice lines, 2,243 stores): which customers are slipping away, which buy alike, where they are | Done |
 | 3 | A customer segmentation tool: upload a sales file, get segments explained in plain language | Planned |
 
 Progress is tracked in [docs/Site-Milestones.md](docs/Site-Milestones.md). The full record of what was built and why is in [docs/Beginning-End-Development-Guide.md](docs/Beginning-End-Development-Guide.md).
@@ -25,12 +25,13 @@ Why it can be trusted: four kinds of evidence on the number of groups agree on t
 
 The limit: the groups overlap (silhouette 0.29). About one customer in ten sits near the border.
 
-## Phase 2 so far
+## Phase 2 results
 
 - **A fault found in the source data.** The state's 2025 file holds every invoice line twice from 16 October onward. It was noticed as an implausible jump in monthly sales, proven by a parity test (every count was even from that date), and removed in the build. See [docs/Beginning-End-Development-Guide.md](docs/Beginning-End-Development-Guide.md), Step 18.
 - **Customers slipping away.** Measuring each store's wait against its own ordering rhythm found nearly the same stores that went on to stop as a fixed "no order in 21 days" rule, with 16 to 56 fewer false alarms. Stores flagged as overdue were many times more likely to stop than stores on rhythm.
 - **Customers who buy alike.** Three groups by the make-up of each store's spend: whiskey-liqueur buyers (1,075 stores, mostly convenience stores), broad-range buyers (793 stores, 75% of spend) and tequila-and-brandy buyers (217 stores, concentrated in the larger cities). K-means and Ward agree on 86% of stores, 91% of stores stay in the same group across both halves of the year, and the groups differ on store type, bottle size and price, none of which the method was shown.
 - **Customers who do not fit their label.** Each store gets a margin saying how firmly it sits in its group; stores with a low margin are the ones a second method places differently and the ones that change group over time. Of 1,447 stores whose kind of business has a typical group, 88% fit it and 132 clearly do not, including 54 convenience stores that buy like tequila-and-brandy buyers and spend over two and a half times the convenience-store norm.
+- **Where each group is.** 2,242 of 2,243 stores were placed on a map from their zip code using a public Census file. Tequila-and-brandy buyers are strongly gathered: three times as many same-group neighbours within 5 miles as chance gives, with six cities holding 65% of them. Neighbouring cities differ sharply (Waterloo 58%, Cedar Falls none). Customers slipping away, by contrast, are spread across the state.
 
 ## Notebooks
 
@@ -41,6 +42,7 @@ The limit: the groups overlap (silhouette 0.29). About one customer in ten sits 
 | [03-customers-slipping-away](notebooks/03-customers-slipping-away.ipynb) | Two warning signs for customers who stop or shrink, each tested against what those customers did in the following three months |
 | [04-customers-who-buy-alike](notebooks/04-customers-who-buy-alike.ipynb) | 2,085 stores grouped by what they buy, checked with a second method, three outside measures and a half-year comparison |
 | [05-customers-who-do-not-fit-their-label](notebooks/05-customers-who-do-not-fit-their-label.ipynb) | A tested measure of how firmly each store sits in its group, and the stores whose kind of business and buying disagree |
+| [06-where-each-group-is](notebooks/06-where-each-group-is.ipynb) | Stores placed on a map from their zip codes; a test of whether each group, and the customers slipping away, are gathered in places |
 
 Each step in a notebook follows the same pattern: what we are looking for, the code and its result, how to read it, what it means, and what's next and why.
 
@@ -62,6 +64,10 @@ All project documents are in the `docs/` folder. Start with the Learning Guide f
 ## Data credit
 
 Wholesale customers dataset, UCI Machine Learning Repository, licensed CC BY 4.0: https://archive.ics.uci.edu/dataset/292/wholesale+customers. Details in [data/README.md](data/README.md).
+
+Iowa Liquor Sales, Iowa Department of Revenue, published on the Iowa Data Hub, licensed CC BY 4.0. The tables in `data/processed` are derived from it; repeated lines were removed (see [data/README.md](data/README.md)).
+
+Zip code centre points: U.S. Census Bureau, 2025 Gazetteer Files (ZIP Code Tabulation Areas), public domain.
 
 ---
 IntelliDec LLC
