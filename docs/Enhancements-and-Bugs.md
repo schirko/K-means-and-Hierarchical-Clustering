@@ -27,11 +27,8 @@ The one task list for this project. Numbers are never reused or changed.
 | 39 | Enhancement | Add a second year of Iowa data so the buying-less sign can compare each quarter with the same quarter a year earlier. Without it, seasonal areas are flagged after every summer | Medium |
 | 40 | Task | Re-draw the overdue list as of mid-January 2026 once that data exists. The 31 December list sits right after two holiday weeks and five of its ten largest stores share one last order date | Low |
 | 41 | Task | Check whether a store that changes hands gets a new store number. If so, link old and new, or it shows as one customer lost and one gained | Medium |
-| 42 | Enhancement | Notebook 3 was run in the build environment only. Run it in PyCharm on the project PC | Medium |
-| 43 | Enhancement | Notebook 4 was run in the build environment only. Run it in PyCharm on the project PC to close Milestone 7 | Medium |
 | 45 | Enhancement | The kind-of-business label cannot place 273 of 2,243 stores and will be wrong for some. Look for an official store-type field, for example in the state's licence data | Low |
 | 46 | Enhancement | The gap statistic gave no answer on the Iowa data (it rises through 8 groups). Find out whether a different reference distribution changes that, or drop it from the tool | Low |
-| 47 | Enhancement | Notebook 5 was run in the build environment only. Run it in PyCharm on the project PC | Medium |
 | 48 | Task | The margin line of 0.10 and the 80% rule for an expected group are choices. In the tool they should be settings, with these as defaults | Low |
 
 ## Closed
@@ -59,3 +56,6 @@ The one task list for this project. Numbers are never reused or changed.
 | 32 | Enhancement | Derive a store-type label from store names for use as a held-out check. Built as segmentation\labels.py with tests; places 88% of stores. Closed 2026-12-13 | Medium |
 | 23 | Enhancement | Record each customer's distance from the border between groups. Built as border_margin in segmentation\mix.py and tested against two independent signs of a shaky placement. Closed 2026-12-14 | Low |
 | 44 | Enhancement | Question 3, the label check. Built as segmentation\labelcheck.py and notebook 5: 132 firm misfits among 1,447 judged stores. Closed 2026-12-14 | Medium |
+| 42 | Enhancement | Run notebook 3 in PyCharm on the project PC. Done by the owner; the saved copy has no errors and every printed result matches the build run. Closed 2026-12-14 | Medium |
+| 43 | Bug | Notebook 4 was pushed part-way through a run. Run in full on the project PC by the owner: all 11 code cells, no errors, both charts, every result identical to the build run. Closed 2026-12-14 | High |
+| 47 | Enhancement | Run notebook 5 in PyCharm on the project PC. Done by the owner: all 7 code cells, no errors, every result identical to the build run. Closed 2026-12-14 | Medium |

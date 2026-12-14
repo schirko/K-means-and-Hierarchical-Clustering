@@ -724,6 +724,8 @@ A store with a margin under 0.10 is called a border store: 242 of 2,085 (12%). T
 | 2026-12-13 | Notebook 3 and segmentation\attrition.py added; two warning signs tested against what followed; 55 tests |
 | 2026-12-13 | Notebook 4, segmentation\mix.py and segmentation\labels.py added; three groups among 2,085 stores; 97 tests |
 | 2026-12-14 | Notebook 5, border margin, label check and build_groups added; 132 firm misfits among 1,447 judged stores; 104 tests |
+| 2026-12-14 | Push 1b5752f checked on a fresh clone: 104 tests pass. Notebook 3 in the repo is now the owner's own run on the project PC, with no errors and every printed result identical to the build run (item 42 closed). Notebook 4 was pushed part-way through a run, with 2 of 11 code cells run; recorded as item 43 |
+| 2026-12-14 | Notebooks 4 and 5 run in full on the project PC by the owner. Checked by comparing the saved copies with the build run cell by cell: no errors, same charts, every printed figure and table identical. Items 43 and 47 closed; Milestone 7 Done |
 
 ---
 IntelliDec LLC

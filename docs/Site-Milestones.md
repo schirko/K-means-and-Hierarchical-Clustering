@@ -4,7 +4,7 @@
 
 - **Status:** In Progress
 - **Updated:** 2026-12-14
-- **Summary:** Three of the four tool questions are answered on real data; the last, the map, needs a Census zip code file downloaded to the project PC.
+- **Summary:** Three of the four tool questions are answered on real data and all five notebooks have run clean on the project PC; the last question, the map, needs a Census zip code file downloaded.
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@
 | 4 | Phase 1: number of groups chosen, k-means and hierarchical clustering compared, groups described (notebook 2) | Done | — | 2026-12-12 |
 | 5 | Phase 2: transaction dataset chosen and its licence verified | Done | — | 2026-12-12 |
 | 6 | Phase 2: customer features built (recency, frequency, spend, location) | In Progress | — | — |
-| 7 | Phase 2: method comparison and stability testing | In Progress | — | — |
+| 7 | Phase 2: method comparison and stability testing | Done | — | 2026-12-14 |
 | 8 | Phase 2: segment profiles and maps written up | In Progress | — | — |
 | 9 | Phase 3: tool design (features, security, hosting) agreed | Planned | — | — |
 | 10 | Phase 3: segmentation tool built and tested | Planned | — | — |
