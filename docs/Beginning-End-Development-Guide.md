@@ -486,6 +486,83 @@ These are estimates until the tables are rebuilt. The number of stores (2,243) a
 - A full-scale run in the build environment: 2,500,000 made-up lines with 527,286 repeats planted from 16 October, some right after their originals and some at the end of a different file. All 527,286 were removed and none of the originals; every month then showed the same lines per order day; both checks passed. 34 seconds, about 710 MB of memory.
 - Not yet checked: the real download. If the repeats there are exact copies, the report will show about 553,000 removed, all from October to December, and about 2,491,560 lines kept. If it removes none, the copies differ in some column and the rule needs another look.
 
+### Step 19 — Rebuild confirmed (2026-12-13)
+
+The owner rebuilt the tables on the project PC with the corrected builder. The report in the repository shows:
+
+| Measure | Result | Expected |
+|---|---|---|
+| Lines read | 3,044,689 | 3,044,689 |
+| Repeats removed | 554,076 | about 553,000 |
+| Lines kept | 2,490,613 | about 2,491,560 |
+| Dollars | 424,814,286.01 | about 424.9 million |
+| Repeats by month | 4 in September, 112,246 in October, 195,311 in November, 246,515 in December, none earlier | All in October to December |
+| Unusual-month check | PASSED | |
+| Tables add up to lines kept | PASSED | |
+
+**What it means.** The repeats were exact copies, as assumed, so the rule removed them. November is exactly half repeats (195,311 of 390,622). The 947 more than estimated are a small number of other exact repeats, including four in September and four extra in December. Lines per order day now run from 28.9 to 33.0 across the year, where the faulty build showed 63 and 66 for November and December. This closes item 36.
+
+### Step 20 — Notebook 3: which customers are slipping away? (2026-12-13, Milestone 6)
+
+**What we were looking for.** The first of the four tool questions: which customers have stopped ordering or are ordering less, found early enough to act, with a measure of how far each warning can be trusted.
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `segmentation\attrition.py` | `rhythm` (usual gap, lateness, status), `spend_change` (change against the market), `what_happened_next`, `score_quiet_rule`, `score_spend_rule` |
+| `tests\test_attrition.py` | 10 tests, 55 in total |
+| `notebooks\03-customers-slipping-away.ipynb` | Seven steps |
+
+**The method.** Stand at a past date, raise the flags using only orders up to that date, then look at what the flagged stores did in the following three months. Two dates were used: 30 June (to choose the cut-offs) and 30 September (to check them).
+
+**The two signs and their test results.**
+
+| Sign | Rule | 30 June test | 30 September test |
+|---|---|---|---|
+| On rhythm | Lateness of 2 or less | 8 of 1,848 stopped (0.4%) | 24 of 1,920 (1.2%) |
+| Overdue | Lateness above 2, up to 4 | 4 of 26 (15%) | 13 of 29 (45%) |
+| Gone quiet | Lateness above 4 | 19 of 20 (95%) | 52 of 57 (91%) |
+| Too new to judge | Fewer than 6 orders | 48 of 231 (21%) | 60 of 175 (34%) |
+| Buying less | On rhythm, spend down 30% or more against the market | 74% of 143 still well down a quarter later (others: 20%) | 69% of 140 (others: 25%) |
+
+Lateness is days since the last order divided by the store's usual gap between orders. "Stopped" means no order in the following 92 days.
+
+**The rhythm rule against a fixed rule.**
+
+| Test | Rule | Stores flagged | Of those, stopped | All that stopped |
+|---|---|---|---|---|
+| 30 June | No order in 21 days | 62 | 23 | 31 |
+| 30 June | Lateness above 2 | 46 | 23 | 31 |
+| 30 September | No order in 21 days | 142 | 69 | 89 |
+| 30 September | Lateness above 2 | 86 | 65 | 89 |
+
+**At 31 December 2025.** 1,955 stores on rhythm (98% of the year's spend), 26 overdue (1.7 million dollars of 2025 spend), 108 gone quiet (5.5 million), 154 too new to judge. 183 stores on rhythm are flagged as buying less.
+
+**Decisions.**
+- **Lateness is measured against the store's own usual gap,** because 1,384 stores order weekly and the rest do not. The test above shows it is worth the extra step.
+- **The usual gap is the median gap,** so one long break does not change what counts as normal for a store.
+- **Spend change is measured against the market's change,** so that a store which stays flat while everyone else grows is seen as losing ground.
+- **The buying-less sign is tested only on stores still on rhythm,** so the two signs do not claim the same stores.
+- **Stores under 2,000 dollars in the base quarter are left out of the buying-less sign.** Tiny accounts swing widely for no reason.
+- **Store names are shown in the notebook.** They are business names in public state data, and a call list without names is no use.
+
+**Things found that limit the result. All are stated in the notebook.**
+- **Seasons.** Of the ten largest stores flagged as buying less at year end, five are in one lake resort county, where 8 of the 17 stores judged are flagged (47% against about 10% statewide). The sign compares a quarter with the one before and cannot tell a seasonal fall from a real one. A second year of data would fix this (item 39).
+- **The year-end date.** Five of the ten largest overdue stores at 31 December last ordered on the same day, 12 December. That points to holiday weeks and a shared delivery day, not five separate problems (item 40).
+- **One wholesaler.** In Iowa a store cannot switch supplier, so a store that stops has closed or changed hands. The test shows the method finds customers who stop. It cannot show it finds customers who switch to a competitor, which is the case a private distributor cares about.
+- **Small numbers.** The overdue group had 26 and 29 stores in the two tests, and their stop rates were 15% and 45%. The risk is clearly raised; its size is not pinned down.
+- **Choosing cut-offs.** The cut-offs of 2, 4 and 30% were chosen with this data in view, and both test dates were seen during the work. September is the fairer of the two tests, and neither is a fully independent one.
+- **No warning.** About a quarter of the stores that stopped were on rhythm at the test date.
+
+**How it was checked.**
+- 10 tests on made-up stores where every figure can be worked out by hand: a weekly store 14 days after its last order has a lateness of exactly 2; the same 21-day wait is overdue for a weekly store and on rhythm for a monthly one; the boundaries at exactly 2.0 and 4.0; a store with one long break keeps a usual gap of 7; nothing dated after the as-of date is used; the market adjustment (9,000 against 10,000 gives 0.9).
+- The notebook was run from a clean start with no errors.
+- Every figure quoted in the notebook's text was compared with the output of its code. Two were wrong in the first draft and corrected: the on-rhythm share of spend (98%, not 97%) and the resort county's figures (8 of 17 judged stores, not 8 of 23).
+- The three charts were opened and looked at.
+- All 55 tests passed.
+- Not yet checked: a run in PyCharm on the project PC (item 42).
+
 ## 5. Change log
 
 | Date | Change |
@@ -509,6 +586,8 @@ These are estimates until the tables are rebuilt. The number of stores (2,243) a
 | 2026-12-12 | Full-year Iowa figures confirmed: 3,044,689 rows, 2,243 stores |
 | 2026-12-12 | Iowa table builder, script and 10 tests added; returns rule decided; Milestone 6 started |
 | 2026-12-12 | Found every Iowa line repeated from 2025-10-16; builder now removes repeats and reports month by month; 45 tests |
+| 2026-12-13 | Rebuild confirmed: 554,076 repeats removed, 2,490,613 lines, 424.8 million dollars |
+| 2026-12-13 | Notebook 3 and segmentation\attrition.py added; two warning signs tested against what followed; 55 tests |
 
 ---
 IntelliDec LLC

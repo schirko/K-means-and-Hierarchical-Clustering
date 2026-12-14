@@ -51,7 +51,7 @@ https://data.iowa.gov/catalog/dataset/1262
 
 **Size.** 3,044,689 rows in the download, 2,243 stores, 311 days with orders.
 
-**Known fault in the download.** Every invoice line appears twice from 2025-10-16 to 2025-12-31. The true year is about 2.49 million lines and about 425 million dollars, not the 3.04 million lines and 520.7 million dollars the raw file adds up to. `data/iowa-summary.txt` describes the raw file and so carries the inflated totals. The tables in `processed/` have the repeats removed.
+**Known fault in the download.** Every invoice line appears twice from 2025-10-16 to 2025-12-31. With the 554,076 repeats removed the year is 2,490,613 lines and 424,814,286.01 dollars, not the 3,044,689 lines and 520.7 million dollars the raw file adds up to. `data/iowa-summary.txt` describes the raw file and so carries the inflated totals. The tables in `processed/` have the repeats removed.
 
 ## processed/ (built from the Iowa download)
 

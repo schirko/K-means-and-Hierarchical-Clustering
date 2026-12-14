@@ -55,6 +55,15 @@ A general tool that turns an uploaded file into customer groups already exists a
 
 **Klaviyo** is an email and text-message marketing platform for online shops. It appears in the research because it sells RFM analysis as an add-on, which shows that segmentation for online shops is already well served.
 
+## What notebook 3 showed
+
+- **Lateness** is the days since a customer's last order divided by their usual gap between orders. It lets one rule fit a weekly buyer and a monthly buyer.
+- Stores more than 2 usual gaps late were many times more likely to stop ordering than stores on rhythm. Stores more than 4 gaps late had almost all gone.
+- Against a plain "no order in 21 days" rule, lateness found nearly the same stores with 16 to 56 fewer false alarms.
+- A store still ordering but spending 30% less (after allowing for the market) usually stays down the next quarter.
+- **Backtesting** is how these were checked: stand at a past date, raise the flags with only what was known then, and compare with what happened after. A warning sign that has not been tested this way is a guess.
+- Two cautions surfaced: a quarter-on-quarter comparison flags seasonal businesses every autumn, and a list drawn straight after the holidays has extra false alarms.
+
 ## A lesson from the Iowa data: adding up is not the same as being right
 
 The first build of the Iowa tables passed its check to the cent, and the data was still wrong: the state's file holds every invoice line twice from 16 October. The check compared the tables with the invoice lines, and the lines were the problem.
@@ -77,6 +86,8 @@ What gave it away was a plausibility check done by eye: December sales 2.3 times
 | Phase 1 does the analysis properly instead of reproducing the 2020 assignment | The project is about the method, not the assignment |
 | Log first, then scale | Scaling a column that still has a long tail leaves the tail in place |
 | Channel and Region held out of clustering | Codes are not distances, and a held-out label is an outside check on the groups |
+| Lateness is measured against each customer's own rhythm | Most stores order weekly and many do not; tested against a fixed rule and found better |
+| Warning signs are tested against what happened next | An untested cut-off is a guess |
 | The tool is for small wholesale distributors | A general upload-and-segment tool already exists and is nearly free; small distributors sit between those and the suites built for larger ones |
 | The tool must not depend on any one state or dataset | It runs on the user's own sales file; Iowa is test data |
 | Two groups, not three | All four kinds of evidence agree on two; three does not come back reliably |

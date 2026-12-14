@@ -6,7 +6,7 @@ The one task list for this project. Numbers are never reused or changed.
 
 | # | Type | Description | Priority |
 |---|---|---|---|
-| 6 | Enhancement | Build customer features: recency, frequency, spend, location (Milestone 6). Step 1 built: per-store tables from the Iowa download. Awaiting a run of scripts\build_iowa_tables.py on the project PC | Medium |
+| 6 | Enhancement | Build customer features: recency, frequency, spend, location (Milestone 6). Done so far: per-store tables; ordering rhythm, lateness and spend change (segmentation\attrition.py). Still to do: what each store buys by type of spirit, and location | Medium |
 | 7 | Enhancement | Method comparison and stability testing (Milestone 7) | Medium |
 | 8 | Enhancement | Segment profiles and maps written up (Milestone 8) | Medium |
 | 9 | Enhancement | Phase 3 tool design: features, security, hosting (Milestone 9) | Low |
@@ -25,9 +25,12 @@ The one task list for this project. Numbers are never reused or changed.
 | 32 | Enhancement | Derive a store-type label from store names (chain or independent; grocery, convenience, liquor store) to use as the held-out label and for the label check. The file has no account-type column | Medium |
 | 34 | Task | Bottle cost and retail price are empty in 40% of the year's rows (1,213,529 of 3,044,689). Decide whether margin can be used for the stores and months where it is filled, or left out | Low |
 | 35 | Task | The Iowa tables do not yet carry vendor or item, only type of spirit. Add them if question 1 (buy alike) needs finer detail | Low |
-| 36 | Bug | The Iowa 2025 download holds every invoice line twice from 2025-10-16 to 2025-12-31, so the tables built on 2026-12-12 overstate the year by about 553,000 lines and about 96 million dollars. The builder now removes exact repeats. Rebuild the tables on the project PC and confirm the report | High |
 | 37 | Task | Tell the Iowa Data Hub about the repeated lines in the 2025 file (contact address is on the data.gov catalogue page). Check first whether a fresh download still has them | Low |
 | 38 | Task | Check the other yearly Iowa files for repeated lines before using any of them | Low |
+| 39 | Enhancement | Add a second year of Iowa data so the buying-less sign can compare each quarter with the same quarter a year earlier. Without it, seasonal areas are flagged after every summer | Medium |
+| 40 | Task | Re-draw the overdue list as of mid-January 2026 once that data exists. The 31 December list sits right after two holiday weeks and five of its ten largest stores share one last order date | Low |
+| 41 | Task | Check whether a store that changes hands gets a new store number. If so, link old and new, or it shows as one customer lost and one gained | Medium |
+| 42 | Enhancement | Notebook 3 was run in the build environment only. Run it in PyCharm on the project PC | Medium |
 
 ## Closed
 
@@ -49,3 +52,4 @@ The one task list for this project. Numbers are never reused or changed.
 | 25 | Task | Confirm the Iowa 2025 file: 3,044,689 rows, 2,243 stores, 23 columns; address, city, zip and county present, no coordinates. Closed 2026-12-12 | High |
 | 30 | Bug | scripts\inspect_iowa.py read only the largest CSV in the zip. Fixed to read all five and re-run on the project PC. Closed 2026-12-12 | High |
 | 33 | Task | Decide how to treat returns. Decided: returns are netted off the store's total for the day, and the amount returned is kept in its own column. Closed 2026-12-12 | Medium |
+| 36 | Bug | The Iowa 2025 download holds every invoice line twice from 2025-10-16. Fixed: the builder removes exact repeats; the rebuild removed 554,076, leaving 2,490,613 lines and 424,814,286.01 dollars, with both checks passing. Closed 2026-12-13 | High |

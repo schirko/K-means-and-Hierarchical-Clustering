@@ -48,6 +48,22 @@ The tool should run with only the required columns and switch each question on a
 
 The owner reviewed the four questions and found nothing missing.
 
+## Question 2 as built and tested (2026-12-13)
+
+| Status shown to the user | Rule | What the tests support saying |
+|---|---|---|
+| On rhythm | Up to 2 usual gaps since the last order | "Ordering as normal" |
+| Overdue | More than 2, up to 4 | "Worth a call: several times more likely than normal to stop" |
+| Gone quiet | More than 4 | "Probably lost" |
+| Too new to judge | Fewer than 6 orders | "Not enough history" |
+| Buying less | On rhythm, spend down 30% or more against the market | "Usually still down next quarter. Check for a seasonal cause first" |
+
+Carried into the tool's design from the notebook:
+- Rank every list by the account's size.
+- Say when a list is drawn just after a holiday.
+- With under two years of history, mark the buying-less sign as unable to allow for seasons.
+- The cut-offs should be settings, not fixed values. A distributor's customers may have a different rhythm from Iowa's stores.
+
 ## What the Iowa test data can and cannot exercise (2026-12-12)
 
 | Question | Iowa columns that serve it | Gap |

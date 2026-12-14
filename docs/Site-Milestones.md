@@ -3,8 +3,8 @@
 ## Current Status
 
 - **Status:** In Progress
-- **Updated:** 2026-12-12
-- **Summary:** The Iowa download holds every invoice line twice from 16 October 2025; the builder now removes the repeats and the tables need one rebuild on the project PC.
+- **Updated:** 2026-12-13
+- **Summary:** The Iowa tables are rebuilt with repeats removed, and notebook 3 (which customers are slipping away) is built and tested; next is clustering the 2,243 stores by what they buy.
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|
