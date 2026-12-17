@@ -1,6 +1,6 @@
 # Tool Design — Customer Segmentation Tool for Small Wholesale Distributors
 
-**Status:** the audience, design rules, four questions and build order were approved by the owner on 2026-12-12. Nothing here is built. This document is filled in as decisions are made and becomes the Milestone 9 design.
+**Status:** the audience, design rules, four questions and build order were approved by the owner on 2026-12-12. The four questions were built and tested on real data in notebooks 3 to 6 (2026-12-13 and 2026-12-14). The tool itself is not built. A design proposal for the first version is at the end of this document, awaiting the owner's decisions; once decided it becomes the Milestone 9 design.
 
 ## Who it is for (decided 2026-12-12)
 
@@ -125,9 +125,77 @@ Carried into the tool's design from the notebook:
 | 3. Label check | None directly | No account-type column; a store type must be derived from store names |
 | 4. Where | store_zip_code, county, address | No coordinates; use zip code centre points |
 
-## Not decided yet
+## Design proposal for the first version (proposed 2026-12-14, awaiting the owner's decisions)
 
-Pricing, hosting, how files are uploaded and protected, whether data is stored at all, and the name. These belong to Milestone 9.
+Nothing in this section is decided. It is the project manager's recommendation, with the alternatives and their costs, for the owner to accept, change or reject. Tool code starts only after that.
+
+### Decision 1. Where the user's sales file goes
+
+A sales file holds a distributor's customer list and what each customer spends. For a small business that is among the most sensitive things it owns. This decision shapes everything else.
+
+| Option | How it works | For | Against |
+|---|---|---|---|
+| **A. Hosted, process and discard (recommended)** | The file is uploaded to the tool on the VPS, held in memory while the user's session is open, and never written to a disk or database | Simplest to build and to explain; nothing to back up, leak or delete later; fits the VPS and Coolify already in use | The file does travel to the server. "We do not keep it" is a promise the user has to take on trust |
+| B. Runs entirely in the user's browser | The analysis code is sent to the browser; the file never leaves the PC | The strongest privacy claim there is, and one a user can check | Much harder to build and test; slower on large files; not yet proven to work for this project's methods |
+| C. A program the user installs | Runs on the user's PC | Nothing leaves the PC | Installing software is a barrier for a small business; updates and support become our problem |
+
+**Recommendation: A for the first version,** with B recorded as a later enhancement if distributors say the upload is what stops them. With A the tool needs no database and no stored files at all.
+
+### Decision 2. How much to build before talking to distributors
+
+The market research found the gap for this tool is real but small, and task 28 (talk to three to five distributors) is still open. Accounts, passwords and payment are the costliest and riskiest parts of any web tool, and they are worth nothing if distributors do not want the product.
+
+**Recommendation: the first version has no accounts and no payment.** It is free, it has a built-in demonstration using the Iowa data so a visitor can see every page without uploading anything, and it lets a visitor try a file of their own. That is a complete portfolio piece and the thing to show distributors. Accounts and pricing are decided after their reactions.
+
+### Decision 3. What it is built with
+
+| Option | For | Against |
+|---|---|---|
+| **Streamlit (recommended)** | Python only, so the tested `segmentation` code is used as it is; pages, uploads, tables and charts come ready-made; already used for another of the owner's apps; deploys to Coolify as a container | Looks like a Streamlit app; less control over layout; not the natural base if accounts and payment are added later |
+| FastAPI with hand-built pages | Full control of look and behaviour; the natural base for accounts and payment | Several times the work for the first version; every page, upload and chart is built by hand |
+
+**Recommendation: Streamlit for the first version.** The analysis lives in `segmentation\`, separate from the pages, so moving to another front end later means rewriting pages, not methods.
+
+### Decision 4. Name and address
+
+The tool needs a name and a web address. The site must read as a small business and name IntelliDec LLC in the footer. **This is the owner's choice.** A subdomain of a domain already owned costs nothing and can be changed later.
+
+### The pages (proposed)
+
+| # | Page | What the user sees |
+|---|---|---|
+| 1 | Start | What the tool does, the demonstration button, the upload box, and a plain statement of what happens to the file |
+| 2 | Match the columns | The tool guesses which column is the customer, date, amount, product, account type and zip code; the user confirms. Questions switch on as their columns are present |
+| 3 | File check | Rows, date range, customers, totals by month, and warnings: repeated rows, missing values, months that look wrong. This page exists because the Iowa file held every line twice for ten weeks and still added up |
+| 4 | Summary | A row per territory: customers, spend, mix of groups, spend at risk |
+| 5 | Slipping away | Overdue and gone-quiet customers, largest first, with each one's usual rhythm |
+| 6 | Buy alike | The groups, named by what they buy, described in money, with how firmly each customer sits |
+| 7 | Label check | Customers that do not fit their account type, firm cases separated from border ones, shown with their place |
+| 8 | Map | Customers by group, and whether each group is gathered in places |
+| 9 | Download | Every list as a spreadsheet |
+
+Every page keeps the pattern of the notebooks: how to read it, what it means, how far it can be trusted.
+
+### Limits proposed for the first version
+
+- **File size:** up to 50 MB or one million rows, CSV or Excel. To be confirmed by timing real runs; the Iowa year is 2.49 million lines, so the demonstration uses the small tables already built from it.
+- **United States only** for the map, because the zip code file is.
+- **One year or more of history** is needed for the slipping-away page to be useful.
+- **No base map tiles from an outside service.** State and county outlines come from Census Bureau boundary files, which are public domain and are drawn by the tool itself, so the areas a user looks at are not revealed to anyone (item 50).
+
+### Safety measures proposed
+
+- The file is held in memory only; nothing is written to disk or a database; it is gone when the session ends.
+- File contents and customer names are never written to logs.
+- HTTPS only. No secrets in the repository; any that become necessary live only in Coolify's environment variables.
+- A size limit and a row limit on uploads, and limits on how often one visitor can upload.
+- Files are read as data only: no macros run, and nothing from the file is treated as code.
+- Downloads are made safe against spreadsheet formula injection (a cell starting with `=`, `+`, `-` or `@` is written as text).
+- The start page says in plain words what happens to the file. That statement must stay true, and Security.md records how each line of it is enforced.
+
+### What this proposal does not cover yet
+
+Pricing, accounts, a privacy policy and terms of use (needed before any stranger uploads real data), and whether to offer option B. Each follows from the decisions above and from what distributors say.
 
 ---
 IntelliDec LLC

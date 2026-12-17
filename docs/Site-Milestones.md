@@ -4,7 +4,7 @@
 
 - **Status:** In Progress
 - **Updated:** 2026-12-14
-- **Summary:** Phase 2 is complete: all four tool questions are answered and tested on real data in six notebooks; Phase 3 starts with agreeing the tool's design.
+- **Summary:** Phase 2 is complete with all six notebooks run clean on the project PC; the tool's design proposal is written and awaits the owner's four decisions.
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|

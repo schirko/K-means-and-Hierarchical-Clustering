@@ -29,13 +29,14 @@ The one task list for this project. Numbers are never reused or changed.
 | 45 | Enhancement | The kind-of-business label cannot place 273 of 2,243 stores and will be wrong for some. Look for an official store-type field, for example in the state's licence data | Low |
 | 46 | Enhancement | The gap statistic gave no answer on the Iowa data (it rises through 8 groups). Find out whether a different reference distribution changes that, or drop it from the tool | Low |
 | 48 | Task | The margin line of 0.10 and the 80% rule for an expected group are choices. In the tool they should be settings, with these as defaults | Low |
-| 49 | Enhancement | Notebook 6 was run in the build environment only. Run it in PyCharm on the project PC | Medium |
 | 50 | Enhancement | The maps have no state outline or background; the stores trace the state. The tool needs a proper base map (choose one whose licence allows business use and that sends no customer data to an outside service) | Medium |
 | 51 | Enhancement | Positions are zip code centres, right to about 5 miles. Fine for towns and territories; delivery routing would need address-level positions | Low |
 | 52 | Task | Counties stand in for sales territories. In the tool the user must be able to define their own (for example by a column in their file) | Medium |
 | 53 | Task | The gathering test uses a 10-mile distance and 999 shuffles. In the tool these should be settings with those defaults | Low |
 | 54 | Task | The Census gazetteer file is re-issued each year. Check for a newer one before the tool launches, and record the file's date in the tool | Low |
-| 55 | Task | Agree the tool's design with the owner before any tool code is written: what the user uploads, what each page shows, where it is hosted and how customer data is kept safe (Milestone 9) | High |
+| 55 | Task | Agree the tool's design before any tool code is written (Milestone 9). A proposal is in Tool-Design.md, proposed 2026-12-14. Owner to decide: where the sales file goes, how much to build before talking to distributors, what it is built with, and the name and address | High |
+| 56 | Task | Before any stranger uploads real data: a privacy policy and terms of use, in plain language, matching what the tool actually does | High |
+| 57 | Enhancement | Consider a version that runs entirely in the user's browser, so the sales file never leaves their PC. Only if distributors say the upload is what stops them | Low |
 
 ## Closed
 
@@ -66,3 +67,4 @@ The one task list for this project. Numbers are never reused or changed.
 | 43 | Bug | Notebook 4 was pushed part-way through a run. Run in full on the project PC by the owner: all 11 code cells, no errors, both charts, every result identical to the build run. Closed 2026-12-14 | High |
 | 47 | Enhancement | Run notebook 5 in PyCharm on the project PC. Done by the owner: all 7 code cells, no errors, every result identical to the build run. Closed 2026-12-14 | Medium |
 | 31 | Enhancement | Put stores on a map using zip code centre points. Built as segmentation\geo.py and notebook 6 with the Census 2025 ZCTA gazetteer file: 2,242 of 2,243 stores placed. Closed 2026-12-14 | High |
+| 49 | Enhancement | Run notebook 6 in PyCharm on the project PC. Done by the owner: all 8 code cells, no errors, three charts, every result identical to the build run. Closed 2026-12-14 | Medium |

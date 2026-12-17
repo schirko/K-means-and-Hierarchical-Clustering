@@ -795,6 +795,7 @@ So the three earlier hints were two patterns: what a store buys is tied to where
 | 2026-12-14 | Push 1b5752f checked on a fresh clone: 104 tests pass. Notebook 3 in the repo is now the owner's own run on the project PC, with no errors and every printed result identical to the build run (item 42 closed). Notebook 4 was pushed part-way through a run, with 2 of 11 code cells run; recorded as item 43 |
 | 2026-12-14 | Notebooks 4 and 5 run in full on the project PC by the owner. Checked by comparing the saved copies with the build run cell by cell: no errors, same charts, every printed figure and table identical. Items 43 and 47 closed; Milestone 7 Done |
 | 2026-12-14 | Notebook 6 and segmentation\geo.py added; Census 2025 zip code file added to data\raw; 2,242 of 2,243 stores placed; tequila-and-brandy buyers shown to be gathered in particular cities; 119 tests; Milestones 6 and 8 Done, Phase 2 complete |
+| 2026-12-14 | Push dc22f7c checked on a fresh clone: 119 tests pass. Notebook 6 run in full on the project PC by the owner: no errors, three charts, every result identical to the build run (item 49 closed). Design proposal for the tool's first version written into Tool-Design.md for the owner's decision (items 55 to 57) |
 
 ---
 IntelliDec LLC
