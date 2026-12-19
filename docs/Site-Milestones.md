@@ -4,7 +4,7 @@
 
 - **Status:** In Progress
 - **Updated:** 2026-12-18
-- **Summary:** The portfolio project page is built and tested and waits on the owner to publish it; the tool's design is agreed except its name.
+- **Summary:** The project page is live on the portfolio and waits on its card; the tool's design is agreed except its name, and building the tool is next.
 - **Docs standard:** 9
 - **Instructions:** 8
 
@@ -22,4 +22,4 @@
 | 10 | Phase 3: segmentation tool built and tested | Planned | — | — |
 | 11 | Pre-launch checklist complete | Planned | — | — |
 | 12 | Live | Planned | — | — |
-| 13 | Project page on the portfolio (schirko.com/scott/customer-segmentation) | In Progress | — | — |
+| 13 | Project page on the portfolio (schirko.com/scott/customer-segmentation) | Done | — | 2026-12-18 |

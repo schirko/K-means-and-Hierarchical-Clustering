@@ -54,7 +54,7 @@ No VPS app, Coolify app, DNS record, email, database or scheduled job exists for
 | Address | segments.schirko.com, public (no site lock) | Not created |
 | DNS | A record for `segments` in the schirko.com zone, pointing at the VPS | Not created; the record and where the zone is managed are written here when it is added |
 | Coolify domain setting | "Search engine indexing" = Indexable, so the app's own noindex header is not replaced (item 65) | Not set |
-| Project page | Static files at schirko.com/scott/customer-segmentation, in the Schirko repository, deployed by the Schirko app | Built 2026-12-18 by `scripts\build_site.py`; published when the owner commits the Schirko repository (item 70). Rebuild it any time from this repository. The Schirko project's runbook covers its hosting |
+| Project page | Static files at schirko.com/scott/customer-segmentation, in the Schirko repository, deployed by the Schirko app | Live since 2026-12-18 (Schirko commit 4d7b847), built by `scripts\build_site.py`. Rebuild it any time from this repository. The Schirko project's runbook covers its hosting |
 
 The live tool stores nothing, so it has no database and no data to back up. Rebuilding it means redeploying the app from this repository and recreating the settings above.
 
@@ -90,6 +90,7 @@ Who to contact: OVHcloud for the VPS, the registrar of schirko.com for the domai
 
 | Date | Change |
 |---|---|
+| 2026-12-18 | Project page published at schirko.com/scott/customer-segmentation through the Schirko repository; checked live |
 | 2026-12-18 | Project page build added; the page is rebuilt from this repository, so it needs no backup of its own |
 | 2026-12-18 | Sections arranged under the documents standard (Inventory, Emergency plan, Restore tests); planned live tool at segments.schirko.com recorded (nothing created yet) |
 | 2026-12-14 | Outside data sources table added; Census Bureau zip code file added as a data source |

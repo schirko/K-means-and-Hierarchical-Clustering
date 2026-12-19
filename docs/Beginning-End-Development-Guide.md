@@ -894,7 +894,7 @@ Nothing was written to the portfolio folder.
 - The page was served locally with the portfolio's real `backbar.css` and opened in a browser (Chrome) at 1440 pixels wide. The front page, a notebook page and a document page were looked at in full.
 - Every number on the front page was compared with the Development Guide's records of the notebook results.
 - All 130 tests passed.
-- Not yet checked: the build on the project PC, and the live page after the owner publishes it (item 70).
+- **Checked after publishing (same day).** The owner built the page on the project PC and pushed it in the Schirko repository (commit 4d7b847). The PC's build was compared with the build here: the front page, a document and a notebook page are identical apart from Windows line endings, and the build wrote 21 files. The portfolio's `index.html` was last changed before the build ran, so the build did not touch it. The live page was then opened in a browser: it loads with the back bar and the footer "An IntelliDec LLC project"; all 27 portfolio links found on the front page and the two index pages answer 200 and carry the `noindex` header. The card screenshot in this repository was re-saved during the owner's commit (same picture, different file bytes) and is kept as committed.
 
 ## How each change is checked
 
@@ -934,6 +934,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-17 | Push c3ee764 checked. Owner's design decisions recorded (memory only, free portfolio version, FastAPI, schirko.com/scott). Portfolio rules read and recorded; items 58 to 62 added |
 | 2026-12-18 | Documents standard 9 and instructions 8 adopted (Step 25); live tool to run at segments.schirko.com; one portfolio card; footer "an IntelliDec LLC project"; items 60 and 61 closed, 63 to 69 added |
 | 2026-12-18 | Portfolio project page build added (Step 26): scripts\build_site.py, site\, 11 tests, markdown package; item 58 closed, 70 added |
+| 2026-12-18 | Project page published and checked live (Step 26); item 70 closed; Milestone 13 Done |
 
 ---
 IntelliDec LLC
