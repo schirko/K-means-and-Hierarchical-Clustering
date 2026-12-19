@@ -17,5 +17,8 @@ seaborn==0.13.2
 # Notebooks (PyCharm uses this to run .ipynb files)
 jupyter==1.1.1
 
+# Portfolio page build (scripts/build_site.py): documents from Markdown to HTML
+markdown==3.11.4
+
 # Tests
 pytest==9.2.0

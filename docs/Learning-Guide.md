@@ -134,6 +134,14 @@ The full list, with the options considered and when to revisit each, is in Begin
 | FastAPI for the tool (owner, 2026-12-17) | A product look, the same framework as the owner's other apps, a base for accounts later; the analysis code is unchanged |
 | The project writes only its own folder on the portfolio | The portfolio's standing rule: several projects share it, and edits to its front page by other projects have been lost before |
 
+## The project page
+
+The page on the owner's portfolio is generated, never written by hand. `scripts\build_site.py` takes the saved notebooks, the documents and the front-page text in `site\index.html`, and writes a static folder into the portfolio project. Three things to know:
+
+- **The portfolio has rules every project follows:** a shared back bar, a noindex tag on every page, absolute `/scott/` links, and never writing the portfolio's own front page. The build is tested against each of them.
+- **The page shows the notebooks as they were last saved.** Re-run a notebook in PyCharm and save it before building, or the page shows the older results.
+- **Numbers on the front page are typed in `site\index.html`.** When a notebook's result changes, that text must be checked by hand.
+
 ## Other files in this project
 
 Files kept alongside the standard documents, and what each is for:
@@ -145,6 +153,8 @@ Files kept alongside the standard documents, and what each is for:
 | `docs\Tool-Design.md` | The four questions, the owner's design decisions, the portfolio's publishing rules and the page plan for the tool |
 | `data\README.md` | Every dataset: source, licence, how it was checked |
 | `notebooks\` | The six analysis notebooks, one per question or step |
+| `site\` | The portfolio page's front-page text, style sheet and card screenshot |
+| `scripts\build_site.py` | Generates the portfolio page (Training-Guide.md says how to run it) |
 
 ## For whoever continues the work
 

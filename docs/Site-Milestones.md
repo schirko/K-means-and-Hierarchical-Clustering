@@ -4,7 +4,7 @@
 
 - **Status:** In Progress
 - **Updated:** 2026-12-18
-- **Summary:** The tool's design is agreed (memory only, free, FastAPI, live at segments.schirko.com, project page on the portfolio) except its name; next is the portfolio project page.
+- **Summary:** The portfolio project page is built and tested and waits on the owner to publish it; the tool's design is agreed except its name.
 - **Docs standard:** 9
 - **Instructions:** 8
 
@@ -22,3 +22,4 @@
 | 10 | Phase 3: segmentation tool built and tested | Planned | — | — |
 | 11 | Pre-launch checklist complete | Planned | — | — |
 | 12 | Live | Planned | — | — |
+| 13 | Project page on the portfolio (schirko.com/scott/customer-segmentation) | In Progress | — | — |

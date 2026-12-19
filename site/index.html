@@ -1,0 +1,121 @@
+<header>
+  <div class="kicker">Clustering · scikit-learn · GIS · Python · December 2026 <span class="badge">Analysis complete · tool in progress</span></div>
+  <h1>{{TITLE}}</h1>
+  <p class="lede">A small wholesale distributor has years of invoices and nobody to read them. This project answers four
+  questions from that kind of data: which customers buy alike, which are slipping away, which don't fit their account
+  type, and where each group is. It was worked out on 2.49 million real invoice lines from Iowa's liquor wholesale
+  system, and every answer was tested before it was trusted.</p>
+  <div class="links">
+    <a class="btn primary" href="{{BASE}}notebooks/">Read the notebooks</a>
+    <a class="btn" href="{{BASE}}docs/">Documents</a>
+    <a class="btn" href="{{REPO}}">Code on GitHub</a>
+  </div>
+</header>
+
+<section class="stats" aria-label="Headline numbers">
+  <div class="stat"><div class="v">2.49M</div><div class="l">invoice lines from 2,243 stores in 2025, after removing 554,076 repeated lines</div></div>
+  <div class="stat"><div class="v">91–95%</div><div class="l">of stores flagged "gone quiet" placed no order in the next three months</div></div>
+  <div class="stat"><div class="v">3×</div><div class="l">as many same-group neighbours as chance gives, for one buying group, within 5 miles</div></div>
+  <div class="stat"><div class="v warm">119</div><div class="l">automated tests behind the analysis code</div></div>
+</section>
+
+<div class="plain">
+<h2>The problem</h2>
+<p>Tools that sort a business's customers into groups already exist, but they are built for online shops, and the
+analytics suites built for distributors are priced and sized for much larger companies. A small distributor, the kind
+selling to convenience stores, grocers and restaurants, has the data but not the analyst. The questions they ask are
+practical: who should my sales rep call this week, which accounts are changing, and where should stock and promotions go.</p>
+<p>So the work was organised around four questions in a distributor's own words, and around one rule from the start:
+every answer has to say how far it can be trusted.</p>
+</div>
+
+<h2>What it found</h2>
+<ul class="findings">
+  <li><b>Which customers are slipping away?</b> A store's own ordering rhythm is the warning sign. Stores much later
+  than their usual gap between orders almost never came back: of those flagged as "gone quiet", 95% (at 30 June) and 91%
+  (at 30 September) placed no order in the next three months. Stores on their usual rhythm stopped 0.4% and 1.2% of the time.
+  At the end of 2025 the list held 26 overdue and 108 gone-quiet stores.</li>
+  <li><b>Which customers buy alike?</b> Grouping 2,085 stores by the share of their spending on each kind of spirit
+  gives three groups: 1,075 whiskey-liqueur buyers, 793 broad-range buyers who make up 75% of all spending, and 217
+  tequila-and-brandy buyers. A second method agrees on 86% of stores, and 91% land in the same group when each half of
+  the year is grouped separately.</li>
+  <li><b>Which customers don't fit their label?</b> Of 1,447 stores whose kind of business has a typical group, 88%
+  fit it and 132 clearly don't. The largest set is 54 convenience stores that buy like tequila-and-brandy buyers and
+  spend over two and a half times what a typical convenience store does.</li>
+  <li><b>Where is each group?</b> Placed on a map from their zip codes, tequila-and-brandy buyers are strongly gathered:
+  six cities hold 65% of them. Neighbouring cities can be opposites (Waterloo 58%, Cedar Falls none). The "misfit"
+  convenience stores turn out to buy like the stores around them. Customers slipping away, by contrast, are spread
+  evenly across the state.</li>
+</ul>
+
+<figure><img src="{{BASE}}images/early-warning-backtest-stores-gone-quiet.png" alt="Bar chart: share of stores with no order in the next three months, by warning status, tested at 30 June and 30 September 2025. Gone quiet: 95% and 91%. Overdue: 15% and 45%. On rhythm: 0.4% and 1%." loading="lazy"><figcaption>The warning sign tested the honest way: flags raised using only orders up to a date, then compared with what each store did next.</figcaption></figure>
+
+<figure><img src="{{BASE}}images/iowa-store-groups-what-each-group-buys.png" alt="Bar chart of the average share of each store's spending on twelve kinds of spirit, for the three groups and for all stores. Whiskey-liqueur buyers stand out on whiskey liqueur, tequila-and-brandy buyers on tequila and brandy." loading="lazy"><figcaption>What each of the three groups buys. The black marks show the average across all stores.</figcaption></figure>
+
+<figure><img src="{{BASE}}images/iowa-customer-groups-map-by-zip-code.png" alt="Three maps of Iowa, one per group, with a circle for each zip code sized by the number of stores. Whiskey-liqueur and broad-range buyers are spread statewide; tequila-and-brandy buyers sit in a few cities." loading="lazy"><figcaption>Where each group is. One circle per zip code; the grey dots trace every zip code with a store.</figcaption></figure>
+
+<figure><img src="{{BASE}}images/tequila-brandy-buyers-share-by-iowa-city.png" alt="Horizontal bar chart of the share of stores that are tequila-and-brandy buyers in the 15 Iowa cities with the most stores, from Waterloo at 58% to Cedar Falls at 0%, against 10% for all stores." loading="lazy"><figcaption>It is particular cities, not city size: neighbouring cities can be opposites.</figcaption></figure>
+
+<h2>How each answer was checked</h2>
+<ol class="steps">
+  <li><b>Labels held out.</b> Business type and channel were never given to the clustering, then used afterwards as
+  an independent check on whether the groups mean something.</li>
+  <li><b>Two methods compared.</b> Every grouping was run with k-means and with hierarchical (Ward) clustering, and the
+  agreement measured.</li>
+  <li><b>Stability.</b> Customers were redrawn 100 times, and the year split in half, to see whether the same groups
+  come back.</li>
+  <li><b>A confidence number for every customer.</b> A margin shows how firmly each one sits in its group. It was
+  itself tested: below 0.05, the second method disagrees about half the time; above 0.35, almost never.</li>
+  <li><b>Backtesting.</b> Warning signs were raised as of a past date and scored against what happened next.</li>
+  <li><b>Shuffle tests for the maps.</b> Group labels were shuffled 999 times to show what chance alone produces,
+  then shuffled again only among stores of the same kind of business to rule that out as the cause.</li>
+  <li><b>Code under test.</b> 119 automated tests cover the preparation, clustering, warning-sign, label-check and
+  mapping code, and every figure in the notebooks' text was compared with the output it describes.</li>
+</ol>
+
+<figure><img src="{{BASE}}images/border-margin-check-shaky-cluster-placements.png" alt="Bar chart of two signs of a shaky placement by margin band: below 0.05, the second method disagrees for 53% of stores and 74% change group between half-years; above 0.50, almost none." loading="lazy"><figcaption>The confidence margin, tested: both signs of a shaky placement fall away as the margin rises.</figcaption></figure>
+
+<blockquote><b>The data problem nobody would have seen.</b> The state's published 2025 file added up, and still held every
+invoice line twice from 16 October onward. The monthly totals looked implausible, and the proof was that every one of
+17,411 affected order days had an even number of lines. The rebuild removed 554,076 repeats, leaving 2,490,613 lines
+and $424.8 million. The lesson is written into the project: adding up is not the same as being right.</blockquote>
+
+<h2>Where it started: 440 customers, checked by hand</h2>
+<p>Phase 1 proved the method on a small, public dataset where the answer can be checked: a year of spending by 440
+customers of one wholesaler. Two groups came out: fresh-and-frozen buyers (252 customers, 97% of them hotels,
+restaurants and cafés) and shelf-goods buyers (188, mostly retailers). The two methods agreed on 90% of customers, and
+the groups matched the customers' recorded channel 86% of the time, although the channel was never used to make them.</p>
+<figure><img src="{{BASE}}images/wholesale-customer-groups-share-of-spending-by-category.png" alt="Stacked bar chart of each product category's spending split between the two customer groups: fresh-and-frozen buyers take most of Fresh and Frozen, shelf-goods buyers most of Grocery, Milk and Detergents Paper." loading="lazy"><figcaption>Phase 1: who buys each product category.</figcaption></figure>
+
+<h2>Where it's going</h2>
+<ol class="steps">
+  <li><b>Clean, check and understand the data.</b> Two datasets, including the repeated-lines fix.</li>
+  <li><b>Answer the four questions.</b> Six notebooks, each tested on real data.</li>
+  <li><b>Design the tool.</b> Agreed: a distributor uploads a sales file, it is held in memory only and never stored,
+  and the answers come back in plain language with how far each can be trusted.</li>
+  <li class="todo"><b>Build the tool.</b> A FastAPI web app with a built-in demonstration on the Iowa data.</li>
+  <li class="todo"><b>Show it to distributors.</b> Their reactions decide what comes after the free version.</li>
+</ol>
+
+<h2>The notebooks</h2>
+<p class="note">Each step as code, its result, and a plain-language reading of what we were looking for, how to read
+the result, what it means and what comes next.</p>
+<ul class="nbs">
+{{NOTEBOOK_LIST}}
+</ul>
+
+<h2>Documents</h2>
+<ul class="nbs">
+{{DOC_LIST}}
+</ul>
+
+<h2>Honest limits</h2>
+<ul>
+  <li>One state, one year, one product. The methods carry over to any distributor; these particular groups and places do not.</li>
+  <li>Iowa stores can't switch wholesaler, so "slipping away" here means buying less or stopping, not moving to a competitor.</li>
+  <li>One year of data can't separate a season from a customer leaving; a lake resort county is flagged after every summer.</li>
+  <li>The kind of business is guessed from store names and is wrong for some stores. In the tool it will be the distributor's own account type.</li>
+  <li>Map positions are zip code centres, right to about 5 miles: good for towns and territories, not for routing.</li>
+  <li>The data shows where, never why. The notebooks don't guess at reasons.</li>
+  <li>Built with AI assistance (Claude) under the owner's direction, with every step logged in the Development Guide.</li>
+</ul>

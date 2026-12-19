@@ -864,6 +864,38 @@ Nothing was written to the portfolio folder.
 
 **Where each notebook's results come from** (checked by comparing files): notebooks 2 to 5 in the repository are the owner's runs on the project PC; notebook 6's run was saved on the PC after its commit and goes in with this change; notebook 1 is Claude's workspace run, noted at its top (item 24).
 
+### Step 26 — The portfolio project page (2026-12-18, item 58)
+
+**What we were looking for.** A project page for the owner's portfolio, so employers can see the work before the tool exists, built the way the portfolio's ADD-A-PROJECT.md asks.
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `scripts\build_site.py` | Generates the page into the folder named by `SITE_DIR` (in `.env`) or `--out` |
+| `site\index.html` | The front page's text, with placeholders the build fills |
+| `site\page.css` | The page's style sheet, inlined into each generated page |
+| `site\customer-segmentation.png` | The portfolio card's screenshot, 1200 × 675 |
+| `tests\test_site.py` | 11 tests |
+| `requirements.txt` | `markdown==3.11.4` added, to render the documents |
+
+**What the build produces** (21 files, about 4.5 MB): the front page; the six notebooks as HTML, from their saved results; six documents as HTML (Project Brief, Development Guide, Learning Guide, Tool Design, Market Research, and `data\README.md` as Data Sources); an index page for each; six charts taken from the notebooks' saved outputs, named for what they show.
+
+**Decisions.**
+- **Generated, not hand-made.** The portfolio's rule is that a project's folder may be replaced on every build, so nothing in it is edited by hand. The build starts by emptying the folder.
+- **A guard on the target.** The build refuses any folder not named `customer-segmentation`, so a wrong setting cannot empty another folder.
+- **Charts come from the notebooks' saved outputs,** so the page shows exactly what the notebooks show.
+- **No outside scripts or fonts.** The notebook export normally loads two scripts from public servers; the notebooks need neither, so they are removed. The pages use the system's own fonts.
+- **Documents link to each other on the site, and to GitHub otherwise.** Security.md, Disaster-Recovery.md and the other working documents are not published; links to them go to the repository.
+- **Front-page numbers are typed, not computed.** Each was copied from the Development Guide's records of the notebooks.
+
+**How it was checked.**
+- The 11 tests build the page into a temporary copy of the portfolio folder and check: every expected file exists; the portfolio's `index.html` and `styles.css` are untouched; the screenshot is the only file written outside the folder; every page has the noindex tag, the back bar link, the favicon and the back bar as the first thing in the page; no page defines the portfolio's own classes or copies its style sheet; every link into the site is absolute and leads to a real file; no page loads an outside script; no page holds the owner's surname or a personal email; the footer names the company; a wrongly named folder is refused; `SITE_DIR` is read from `.env`; document links are rewritten correctly.
+- The page was served locally with the portfolio's real `backbar.css` and opened in a browser (Chrome) at 1440 pixels wide. The front page, a notebook page and a document page were looked at in full.
+- Every number on the front page was compared with the Development Guide's records of the notebook results.
+- All 130 tests passed.
+- Not yet checked: the build on the project PC, and the live page after the owner publishes it (item 70).
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -901,6 +933,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-14 | Push dc22f7c checked on a fresh clone: 119 tests pass. Notebook 6 run in full on the project PC by the owner: no errors, three charts, every result identical to the build run (item 49 closed). Design proposal for the tool's first version written into Tool-Design.md for the owner's decision (items 55 to 57) |
 | 2026-12-17 | Push c3ee764 checked. Owner's design decisions recorded (memory only, free portfolio version, FastAPI, schirko.com/scott). Portfolio rules read and recorded; items 58 to 62 added |
 | 2026-12-18 | Documents standard 9 and instructions 8 adopted (Step 25); live tool to run at segments.schirko.com; one portfolio card; footer "an IntelliDec LLC project"; items 60 and 61 closed, 63 to 69 added |
+| 2026-12-18 | Portfolio project page build added (Step 26): scripts\build_site.py, site\, 11 tests, markdown package; item 58 closed, 70 added |
 
 ---
 IntelliDec LLC

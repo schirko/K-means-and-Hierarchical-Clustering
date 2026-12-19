@@ -30,6 +30,7 @@ python -m pytest
 |---|---|
 | `.venv\` | Recreated by step 2 |
 | `.idea\` | Recreated by PyCharm when the folder is opened |
+| `.env` (holds `SITE_DIR`, where the portfolio page is built) | Recreate it as described in Training-Guide.md, *Build and publish the portfolio page*. It holds no secret |
 | `data\raw\iowa_liquor_sales_2025_1262_rows.zip` (653 MB) | Download again from the address in `data\README.md`. The tables built from it are in the repository, so this is only needed to rebuild them |
 | `r-original\` (earlier assignment files, background only) | Download both files from https://github.com/schirko/K-means-and-Hierarchical-Clustering-Using-R into a new `r-original\` folder |
 

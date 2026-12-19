@@ -31,6 +31,8 @@ Every security measure and check for this project. Organised under the IntelliDe
 | 2026-12-12 | Git on the project PC uses the GitHub noreply address (global setting), so commits do not expose a personal email address | A fresh clone of the public repo showed the noreply address as author and committer on all 4 commits; a search of the repo files for the old address found nothing |
 | 2026-12-12 | History re-stamped and force-pushed to remove a personal email address from earlier commits | Same clone check |
 
+**Project page on the portfolio (2026-12-18).** Every generated page carries a noindex robots tag; the build writes only its own folder and its own screenshot, never the portfolio's `index.html` or `styles.css`; no page loads scripts from an outside service; no page contains the owner's surname or a personal email. Each of these is checked by `tests\test_site.py` on every test run.
+
 ### Planned for the live tool at segments.schirko.com
 
 Decided 2026-12-18 with the portfolio project; each is built and tested under item 63 and moves to "In place" when its test passes.

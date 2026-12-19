@@ -158,6 +158,24 @@ Two consequences (both answered 2026-12-18, see below):
 2. **One card, in Data Science Projects,** not Live Sites (which is for businesses the owner runs). Until the tool is live the card has the usual two buttons, "Open the project" and "View code on GitHub". When it is live, this project sends the portfolio project a one-line handoff with the tool's address, and the card gains "Try the tool" (opening in a new tab) (item 64).
 3. **The no-name rule needs no special handling.** Project pages on the portfolio already carry no personal name; only the portfolio's front page does. The footer of this project's pages reads "an IntelliDec LLC project".
 
+### Portfolio card (2026-12-18)
+
+To pass to the portfolio project once the page is published (item 59). The working title stands until the owner chooses a name (item 62).
+
+| Field | Text |
+|---|---|
+| Project name | Customer Segmentation for Distributors |
+| Section | Data Science Projects |
+| Status | In progress |
+| Location text | schirko.com/scott/customer-segmentation |
+| Project URL | `customer-segmentation/` |
+| Code URL | https://github.com/schirko/K-means-and-Hierarchical-Clustering |
+| Description | Which of a wholesaler's customers buy alike, which are slipping away, and where each group is, worked out from 2.49 million Iowa liquor invoice lines across 2,243 stores. Each result is tested before it's trusted: 91% to 95% of the stores flagged as gone quiet placed no order in the next three months, and one buying group has three times as many same-group neighbours within 5 miles as chance would give. Along the way it found that the state's published 2025 file lists every invoice line twice from mid-October. |
+| Tools | Python, scikit-learn, Clustering, GIS |
+| Screenshot | `customer-segmentation.png`, written by the build to `scott\images\screenshots\` |
+| Buttons | "Open the project" and "View code on GitHub"; "Try the tool" is added when segments.schirko.com is live (item 64) |
+| Notes for the portfolio project | No scripts or fonts from outside services. The notebooks are 0.4 to 0.8 MB each; the folder is about 4.5 MB in all |
+
 ## Design proposal for the first version (proposed 2026-12-14; decisions above)
 
 Nothing in this section is decided. It is the project manager's recommendation, with the alternatives and their costs, for the owner to accept, change or reject. Tool code starts only after that.

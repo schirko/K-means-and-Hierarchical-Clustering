@@ -57,6 +57,10 @@ python -m pytest
 
 Then open a notebook from the `notebooks` folder. Full instructions are in [docs/Training-Guide.md](docs/Training-Guide.md).
 
+## Project page
+
+A page for the owner's portfolio is generated from the notebooks and documents by `scripts/build_site.py`. How to build and publish it is in [docs/Training-Guide.md](docs/Training-Guide.md).
+
 ## Documents
 
 All project documents are in the `docs/` folder. Start with the Learning Guide for a plain-language overview.
