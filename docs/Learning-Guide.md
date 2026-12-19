@@ -106,6 +106,8 @@ What gave it away was a plausibility check done by eye: December sales 2.3 times
 
 ## Decisions so far
 
+The full list, with the options considered and when to revisit each, is in Beginning-End-Development-Guide.md section 5 (Decisions). The table below is the short version.
+
 | Decision | Why |
 |---|---|
 | New repo with a fresh history | The project is a fresh Python build, not a port of earlier work |
@@ -127,6 +129,22 @@ What gave it away was a plausibility check done by eye: December sales 2.3 times
 | Data preparation lives in one tested function (`segmentation\prep.py`) | Preparation is the step most easily got wrong; one checked copy is used everywhere |
 | Package versions pinned exactly | The environment can be rebuilt the same way later |
 | Geography included in Phase 2 | Ties segmentation to location and delivery questions, which sets the project apart from standard examples |
+| The sales file is held in memory only, never stored (owner, 2026-12-17) | Nothing to leak, back up or delete later; the simplest privacy promise to keep |
+| First version free, no accounts, shown on the portfolio (owner, 2026-12-17) | Show it to employers and distributors before building billing |
+| FastAPI for the tool (owner, 2026-12-17) | A product look, the same framework as the owner's other apps, a base for accounts later; the analysis code is unchanged |
+| The project writes only its own folder on the portfolio | The portfolio's standing rule: several projects share it, and edits to its front page by other projects have been lost before |
+
+## Other files in this project
+
+Files kept alongside the standard documents, and what each is for:
+
+| File | What it holds |
+|---|---|
+| `docs\Project-Brief.md` | Why the tool is built, for whom, and what is in and out of scope (written after the fact, 2026-12-18) |
+| `docs\Market-Research.md` | What already exists and why small wholesale distributors were chosen |
+| `docs\Tool-Design.md` | The four questions, the owner's design decisions, the portfolio's publishing rules and the page plan for the tool |
+| `data\README.md` | Every dataset: source, licence, how it was checked |
+| `notebooks\` | The six analysis notebooks, one per question or step |
 
 ## For whoever continues the work
 

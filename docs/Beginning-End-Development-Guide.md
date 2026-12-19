@@ -45,7 +45,53 @@ Agreed 2026-12-11.
 - Phase 3 is a real product with hosting, upload handling and security work.
 - The candidate Phase 2 dataset (Olist Brazilian e-commerce, about 100,000 orders with zip-code coordinates) has an unconfirmed licence. See Enhancements-and-Bugs.md item 13.
 
-## 4. Steps completed
+## 4. Tech stack and outside services
+
+Added 2026-12-18 when the project adopted the documents standard, version 9.
+
+| Part | What is used | Notes |
+|---|---|---|
+| Language | Python 3.14 on the project PC; Python 3.13 in Claude's build workspace | Both run the full test suite |
+| Analysis packages | numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, scipy 1.18.1, matplotlib 3.11.2, seaborn 0.13.2 | Pinned exactly in `requirements.txt` |
+| Notebooks and tests | jupyter 1.1.1 (run in PyCharm), pytest 9.2.0 | |
+| Tool framework (planned) | FastAPI | Decided 2026-12-17; versions are chosen and pinned when the build starts |
+| Code hosting | GitHub, public repository | See Disaster-Recovery.md |
+| Project page (planned) | The portfolio at schirko.com/scott/customer-segmentation, static files served by the Schirko site | Rules in Tool-Design.md |
+| Live tool hosting (planned) | Its own Coolify app on the owner's VPS at segments.schirko.com | Decided 2026-12-18; recorded in Disaster-Recovery.md when created |
+
+**Outside services and data.** No outside service is called while anything runs. The data comes from three downloads (UCI wholesale customers, Iowa Liquor Sales 2025, the Census 2025 zip code file), listed with their licences in `data\README.md` and Disaster-Recovery.md. No keys or accounts are needed beyond GitHub.
+
+**Local AI models.** None used. Reviewed 2026-12-16: an embedding model for grouping product names and a language model for sorting store names into kinds of business were proposed as optional notebooks and not yet started. Any model used later is recorded here: which one, why, and how it was tested.
+
+## 5. Decisions
+
+Added 2026-12-18. One row per significant choice. The first rows were written down at the time in the Steps below; "Not recorded" marks what was not.
+
+| Date | Decision | Options considered | Why | Revisit if |
+|---|---|---|---|---|
+| 2026-12-11 | A new repository without the earlier assignment | Reuse the Using-R repository; start a new one | The earlier files carry the owner's name; a fresh history keeps them out | — |
+| 2026-12-11 | Three phases: a small checkable dataset, real transaction data, a tool | Not recorded | Prove the method where answers can be checked by hand before scaling up | — |
+| 2026-12-12 | Do the analysis properly, not reproduce the earlier assignment | Reproduce then correct; start clean | The owner's direction: the project is to do it right | — |
+| 2026-12-12 | Log, then scale, before clustering amounts | Scale only; log then scale | Scaling leaves a long tail in place | A dataset without long tails |
+| 2026-12-12 | Choose the number of groups from four kinds of evidence | Elbow alone; several measures | No single measure can pick a winner | — |
+| 2026-12-12 | Audience: small wholesale distributors | A general upload tool; online shops; distributors | General tools already exist for little or nothing; distributors are underserved (Market-Research.md) | Distributor conversations (item 28) say otherwise |
+| 2026-12-12 | Phase 2 data: Iowa Liquor Sales 2025 | Olist (non-commercial licence, ruled out); Iowa | Store-level wholesale invoices, zip codes, CC BY 4.0 | — |
+| 2026-12-12 | Build "slipping away" first | Any order of the four questions | A sales manager can act on it the same day | — |
+| 2026-12-12 | Remove exact repeated lines from the Iowa file | Keep; remove | Every line from 2025-10-16 was repeated; proven by even line counts | A new download without repeats (item 38) |
+| 2026-12-13 | Group Iowa stores by their spending shares, not amounts | Amounts; shares | Amounts mostly measure store size | — |
+| 2026-12-13 | Three groups for the Iowa stores | 2 to 8 | Stability, agreement with Ward and readable profiles; the gap statistic abstained | A second year of data (item 39) |
+| 2026-12-14 | A store is on a border below a margin of 0.10; a label has an expected group at 80% | Other cut-offs | Tested against two independent signs of a shaky placement | Settings in the tool (item 48) |
+| 2026-12-14 | Place customers by zip code centre | Geocoding addresses; zip centres | Works in any state, no outside service, no address leaves the computer | Delivery routing is wanted (item 51) |
+| 2026-12-16 | No AI-written explanations in the tool | Model-written text; text built by code | Explanations carry numbers people act on; models can be confidently wrong | — |
+| 2026-12-17 | The sales file is held in memory only | Hosted and stored; hosted in memory; in the browser; installed program | Simplest privacy promise to keep | Distributors say the upload stops them (item 57) |
+| 2026-12-17 | First version free, no accounts or payment | Build accounts and billing first | Show it before building the costliest parts | Distributors ask to pay |
+| 2026-12-17 | Build the tool with FastAPI | Streamlit (recommended); FastAPI | Product look, same framework as the owner's other apps, a base for accounts later (owner's choice) | — |
+| 2026-12-17 | Project page on the owner's portfolio | Own domain; portfolio | Shown to employers alongside the owner's other work | The tool becomes a business |
+| 2026-12-18 | Live tool at segments.schirko.com, its own Coolify app | A subdomain; a path under /scott/ | Keeps the tool and the portfolio independent; the portfolio's protections only cover its own app | — |
+| 2026-12-18 | One portfolio card, in Data Science Projects | One card; a separate Live Sites card | Live Sites is for businesses the owner runs | The tool becomes a business |
+| 2026-12-18 | Footer: "an IntelliDec LLC project" | Under Cornerpost Labs; IntelliDec LLC alone | Owner's choice | — |
+
+## 6. Steps completed
 
 ### Step 1 — Connect the PyCharm project to GitHub (2026-12-11)
 
@@ -765,7 +811,64 @@ So the three earlier hints were two patterns: what a store buys is tied to where
 
 **Where this leaves the project.** Milestones 6 and 8 are Done, which completes Phase 2. Milestone 9, agreeing the tool's design, is In Progress (item 55).
 
-## 5. Change log
+### Step 24 — The owner's design decisions, and what the portfolio requires (2026-12-17)
+
+**What happened.** The owner answered the four design questions of Step 23's proposal:
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Where the sales file goes | Held in memory on the server, never stored (the recommendation) |
+| 2 | How much to build first | Free, no accounts or payment, shown as a portfolio piece (the recommendation) |
+| 3 | Built with | FastAPI (against the recommendation of Streamlit) |
+| 4 | Address | schirko.com/scott, the owner's portfolio |
+
+**Why FastAPI is fine.** More work in the first version, but a product look, the same framework as the owner's Cornerpost Logic apps, and the right base for accounts later. The analysis code in `segmentation\` is unchanged by the choice.
+
+**What was checked.** Before planning the build, the portfolio's own instructions were read (read-only access to `B:\Development\Python\Schirko\scott`, granted by the owner): `.portfolio-docs\ADD-A-PROJECT.md` and the hosting section of `.portfolio-docs\REBUILD.md`. They show that the portfolio is a folder of static files served by the Schirko Django app, that each project owns one generated folder under `scott\`, and that no project may write `scott\index.html`.
+
+**What that changes.**
+- The project page (findings, notebooks, docs) can go on the portfolio straight away (item 58).
+- The live FastAPI tool cannot run from a static folder. It needs its own server, and where it runs is the owner's decision (item 60).
+- The project's rule of no personal name on the site conflicts with a personal portfolio. A resolution is proposed for the owner (item 61).
+- The portfolio's standing rule is recorded in Tool-Design.md: this project writes only `scott\<slug>\` and its screenshot.
+
+Nothing was written to the portfolio folder.
+
+### Step 25 — Documents standard adopted; hosting and footer decided (2026-12-18)
+
+**What happened.**
+- The owner's project instructions moved to version 8, which asks every project to follow the IntelliDec documents standard. Version 9 of the standard was read from `B:\Development\Python\IntelliDec-Desk\docs\Project-Docs-Standard.md` (read-only access granted by the owner) and adopted.
+- The portfolio project answered this project's two questions: the live tool runs as its own Coolify app on the public subdomain segments.schirko.com, repeating the portfolio's privacy rules itself; the portfolio keeps one card in Data Science Projects, which gains a "Try the tool" button once the tool is live.
+- The owner chose the footer wording: "an IntelliDec LLC project".
+
+**What was added or changed for the standard.**
+
+| Document | Change |
+|---|---|
+| Project-Brief.md | New, written after the fact, linking to Market-Research.md instead of copying it |
+| Beginning-End-Development-Guide.md | New sections 4 (Tech stack and outside services) and 5 (Decisions); Steps and Change log renumbered 6 and 7; a "How each change is checked" note above the change log |
+| Site-Milestones.md | Docs standard 9 and Instructions 8 recorded in the Current Status block |
+| Enhancements-and-Bugs.md | Closed table given a Closed date column, with dates moved out of descriptions; items waiting on the owner start "Owner:"; three "Desk:" suggestions added (items 67 to 69) |
+| Security.md | Reorganised under the standard's headings (threat model, controls, secrets, privacy and legal, checklist before each push); existing content kept |
+| Disaster-Recovery.md | Inventory, Emergency plan and Restore tests sections; the planned subdomain recorded |
+| Training-Guide.md | Upkeep section |
+| Pre-Launch-Checklist.md | Expanded to the standard's list, with how to check each item |
+| Learning-Guide.md | Points to the Decisions section and lists the project's other files |
+| notebooks\01-explore-and-prepare.ipynb | A note at the top saying its saved results were produced in Claude's workspace (standard 3.14) |
+
+**Not added, and why.** Site-Plan.md: this is an app, and the standard covers an app's few public pages in its Users Manual. Users-Manual.md stays a plan until the first usable feature. Business-Operations.md and Interface-Contract.md do not apply.
+
+**Rule 13 (people by role).** The documents and README were searched for personal names. None refer to the owner by name. The repository and portfolio addresses contain the owner's name and are kept as they are until IntelliDec Desk answers item 68. "Scott" also appears in notebooks 3 and 6 as an Iowa county.
+
+**How it was checked.** Every document was re-read after the change; the Closed table rows were counted before and after (26 before, 28 after, the difference being items 60 and 61); the full test suite was run (119 passed); notebook 1's note was checked to be a text cell that changes no result.
+
+**Where each notebook's results come from** (checked by comparing files): notebooks 2 to 5 in the repository are the owner's runs on the project PC; notebook 6's run was saved on the PC after its commit and goes in with this change; notebook 1 is Claude's workspace run, noted at its top (item 24).
+
+## How each change is checked
+
+Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
+
+## 7. Change log
 
 | Date | Change |
 |---|---|
@@ -796,6 +899,8 @@ So the three earlier hints were two patterns: what a store buys is tied to where
 | 2026-12-14 | Notebooks 4 and 5 run in full on the project PC by the owner. Checked by comparing the saved copies with the build run cell by cell: no errors, same charts, every printed figure and table identical. Items 43 and 47 closed; Milestone 7 Done |
 | 2026-12-14 | Notebook 6 and segmentation\geo.py added; Census 2025 zip code file added to data\raw; 2,242 of 2,243 stores placed; tequila-and-brandy buyers shown to be gathered in particular cities; 119 tests; Milestones 6 and 8 Done, Phase 2 complete |
 | 2026-12-14 | Push dc22f7c checked on a fresh clone: 119 tests pass. Notebook 6 run in full on the project PC by the owner: no errors, three charts, every result identical to the build run (item 49 closed). Design proposal for the tool's first version written into Tool-Design.md for the owner's decision (items 55 to 57) |
+| 2026-12-17 | Push c3ee764 checked. Owner's design decisions recorded (memory only, free portfolio version, FastAPI, schirko.com/scott). Portfolio rules read and recorded; items 58 to 62 added |
+| 2026-12-18 | Documents standard 9 and instructions 8 adopted (Step 25); live tool to run at segments.schirko.com; one portfolio card; footer "an IntelliDec LLC project"; items 60 and 61 closed, 63 to 69 added |
 
 ---
 IntelliDec LLC

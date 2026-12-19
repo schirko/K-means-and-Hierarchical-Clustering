@@ -3,8 +3,10 @@
 ## Current Status
 
 - **Status:** In Progress
-- **Updated:** 2026-12-14
-- **Summary:** Phase 2 is complete with all six notebooks run clean on the project PC; the tool's design proposal is written and awaits the owner's four decisions.
+- **Updated:** 2026-12-18
+- **Summary:** The tool's design is agreed (memory only, free, FastAPI, live at segments.schirko.com, project page on the portfolio) except its name; next is the portfolio project page.
+- **Docs standard:** 9
+- **Instructions:** 8
 
 | # | Milestone | Status | Target date | Done date |
 |---|---|---|---|---|

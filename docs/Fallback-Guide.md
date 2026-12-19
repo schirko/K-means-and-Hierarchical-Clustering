@@ -35,6 +35,13 @@ python -m pytest
 
 The Census zip code file (`data\raw\2025_Gaz_zcta_national.zip`) is in the repository, so a clone brings it back. If it is ever needed again from its source, the address is in `data\README.md`.
 
+## Renaming or moving the project folder
+
+1. Rebuild the virtual environment: its launchers keep the old path. Delete `.venv\`, then repeat steps 2 and 3 above.
+2. In PyCharm, point the interpreter at the new `.venv`.
+3. Update everything else that holds the path: IntelliDec Desk's `projects.json`, the backup job, and the Claude project's instructions (the "Project folder" line).
+4. Run the tests to confirm.
+
 Tool setup is added here as it is built.
 
 ---

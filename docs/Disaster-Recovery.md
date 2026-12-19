@@ -2,7 +2,11 @@
 
 How to rebuild everything outside the PC. Updated in the same change as any setting, address, DNS, server, outside service, scheduled job or database change. No secrets are written here; secrets live only in Coolify's environment variables.
 
-## Outside services in use
+## Inventory
+
+The project's outside pieces as of 2026-12-18. Domains, servers, email, databases, scheduled jobs and backups are listed under *Not in use yet* until they exist.
+
+### Outside services in use
 
 | Service | What it holds | Address or setting | Since |
 |---|---|---|---|
@@ -11,7 +15,7 @@ How to rebuild everything outside the PC. Updated in the same change as any sett
 
 Repository visibility: the new repository is **public** (recorded 2026-12-11). Anyone can read its files and its commit history, including the author name and email attached to each commit.
 
-## Outside data sources
+### Outside data sources
 
 Nothing here is a service the project depends on while running: each is a file downloaded once. They are listed so the data can be fetched again.
 
@@ -21,7 +25,7 @@ Nothing here is a service the project depends on while running: each is a file d
 | Iowa Department of Revenue (Iowa Data Hub) | Iowa Liquor Sales 2025 (Phase 2) | See `data\README.md` | No (653 MB); the tables built from it are | 2026-12-12 |
 | U.S. Census Bureau | 2025 zip code centre points | https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/ | Yes | 2026-12-14 |
 
-## Settings on the PC that affect outside services
+### Settings on the PC that affect outside services
 
 | Setting | Value | Since |
 |---|---|---|
@@ -38,9 +42,21 @@ git config user.email
 
 Replace the two capitalized values with the real ones. The last line must print an address ending in `users.noreply.github.com`.
 
-## Not in use yet
+### Not in use yet
 
-No VPS, Coolify app, DNS record, email, database or scheduled job exists for this project. Each is recorded here when it is created.
+No VPS app, Coolify app, DNS record, email, database or scheduled job exists for this project yet. Each is recorded here when it is created.
+
+**Planned (2026-12-18):**
+
+| What | Planned setting | Status |
+|---|---|---|
+| Live tool | Its own Coolify app on the owner's VPS, built from this repository | Not created |
+| Address | segments.schirko.com, public (no site lock) | Not created |
+| DNS | A record for `segments` in the schirko.com zone, pointing at the VPS | Not created; the record and where the zone is managed are written here when it is added |
+| Coolify domain setting | "Search engine indexing" = Indexable, so the app's own noindex header is not replaced (item 65) | Not set |
+| Project page | Static files at schirko.com/scott/customer-segmentation, in the Schirko repository, deployed by the Schirko app | Not created; the Schirko project's runbook covers its hosting |
+
+The live tool stores nothing, so it has no database and no data to back up. Rebuilding it means redeploying the app from this repository and recreating the settings above.
 
 ## If the GitHub repository is lost
 
@@ -52,10 +68,29 @@ git remote set-url origin https://github.com/schirko/K-means-and-Hierarchical-Cl
 git push -u origin main
 ```
 
+## Emergency plan
+
+| What happens | What to do |
+|---|---|
+| The live tool is down (once it exists) | Check the VPS is up, then the Coolify app's logs and status, then the DNS record for `segments`, then the HTTPS certificate in Coolify. Redeploy from the last good commit if a change broke it |
+| The tool is defaced or tampered with | Stop the app in Coolify, redeploy from a known good commit, rotate any secret listed in Security.md, and record what happened here |
+| Spam or bot uploads | Lower the upload rate limit, and if needed stop the app until the cause is understood. No customer data is at risk because nothing is stored |
+| The GitHub repository is lost | See *If the GitHub repository is lost* above |
+| A data source disappears | The tables built from each source are in the repository; the raw Iowa file is only needed to rebuild them |
+
+Who to contact: OVHcloud for the VPS, the registrar of schirko.com for the domain, GitHub for the repository.
+
+## Restore tests
+
+| Date | What was restored | Result |
+|---|---|---|
+| 2026-12-14 | The whole repository, by a fresh clone from GitHub into an empty folder, followed by the full test suite | Worked: 119 tests passed (done after each push as part of checking it) |
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-12-18 | Sections arranged under the documents standard (Inventory, Emergency plan, Restore tests); planned live tool at segments.schirko.com recorded (nothing created yet) |
 | 2026-12-14 | Outside data sources table added; Census Bureau zip code file added as a data source |
 | 2026-12-12 | Git global author email changed to the GitHub noreply address; repository history re-stamped and force-pushed |
 | 2026-12-11 | New repository's visibility recorded as public |

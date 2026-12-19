@@ -1,6 +1,6 @@
 # Tool Design — Customer Segmentation Tool for Small Wholesale Distributors
 
-**Status:** the audience, design rules, four questions and build order were approved by the owner on 2026-12-12. The four questions were built and tested on real data in notebooks 3 to 6 (2026-12-13 and 2026-12-14). The tool itself is not built. A design proposal for the first version is at the end of this document, awaiting the owner's decisions; once decided it becomes the Milestone 9 design.
+**Status:** the audience, design rules, four questions and build order were approved by the owner on 2026-12-12. The four questions were built and tested on real data in notebooks 3 to 6 (2026-12-13 and 2026-12-14). The tool itself is not built. The owner's decisions of 2026-12-17 are recorded below, followed by the proposal they answered.
 
 ## Who it is for (decided 2026-12-12)
 
@@ -125,7 +125,40 @@ Carried into the tool's design from the notebook:
 | 3. Label check | None directly | No account-type column; a store type must be derived from store names |
 | 4. Where | store_zip_code, county, address | No coordinates; use zip code centre points |
 
-## Design proposal for the first version (proposed 2026-12-14, awaiting the owner's decisions)
+## Owner's decisions (2026-12-17)
+
+| # | Decision | Owner's answer | Status |
+|---|---|---|---|
+| 1 | Where the user's sales file goes | Option A: uploaded, held in memory on the server, never written to disk or a database | Decided |
+| 2 | How much to build first | A free first version with no accounts or payment, shown as a portfolio piece | Decided |
+| 3 | What it is built with | **FastAPI** (the project manager had recommended Streamlit) | Decided |
+| 4 | Address | Project page at schirko.com/scott/customer-segmentation; live tool at segments.schirko.com (2026-12-18) | Decided |
+| — | Footer | "an IntelliDec LLC project" (2026-12-18) | Decided |
+| — | Name | Not chosen | Open |
+
+**Why FastAPI is a sound choice.** It costs more work in the first version, because every page, upload form and chart is built by hand. In return the tool looks like a product rather than a Streamlit app, the owner's Cornerpost Logic apps already use FastAPI, and it is the natural base if accounts are added later. The tested `segmentation` package is used unchanged.
+
+### What publishing on the portfolio means (found 2026-12-17)
+
+The portfolio's own guide (`B:\Development\Python\Schirko\scott\.portfolio-docs\ADD-A-PROJECT.md`, read 2026-12-17) sets these rules for every project:
+
+- The portfolio at schirko.com/scott is **static files**, served by the Schirko Django app from the `scott\` folder of the Schirko repository. Each project publishes a generated folder, `scott\<slug>\`.
+- **This project owns only `scott\<slug>\` and its screenshot `scott\images\screenshots\<slug>.png`. It never writes `scott\index.html` or `scott\styles.css`.** Card changes go to the owner as text, who passes them to the portfolio project.
+- Every page links `/scott/backbar.css` and the favicons, starts with the `sx-backbar` markup, uses absolute `/scott/` paths and carries a `noindex` tag.
+- The owner commits and pushes the Schirko repository; Coolify redeploys it.
+
+Two consequences (both answered 2026-12-18, see below):
+
+1. **The live FastAPI tool cannot sit inside the static folder.** The portfolio can carry the project page (findings, notebooks, docs) at `schirko.com/scott/<slug>/`, but the tool needs its own running server. Where it runs is an open question for the owner (item 60).
+2. **The project's privacy rule and the portfolio pull in different directions.** The project instructions say the site should carry no personal name or photo and read as a small business with IntelliDec LLC in the footer. The portfolio is the owner's own employer-facing page and shows his name and photo. Proposed resolution, awaiting the owner: the project page on the portfolio follows the portfolio's rules; the tool's own pages carry no personal name and name IntelliDec LLC in the footer (item 61).
+
+### Answers from the portfolio project (2026-12-18)
+
+1. **The live tool runs at segments.schirko.com,** as its own Coolify app, linked from the project page. A path under `/scott/` was ruled out: it would fall outside the Schirko app's site lock, noindex middleware and hidden-path rule, and the portfolio's runbook would have to document a routing exception it does not control. The subdomain is **public** so employers can try the tool, and it must repeat the portfolio's privacy rules itself (Security.md, *Planned for the live tool*; item 63). The subdomain, DNS record and Coolify settings are documented in this project's Disaster-Recovery.md; the portfolio's runbook only refers to them.
+2. **One card, in Data Science Projects,** not Live Sites (which is for businesses the owner runs). Until the tool is live the card has the usual two buttons, "Open the project" and "View code on GitHub". When it is live, this project sends the portfolio project a one-line handoff with the tool's address, and the card gains "Try the tool" (opening in a new tab) (item 64).
+3. **The no-name rule needs no special handling.** Project pages on the portfolio already carry no personal name; only the portfolio's front page does. The footer of this project's pages reads "an IntelliDec LLC project".
+
+## Design proposal for the first version (proposed 2026-12-14; decisions above)
 
 Nothing in this section is decided. It is the project manager's recommendation, with the alternatives and their costs, for the owner to accept, change or reject. Tool code starts only after that.
 

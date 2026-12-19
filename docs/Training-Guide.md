@@ -94,6 +94,19 @@ If a cell fails with `ModuleNotFoundError`, the notebook is not using the `.venv
 
 Running a notebook rewrites the results stored inside the file, so git shows it as changed afterwards. That is normal. Commit it when the results are the ones to keep.
 
+## Upkeep
+
+Recurring jobs. Each one done is logged in the Development Guide's change log.
+
+| How often | Job | How |
+|---|---|---|
+| Monthly | Check for package updates and security fixes | `pip list --outdated`; update one package at a time in `requirements.txt`, run the full test suite, and re-run the notebooks if a numerical package changed |
+| Monthly | Confirm the repository still restores | Clone it into an empty folder and run the tests (Disaster-Recovery.md, Restore tests) |
+| Quarterly | Check the three data downloads still exist at their addresses | Open each address in `data\README.md` |
+| Yearly | Look for a newer Census zip code file | The Census gazetteer page; if a newer year exists, decide whether to switch (item 54) |
+| Yearly | Review the goals in Project-Brief.md | Compare with what happened; update the brief |
+| Once the tool is live: quarterly | Check the HTTPS certificate, the domain's renewal date and the noindex header | Coolify, the registrar, and a request to the live address |
+
 ## Not yet written
 
 These sections are added as the milestones are built:
