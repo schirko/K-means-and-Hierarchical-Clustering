@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block page_title %}File checked · {{ title }}{% endblock %}
+{% block content %}
+<h1>Your file can be read</h1>
+<table class="facts">
+<tr><th>File</th><td>{{ filename }}</td></tr>
+<tr><th>Size</th><td>{{ size }} MB</td></tr>
+<tr><th>Rows</th><td>{{ "{:,}".format(summary.rows) }}</td></tr>
+<tr><th>Columns</th><td>{{ summary.columns | length }}, separated by {{ summary.delimiter }}</td></tr>
+<tr><th>Text encoding</th><td>{{ summary.encoding }}</td></tr>
+</table>
+<h2>Columns found</h2>
+<ul class="columns">
+{% for name in summary.columns %}<li>{{ name }}</li>{% endfor %}
+</ul>
+<p class="note">Your file has already been discarded: only the counts and column names above were kept, long
+enough to make this page. Matching these columns to customer, date and amount comes next.</p>
+<p><a class="button" href="/">Check another file</a></p>
+{% endblock %}

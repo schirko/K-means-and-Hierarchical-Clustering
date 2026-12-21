@@ -57,6 +57,10 @@ python -m pytest
 
 Then open a notebook from the `notebooks` folder. Full instructions are in [docs/Training-Guide.md](docs/Training-Guide.md).
 
+## The web tool
+
+The tool is being built in `app/` (FastAPI). Today it checks that an uploaded sales file can be read, keeping the file in memory only. Run it with `uvicorn app.main:app --reload`; details in [docs/Training-Guide.md](docs/Training-Guide.md).
+
 ## Project page
 
 A page for the owner's portfolio is generated from the notebooks and documents by `scripts/build_site.py`. How to build and publish it is in [docs/Training-Guide.md](docs/Training-Guide.md).

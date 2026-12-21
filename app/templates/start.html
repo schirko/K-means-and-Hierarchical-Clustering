@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+<h1>Know your customers from your sales file</h1>
+<p class="lede">Upload an export of your sales invoices. The tool will show which customers buy alike, which are
+slipping away, which don't fit their account type, and where each group is, with how far each answer can be trusted.</p>
+<p class="status">Being built. Today it checks that your file can be read; the four answers come next.</p>
+</section>
+
+<section class="card">
+<h2>Check your file</h2>
+<form action="/check" method="post" enctype="multipart/form-data">
+<label for="file">Sales file (CSV, up to {{ max_mb }} MB and {{ max_rows }} rows)</label>
+<input id="file" name="file" type="file" accept=".csv,text/csv" required>
+<button type="submit">Check the file</button>
+</form>
+<p class="hint">One row per invoice line, with a header row. Columns for the customer, the date and the amount are
+enough to start; product, account type and zip code unlock more answers.</p>
+</section>
+
+<section class="card privacy">
+<h2>What happens to your file</h2>
+<ul>
+<li><b>Nothing is stored.</b> Your file is read into the server's memory, used to make the page you see, and
+discarded. It is never written to disk, saved in a database or recorded in logs.</li>
+<li><b>Nothing is kept after you leave.</b> There are no accounts, and no copy of your data exists after the
+answer page is made.</li>
+<li><b>The connection is encrypted</b> (HTTPS), and this site is hidden from search engines.</li>
+</ul>
+</section>
+{% endblock %}

@@ -33,9 +33,28 @@ Every security measure and check for this project. Organised under the IntelliDe
 
 **Project page on the portfolio (2026-12-18).** Every generated page carries a noindex robots tag; the build writes only its own folder and its own screenshot, never the portfolio's `index.html` or `styles.css`; no page loads scripts from an outside service; no page contains the owner's surname or a personal email. Each of these is checked by `tests\test_site.py` on every test run.
 
+**The web tool, in its code (2026-12-19).** Checked by `tests\test_app.py` on every test run; each is checked again on the live address after deploy.
+
+| Measure | How it was checked |
+|---|---|
+| The uploaded file is held in memory only. The app reads the upload itself, streaming it into a parser that writes to memory, because FastAPI's usual upload handling writes any file over 1 MB to a temporary file on disk | A test blocks every way Python creates a temporary file and uploads a 1.9 MB file: it succeeds. The same block was shown to catch FastAPI's usual upload handling on a file of that size, so the test would notice if the app ever used it |
+| Nothing from the file reaches the logs: neither its name nor its contents | A test records every log message at the most detailed level during two uploads and searches them for a marker planted in the file and its name. A run under uvicorn showed only the request line in the log |
+| Upload size limit, 50 MB by default (`MAX_UPLOAD_MB`), refused as soon as it is passed and, when the size is declared up front, before reading | Tests with a file over a 2 MB test limit and with a declared size over it |
+| Row limit, 1,000,000 by default (`MAX_ROWS`) | A test with 1,500 rows against a 1,000-row test limit |
+| Files are read as data only: text is parsed as a table and never run; Excel workbooks and binary files are refused for now | Tests with a workbook signature and with binary content |
+| Error messages never repeat values from the file | Each message is fixed text; tests check the wording |
+| Names from the file (file name, column names) are escaped in pages, so they cannot run as code | A test uploads a file named with an HTML image tag and a column named with a script tag |
+| `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex` on every response, including errors and static files, set once by middleware | A test checks pages, robots.txt, the health check, the style sheet, a 404, a refused upload and the switched-off developer pages; another checks the header appears only once |
+| The matching robots meta tag in every page | Tests read the start page, a result page and an error page |
+| `robots.txt` allows crawling, so search engines can read the noindex | A test reads it |
+| A strict Content-Security-Policy: no scripts, styles or fonts from other sites; no framing; forms post only to the tool | Tests check the header; pages hold no `<script>` and link only to the tool, the project page and the code |
+| Other headers: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a Permissions-Policy, and HSTS | Tests check the first two on every response |
+| The result page is marked `Cache-Control: no-store`, since it names the visitor's columns | A test |
+| FastAPI's developer pages (`/docs`, `/redoc`, `/openapi.json`) are switched off | A test |
+
 ### Planned for the live tool at segments.schirko.com
 
-Decided 2026-12-18 with the portfolio project; each is built and tested under item 63 and moves to "In place" when its test passes.
+Decided 2026-12-18 with the portfolio project. The rows already built into the app's code are listed above and are checked here again on the live address after deploy; the rest are still to build.
 
 | Control | How it will be tested |
 |---|---|

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<title>{% block page_title %}{{ title }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="/">{{ title }}</a></div></header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="wrap">
+<p>{{ footer }} <a href="{{ project_page }}">About this project</a> · <a href="{{ code_url }}">Code</a></p>
+</footer>
+</body>
+</html>

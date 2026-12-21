@@ -1,0 +1,30 @@
+:root { --bg:#f6f5f1; --surface:#fff; --ink:#1c211e; --muted:#4a524d; --line:#e2e0d8; --accent:#1f5fa8; --warm:#b4561d; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#14171b; --surface:#1c2026; --ink:#eceae4; --muted:#b3b9c0; --line:#333a43; --accent:#79b0f0; --warm:#f0a070; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+.top { background:#11231b; }
+.top .brand { display:block; color:#cfe6d8; text-decoration:none; font-weight:600; letter-spacing:.04em; padding:12px 0; font-size:15px; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height:1.12; margin:36px 0 14px; }
+h2 { font-size: 22px; margin: 0 0 10px; }
+.lede { font-size:19px; color:var(--muted); margin:0 0 10px; }
+.status { display:inline-block; font-size:14px; background:#e2ecf8; color:#1b4f8a; padding:4px 12px; border-radius:999px; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:24px 0; }
+label { display:block; font-weight:600; margin-bottom:8px; }
+input[type=file] { display:block; margin-bottom:14px; font-size:16px; max-width:100%; }
+button, .button { display:inline-block; background:var(--accent); color:#fff; border:0; border-radius:999px; padding:10px 20px;
+  font-size:16px; font-weight:600; text-decoration:none; cursor:pointer; }
+button:focus-visible, .button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid var(--warm); outline-offset:2px; }
+.hint, .note { color:var(--muted); font-size:15.5px; }
+.privacy ul { padding-left: 20px; margin: 0; }
+.privacy li { margin: 6px 0; }
+.facts { border-collapse:collapse; background:var(--surface); border:1px solid var(--line); margin:10px 0 24px; }
+.facts th, .facts td { text-align:left; padding:8px 14px; border-top:1px solid var(--line); }
+.facts th { color:var(--muted); font-weight:600; }
+.columns { columns: 2; padding-left: 20px; }
+.problem { font-size:19px; border-left:4px solid var(--warm); background:var(--surface); padding:12px 16px; border-radius:6px; }
+footer { margin:56px auto 32px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:14.5px; }
+@media (prefers-color-scheme: dark) { .status { background:#24384f; color:#cfe2f8; } .top { background:#0c1813; } }
+@media (max-width: 560px) { .columns { columns: 1; } }

@@ -54,7 +54,7 @@ Added 2026-12-18 when the project adopted the documents standard, version 9.
 | Language | Python 3.14 on the project PC; Python 3.13 in Claude's build workspace | Both run the full test suite |
 | Analysis packages | numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, scipy 1.18.1, matplotlib 3.11.2, seaborn 0.13.2 | Pinned exactly in `requirements.txt` |
 | Notebooks and tests | jupyter 1.1.1 (run in PyCharm), pytest 9.2.0 | |
-| Tool framework (planned) | FastAPI | Decided 2026-12-17; versions are chosen and pinned when the build starts |
+| Tool framework | FastAPI 0.168.3 (with Starlette 1.11.2 and Pydantic 2.14.4), uvicorn 0.58.0, Jinja2 3.1.6, python-multipart 0.0.37; tests use httpx2 2.18.1 | Pinned 2026-12-19; Pydantic's compiled part has a Windows wheel for Python 3.14, checked before pinning |
 | Code hosting | GitHub, public repository | See Disaster-Recovery.md |
 | Project page (planned) | The portfolio at schirko.com/scott/customer-segmentation, static files served by the Schirko site | Rules in Tool-Design.md |
 | Live tool hosting (planned) | Its own Coolify app on the owner's VPS at segments.schirko.com | Decided 2026-12-18; recorded in Disaster-Recovery.md when created |
@@ -90,6 +90,9 @@ Added 2026-12-18. One row per significant choice. The first rows were written do
 | 2026-12-18 | Live tool at segments.schirko.com, its own Coolify app | A subdomain; a path under /scott/ | Keeps the tool and the portfolio independent; the portfolio's protections only cover its own app | — |
 | 2026-12-18 | One portfolio card, in Data Science Projects | One card; a separate Live Sites card | Live Sites is for businesses the owner runs | The tool becomes a business |
 | 2026-12-18 | Footer: "an IntelliDec LLC project" | Under Cornerpost Labs; IntelliDec LLC alone | Owner's choice | — |
+| 2026-12-19 | The app reads uploads itself, into memory | FastAPI's usual upload handling; its own reader | The usual handling writes files over 1 MB to disk, which breaks the promise | A future framework version keeps uploads in memory |
+| 2026-12-19 | CSV only in the first version | CSV; CSV and Excel | Reading Excel safely needs its own care (item 73); CSV covers every system's export | Distributors mostly have Excel files |
+| 2026-12-19 | No JavaScript in the tool's pages so far | Plain HTML forms; a script-driven interface | Simpler, safer under a strict Content-Security-Policy, works everywhere | A page needs interaction that forms cannot give |
 
 ## 6. Steps completed
 
@@ -896,6 +899,33 @@ Nothing was written to the portfolio folder.
 - All 130 tests passed.
 - **Checked after publishing (same day).** The owner built the page on the project PC and pushed it in the Schirko repository (commit 4d7b847). The PC's build was compared with the build here: the front page, a document and a notebook page are identical apart from Windows line endings, and the build wrote 21 files. The portfolio's `index.html` was last changed before the build ran, so the build did not touch it. The live page was then opened in a browser: it loads with the back bar and the footer "An IntelliDec LLC project"; all 27 portfolio links found on the front page and the two index pages answer 200 and carry the `noindex` header. The card screenshot in this repository was re-saved during the owner's commit (same picture, different file bytes) and is kept as committed.
 
+### Step 27 — The tool's first piece: privacy settings and a file check (2026-12-19, items 63 and Milestone 10)
+
+**What we were looking for.** A FastAPI app with the portfolio's privacy rules built in from the first line, and the first thing a visitor can do: upload a sales file and see that it can be read, with the file never stored.
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `app\main.py` | The app: start page, `POST /check`, `robots.txt`, `/health`, friendly error pages, and middleware that adds the privacy and security headers to every response |
+| `app\uploads.py` | Reads an uploaded file into memory with a streaming multipart parser and the size limit; reads a CSV and describes it |
+| `app\settings.py` | Title, footer, robots value, and the two limits from environment variables |
+| `app\templates\` | `base.html`, `start.html`, `checked.html`, `problem.html` |
+| `app\static\app.css` | The tool's styles, with a dark mode |
+| `tests\test_app.py` | 30 tests |
+| `requirements.txt` | FastAPI, uvicorn, Jinja2, python-multipart and httpx2 added, pinned |
+
+**The important finding.** FastAPI's usual upload handling (Starlette's form parser) keeps each file in a "spooled" temporary file: in memory up to 1 MB, then written to disk. Read in Starlette 1.11.2's source (`spool_max_size = 1024 * 1024`) and confirmed by a test that blocks temporary files and uploads 1.9 MB through it: the block was hit. So the app reads uploads itself. This is the kind of detail that would have made the "nothing is stored" promise untrue without anyone noticing.
+
+**Decisions.** Recorded in section 5: the app's own upload reader; CSV only for now; no JavaScript so far. Also: FastAPI's developer pages are switched off; the result page is marked not to be cached; HSTS is sent so browsers keep to HTTPS once the tool is live.
+
+**How it was checked.**
+- 30 tests: the privacy and security headers on every kind of response, exactly once; the robots tag, footer and absence of outside resources and scripts on every page; robots.txt allows crawling; developer pages off; a good CSV described correctly; semicolons and Windows text read; the no-disk test (with the check that the test would catch FastAPI's usual handling); no file name or content in any log; size limit (both while reading and from the declared size); row limit; five kinds of bad file get plain messages; a missing file; a request that is not an upload; names from the file escaped; settings from environment variables.
+- The app was run under uvicorn: the style sheet carried the noindex and Content-Security-Policy headers, a real upload of `iowa-stores.csv` returned the result page, and the log held only the request lines.
+- The start, result and error pages were opened in a browser (Chrome) and looked at.
+- All 160 tests passed (130 before, plus 30).
+- Not yet checked: on the project PC; on the live address (item 74).
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -935,6 +965,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-18 | Documents standard 9 and instructions 8 adopted (Step 25); live tool to run at segments.schirko.com; one portfolio card; footer "an IntelliDec LLC project"; items 60 and 61 closed, 63 to 69 added |
 | 2026-12-18 | Portfolio project page build added (Step 26): scripts\build_site.py, site\, 11 tests, markdown package; item 58 closed, 70 added |
 | 2026-12-18 | Project page published and checked live (Step 26); item 70 closed; Milestone 13 Done |
+| 2026-12-19 | The web tool's first piece (Step 27): FastAPI app with privacy headers, an in-memory upload reader and a file check; 30 tests; items 71 to 74 added; Milestone 10 In Progress |
 
 ---
 IntelliDec LLC

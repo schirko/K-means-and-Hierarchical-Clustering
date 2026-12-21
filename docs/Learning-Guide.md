@@ -134,6 +134,14 @@ The full list, with the options considered and when to revisit each, is in Begin
 | FastAPI for the tool (owner, 2026-12-17) | A product look, the same framework as the owner's other apps, a base for accounts later; the analysis code is unchanged |
 | The project writes only its own folder on the portfolio | The portfolio's standing rule: several projects share it, and edits to its front page by other projects have been lost before |
 
+## The web tool's first piece
+
+The tool lives in `app\`. The first piece is a start page and a file check, built privacy first:
+
+- **Why the app reads uploads itself.** FastAPI's usual way of receiving a file keeps small files in memory but quietly writes anything over 1 MB to a temporary file on disk. The tool promises never to write a sales file to disk, so `app\uploads.py` streams the upload straight into memory and stops as soon as the size limit is passed. A test blocks every way of creating a temporary file and uploads a file bigger than 1 MB to prove it.
+- **One place adds the privacy headers.** A small piece of middleware adds the noindex header and the security headers to every response, so a page added later cannot forget them, and neither can error pages or the style sheet.
+- **Nothing from the file is logged or repeated.** Error messages are fixed text, and names from the file are escaped before they appear on a page.
+
 ## The project page
 
 The page on the owner's portfolio is generated, never written by hand. `scripts\build_site.py` takes the saved notebooks, the documents and the front-page text in `site\index.html`, and writes a static folder into the portfolio project. Three things to know:

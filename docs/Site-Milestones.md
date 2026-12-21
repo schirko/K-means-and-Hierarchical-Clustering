@@ -3,8 +3,8 @@
 ## Current Status
 
 - **Status:** In Progress
-- **Updated:** 2026-12-18
-- **Summary:** The project page is live on the portfolio and waits on its card; the tool's design is agreed except its name, and building the tool is next.
+- **Updated:** 2026-12-19
+- **Summary:** The tool's first piece is built and tested (privacy settings and a file check that keeps uploads in memory only); column matching is next.
 - **Docs standard:** 9
 - **Instructions:** 8
 
@@ -19,7 +19,7 @@
 | 7 | Phase 2: method comparison and stability testing | Done | — | 2026-12-14 |
 | 8 | Phase 2: segment profiles and maps written up | Done | — | 2026-12-14 |
 | 9 | Phase 3: tool design (features, security, hosting) agreed | In Progress | — | — |
-| 10 | Phase 3: segmentation tool built and tested | Planned | — | — |
+| 10 | Phase 3: segmentation tool built and tested | In Progress | — | — |
 | 11 | Pre-launch checklist complete | Planned | — | — |
 | 12 | Live | Planned | — | — |
 | 13 | Project page on the portfolio (schirko.com/scott/customer-segmentation) | Done | — | 2026-12-18 |

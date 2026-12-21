@@ -244,6 +244,15 @@ Every page keeps the pattern of the notebooks: how to read it, what it means, ho
 - Downloads are made safe against spreadsheet formula injection (a cell starting with `=`, `+`, `-` or `@` is written as text).
 - The start page says in plain words what happens to the file. That statement must stay true, and Security.md records how each line of it is enforced.
 
+### Built so far (2026-12-19)
+
+| # | Page | State |
+|---|---|---|
+| 1 | Start | Built: what the tool does, the upload box, and what happens to the file. The demonstration button comes with the first answer page |
+| — | File check (first version) | Built: reads a CSV in memory and shows its size, rows, columns, separator and text encoding. Grows into pages 2 and 3 (item 72) |
+
+Technical shape: `app\main.py` holds the pages and the privacy headers; `app\uploads.py` reads an upload into memory; the analysis will come from the tested `segmentation` package unchanged.
+
 ### What this proposal does not cover yet
 
 Pricing, accounts, a privacy policy and terms of use (needed before any stranger uploads real data), and whether to offer option B. Each follows from the decisions above and from what distributors say.
