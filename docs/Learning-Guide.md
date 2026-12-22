@@ -192,6 +192,7 @@ One line each, with why. This is the one place they live.
 | When the promise to visitors changes, change the start page, the Users Manual and Security.md in the same commit | The promise must stay true |
 | Never write the portfolio's `index.html` or `styles.css`; the page build writes only `scott\customer-segmentation\` and its screenshot | The portfolio project owns them |
 | Typed numbers on the project page (`site\index.html`) are checked by hand against the notebooks whenever a notebook's result changes | The build cannot know a typed number went stale |
+| The milestone line and milestones page are never typed: the build reads them from `docs\Site-Milestones.md`; rebuild the page after a milestone changes | The portfolio shows employers the plan, and it must match |
 | `data\raw\iowa*` is never committed | 653 MB, and the processed tables are enough to rebuild everything |
 | Name people by role ("the owner"), never by name, in documents | Instructions version 11 |
 

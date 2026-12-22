@@ -986,6 +986,32 @@ The owner's instructions moved to version 11 and the documents standard to versi
 
 **How it was checked.** All 214 tests pass. Every row of the checklist section was re-read against the code and the documents it cites.
 
+### Step 31 — Milestone line, milestones page and back bar link (2026-12-22, item 85)
+
+**What was asked.** The portfolio project now tells employers that every project runs on a written plan of milestones. It asked this page for:
+- one line under the title, built from `docs\Site-Milestones.md` at every build, making clear what is being worked on now;
+- a link from that line to `/scott/customer-segmentation/milestones/`, listing each milestone with its status and done date and none of the internal detail;
+- the same page in the back bar's links.
+
+The notebooks index was already right. The live tool needs no separate mention: milestones 10 to 12 (tool built, pre-launch checklist, live) already tell employers it is coming.
+
+**What was built.**
+
+| File | Change |
+|---|---|
+| `scripts\build_site.py` | `read_milestones()` reads the plan's table and drops anything in [square brackets]. `current_milestone()` picks the first milestone In Progress (or else the first not Done). `milestone_line()` writes "Milestone 9 of 13 · Tool design agreed (in progress)": the "Phase N:" prefix and the words in brackets are left out of the line, kept in the table. The build fills `{{MILESTONE_LINE}}` on the front page, writes `milestones\index.html`, adds Milestones to the back bar (Overview · Notebooks · Milestones · Docs) and prints the line |
+| `site\index.html` | The line under the title, linked to the milestones page |
+| `site\page.css` | Styles for the line and the table. On phones the # column is hidden and long names wrap, so the dates fit |
+| `site\customer-segmentation.png` | Card screenshot retaken (1440 × 810 window, resized to 1200 × 675), so it shows the new line and back bar link |
+| `tests\test_site.py` | 4 tests: the plan is read without internal detail and the line is right for in-progress, planned-only and all-done plans; the line sits between the title and the lede and links the page; the page lists every milestone, and every Done milestone has a date; every page's back bar links the page |
+
+**Decision.** The line names the milestone in progress rather than counting those done: the card says "In progress", so the line says what is being worked on. Two milestones are in progress (9 and 10); the line names the first.
+
+**How it was checked.**
+- The page tests (15) pass, building from the real notebooks and documents in a temporary copy of the portfolio folder.
+- The build was served with the portfolio's real `backbar.css` and the front page and milestones page were opened at 1440 and 390 pixels wide. The milestone table fits a phone without sideways scrolling.
+
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1029,6 +1055,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-21 | Tool step 2 (Step 28): column matching, file check, in-memory holding with delete; sample sales file; 52 more tests; item 72 closed, 75 and 76 added |
 | 2026-12-21 | Documents standard 11 and instructions 11 partly adopted (Step 29); item 68 closed |
 | 2026-12-22 | Security checklist version 3 recorded (Step 30): incident plan added; crash pages now keep the security headers; FastAPI 0.168.4; items 77 to 84 added |
+| 2026-12-22 | Milestone line under the title, milestones page and back bar link (Step 31); card screenshot retaken; 4 tests; item 85 closed |
 
 ---
 IntelliDec LLC

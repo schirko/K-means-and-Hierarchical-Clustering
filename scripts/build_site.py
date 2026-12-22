@@ -8,7 +8,9 @@ as HTML, charts) following the portfolio's ADD-A-PROJECT.md:
 - every page carries a noindex robots tag;
 - every link into the site is an absolute /scott/... path;
 - the build writes only its own folder and its own screenshot. It never
-  writes the portfolio's index.html or styles.css.
+  writes the portfolio's index.html or styles.css;
+- the milestone line under the title and the milestones page are read from
+  docs/Site-Milestones.md at every build, so they always match the plan.
 
 Where it writes: the folder named by SITE_DIR, from the environment or from a
 .env file in the project folder, or by --out. The folder's name must be
@@ -82,7 +84,8 @@ BACKBAR_SVG = ('<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="
                'stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>')
 BACKBAR = (f'<div class="sx-backbar"><a class="sx-back" href="/scott/">{BACKBAR_SVG} Portfolio</a>'
            f'<span class="sx-crumb">{TITLE}</span><span class="sx-links">'
-           f'<a href="{BASE}">Overview</a><a href="{BASE}notebooks/">Notebooks</a><a href="{BASE}docs/">Docs</a></span></div>')
+           f'<a href="{BASE}">Overview</a><a href="{BASE}notebooks/">Notebooks</a><a href="{BASE}milestones/">Milestones</a>'
+           f'<a href="{BASE}docs/">Docs</a></span></div>')
 HEAD_LINKS = """<meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="/scott/backbar.css">
 <link rel="icon" href="/scott/favicon.ico" sizes="32x32">
@@ -150,6 +153,70 @@ def list_items(entries, folder: str) -> str:
         rows.append(f'  <li><a href="{BASE}{folder}/{stem}.html">{num}<span class="nbtitle">{html.escape(title)}</span></a>'
                     f'<span class="blurb">{html.escape(blurb)}</span></li>')
     return "\n".join(rows)
+
+
+# ---------- milestones ----------
+
+def read_milestones(path: Path) -> list[dict]:
+    """The table in Site-Milestones.md (# | Milestone | Status | Target date | Done date), in its own order.
+    Anything in [square brackets] is internal detail and is dropped."""
+    rows, in_table = [], False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line.startswith("|"):
+            if rows:
+                break
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if not in_table:
+            in_table = len(cells) >= 5 and cells[0] == "#" and cells[1].lower() == "milestone"
+            continue
+        if set("".join(cells)) <= set("-: "):
+            continue
+        number, name, status, _target, done = cells[:5]
+        rows.append({
+            "number": number,
+            "name": re.sub(r"\s*\[[^\]]*\]", "", name).strip(),
+            "status": status,
+            "done": "" if done in ("", "-", "—", "–") else done,
+        })
+    return rows
+
+
+def short_name(name: str) -> str:
+    """'Phase 3: tool design (features, security, hosting) agreed' -> 'Tool design agreed'."""
+    name = re.sub(r"^Phase \d+:\s*", "", name)
+    name = re.sub(r"\s*\([^)]*\)", "", name).strip()
+    return name[:1].upper() + name[1:]
+
+
+def current_milestone(rows: list[dict]) -> dict | None:
+    """The first milestone in progress; if none, the first not yet done; None when all are done."""
+    for wanted in (lambda r: r["status"].lower() == "in progress", lambda r: r["status"].lower() != "done"):
+        for r in rows:
+            if wanted(r):
+                return r
+    return None
+
+
+def milestone_line(rows: list[dict]) -> str:
+    """One line for under the title, e.g. 'Milestone 9 of 13 · Tool design agreed (in progress)'."""
+    now = current_milestone(rows)
+    if now is None:
+        return f"All {len(rows)} milestones done"
+    return f"Milestone {now['number']} of {len(rows)} · {short_name(now['name'])} ({now['status'].lower()})"
+
+
+def milestone_table(rows: list[dict]) -> str:
+    body = []
+    for r in rows:
+        cls = "done" if r["status"].lower() == "done" else ("now" if r["status"].lower() == "in progress" else "")
+        body.append(f'  <tr><td>{html.escape(r["number"])}</td><td>{html.escape(r["name"])}</td>'
+                    f'<td><span class="ms-status {cls}">{html.escape(r["status"])}</span></td>'
+                    f'<td>{html.escape(r["done"]) or "&ndash;"}</td></tr>')
+    return ('<div class="ms-wrap"><table class="ms-table">\n'
+            '  <thead><tr><th>#</th><th>Milestone</th><th>Status</th><th>Done</th></tr></thead>\n<tbody>\n'
+            + "\n".join(body) + "\n</tbody></table></div>")
 
 
 # ---------- charts ----------
@@ -225,7 +292,7 @@ def build(out: Path, project: Path = PROJECT, today: dt.date | None = None) -> d
 
     if out.exists():
         shutil.rmtree(out)                                # the folder is ours alone; each build starts clean
-    for sub in ("images", "notebooks", "docs"):
+    for sub in ("images", "notebooks", "docs", "milestones"):
         (out / sub).mkdir(parents=True)
 
     # charts
@@ -236,8 +303,10 @@ def build(out: Path, project: Path = PROJECT, today: dt.date | None = None) -> d
         (out / "images" / name).write_bytes(charts[number - 1])
 
     # front page
+    milestones = read_milestones(project / "docs" / "Site-Milestones.md")
+    line = milestone_line(milestones)
     body = (project / "site" / "index.html").read_text(encoding="utf-8")
-    body = (body.replace("{{TITLE}}", TITLE).replace("{{BASE}}", BASE).replace("{{REPO}}", REPO)
+    body = (body.replace("{{MILESTONE_LINE}}", html.escape(line)).replace("{{TITLE}}", TITLE).replace("{{BASE}}", BASE).replace("{{REPO}}", REPO)
                 .replace("{{NOTEBOOK_LIST}}", list_items(NOTEBOOKS, "notebooks"))
                 .replace("{{DOC_LIST}}", list_items(DOCS + [DATA_DOC], "docs")))
     if "{{" in body:
@@ -256,6 +325,19 @@ def build(out: Path, project: Path = PROJECT, today: dt.date | None = None) -> d
                f'<ul class="nbs">\n{list_items(NOTEBOOKS, "notebooks")}\n</ul>')
     (out / "notebooks" / "index.html").write_text(
         page(f"Notebooks · {TITLE}", "The project's six analysis notebooks.", nb_body, css, built), encoding="utf-8")
+
+    # milestones
+    done = sum(r["status"].lower() == "done" for r in milestones)
+    ms_body = (f'<header><div class="kicker">{TITLE}</div><h1>Milestones</h1>'
+               f'<p class="lede">The project runs on a written plan. This list is read from the plan each time the page is '
+               f'built: {done} of {len(milestones)} milestones are done.</p>'
+               f'<p class="milestone">{html.escape(line)}</p></header>\n'
+               f'{milestone_table(milestones)}\n'
+               f'<p class="ms-note">Dates are when each milestone was finished. The full plan, with notes, is '
+               f'<a href="{REPO}/blob/main/docs/Site-Milestones.md">Site-Milestones.md</a> in the repository.</p>')
+    (out / "milestones" / "index.html").write_text(
+        page(f"Milestones · {TITLE}", "The project's plan: each milestone, its status and the date it was done.",
+             ms_body, css, built), encoding="utf-8")
 
     # documents
     published = {stem for stem, _, _ in DOCS}
@@ -280,7 +362,7 @@ def build(out: Path, project: Path = PROJECT, today: dt.date | None = None) -> d
             wrote_shot = True
 
     files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
-    return {"out": out, "files": files, "screenshot": wrote_shot, "built": built}
+    return {"out": out, "files": files, "screenshot": wrote_shot, "built": built, "milestone_line": line}
 
 
 def main(argv=None) -> int:
@@ -294,6 +376,7 @@ def main(argv=None) -> int:
     result = build(Path(target))
     size = sum((result["out"] / f).stat().st_size for f in result["files"])
     print(f"Built {len(result['files'])} files ({size / 1e6:.1f} MB) in {result['out']}")
+    print(f"Milestone line: {result['milestone_line']}")
     print(f"Screenshot copied to the portfolio: {'yes' if result['screenshot'] else 'no'}")
     return 0
 

@@ -55,3 +55,24 @@ pre code { background:none; padding:0; }
 .doc h1 { font-size: clamp(28px, 5vw, 40px); }
 footer { margin:64px 0 40px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:14.5px; }
 @media (max-width: 560px) { body { font-size:16px; } .stat .v { font-size:30px; } .nbs .blurb { margin-left:0; } }
+
+/* Milestone line (under the title) and the milestones page */
+.milestone { margin:-8px 0 18px; font-size:15px; font-weight:600; color:var(--muted); }
+.milestone a { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line); }
+.milestone a:hover { color:var(--accent); border-bottom-color:var(--accent); }
+.milestone::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--warm);
+                     margin-right:9px; vertical-align:1px; }
+header .lede + .milestone { margin:18px 0 0; }
+.ms-wrap { overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+.ms-table { display:table; width:100%; border-collapse:collapse; font-size:15.5px; margin:0; border:0; background:none; }
+.ms-table th, .ms-table td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+.ms-table tbody tr:last-child td { border-bottom:0; }
+.ms-table th { font-size:13px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+.ms-table td:last-child { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ms-status { font-size:13px; font-weight:700; color:var(--muted); white-space:nowrap; }
+.ms-status.done { color:var(--ok); }
+.ms-status.now { color:var(--warm); }
+.ms-note { color:var(--muted); font-size:14.5px; margin:14px 0 40px; }
+@media (max-width: 560px) { .ms-table th:first-child, .ms-table td:first-child { display:none; }
+  .ms-table { font-size:14px; } .ms-table th, .ms-table td { padding:9px 6px; } .ms-status { white-space:normal; font-size:12px; }
+  .ms-table td:last-child { font-size:13px; } .ms-table td:nth-child(2) { overflow-wrap:anywhere; } }

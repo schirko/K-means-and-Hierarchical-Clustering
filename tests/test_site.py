@@ -123,3 +123,63 @@ def test_document_links_point_to_pages_or_github():
     assert f"[a]({build_site.BASE}docs/Market-Research.html#what-already-exists)" in out
     assert f"[b]({build_site.REPO}/blob/main/docs/Security.md)" in out
     assert "[c](https://x.org)" in out and "[d](#top)" in out
+
+
+# ---------- milestone line and milestones page (portfolio request, 2026-12-20) ----------
+
+SAMPLE_PLAN = """## Current Status
+
+- **Status:** In Progress
+
+| # | Milestone | Status | Target date | Done date |
+|---|---|---|---|---|
+| 1 | Project setup [items 1 to 3] | Done | — | 2026-12-11 |
+| 2 | Phase 3: tool design (features, security, hosting) agreed | In Progress | — | — |
+| 3 | Phase 3: tool built | In Progress | — | — |
+| 4 | Live | Planned | — | — |
+
+| not | the | plan | table | row |
+"""
+
+
+def test_milestones_are_read_without_internal_detail(tmp_path):
+    plan = tmp_path / "Site-Milestones.md"
+    plan.write_text(SAMPLE_PLAN, encoding="utf-8")
+    rows = build_site.read_milestones(plan)
+    assert [r["number"] for r in rows] == ["1", "2", "3", "4"]
+    assert rows[0] == {"number": "1", "name": "Project setup", "status": "Done", "done": "2026-12-11"}
+    assert rows[1]["done"] == ""
+    assert build_site.milestone_line(rows) == "Milestone 2 of 4 · Tool design agreed (in progress)"
+    planned_only = [dict(r, status="Done") if r["number"] in ("1", "2", "3") else r for r in rows]
+    assert build_site.milestone_line(planned_only) == "Milestone 4 of 4 · Live (planned)"
+    assert build_site.milestone_line([dict(r, status="Done") for r in rows]) == "All 4 milestones done"
+
+
+def test_front_page_shows_the_milestone_line_under_the_title(built):
+    _, result = built
+    front = (result["out"] / "index.html").read_text(encoding="utf-8")
+    line = build_site.milestone_line(build_site.read_milestones(PROJECT / "docs" / "Site-Milestones.md"))
+    expected = f'<p class="milestone"><a href="/scott/customer-segmentation/milestones/">{line.replace("&", "&amp;")}</a></p>'
+    assert expected in front
+    assert front.index("<h1>") < front.index(expected) < front.index('class="lede"')
+
+
+def test_milestones_page_lists_every_milestone(built):
+    _, result = built
+    assert "milestones/index.html" in result["files"]
+    text = (result["out"] / "milestones" / "index.html").read_text(encoding="utf-8")
+    rows = build_site.read_milestones(PROJECT / "docs" / "Site-Milestones.md")
+    assert text.count("<tr><td>") == len(rows)
+    for r in rows:
+        assert f'<td>{r["number"]}</td>' in text
+        if r["status"] == "Done":
+            assert r["done"] in text, f"milestone {r['number']} is Done but has no done date"
+    assert "[" not in "".join(r["name"] for r in rows)
+
+
+def test_back_bar_links_the_milestones_page(built):
+    _, result = built
+    for page in _pages(result["out"]):
+        text = page.read_text(encoding="utf-8")
+        links = text.split('<span class="sx-links">', 1)[1].split("</span>", 1)[0]
+        assert '<a href="/scott/customer-segmentation/milestones/">Milestones</a>' in links, page

@@ -103,7 +103,9 @@ python -m pytest tests\test_site.py
 python scripts\build_site.py
 ```
 
-How to tell it worked: it prints `Built 21 files (4.5 MB)` (the count grows if pages are added) and `Screenshot copied to the portfolio: yes`.
+How to tell it worked: it prints `Built 22 files (4.5 MB)` (the count grows if pages are added), the milestone line it put under the title (for example `Milestone line: Milestone 9 of 13 · Tool design agreed (in progress)`), and `Screenshot copied to the portfolio: yes`.
+
+The milestone line and the milestones page are read from `docs\Site-Milestones.md`, so after a milestone changes (here or in IntelliDec Desk), rebuild and publish the page to show it.
 
 What the build writes, and nothing else:
 - the folder `Schirko\scott\customer-segmentation\`, emptied and rebuilt;
