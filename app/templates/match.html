@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block page_title %}Match the columns · {{ title }}{% endblock %}
+{% block content %}
+<h1>Match the columns</h1>
+<p class="lede">Your file <b>{{ filename }}</b> ({{ size }} MB) has {{ "{:,}".format(summary.rows) }} rows and
+{{ summary.columns | length }} columns. Tell the tool which column holds what. Its guesses are filled in; change any
+that are wrong.</p>
+
+{% if problems %}
+<div class="problems" role="alert"><p><b>Please fix this first:</b></p><ul>
+{% for p in problems %}<li>{{ p }}</li>{% endfor %}
+</ul></div>
+{% endif %}
+
+<form action="/check" method="post" class="card">
+<input type="hidden" name="token" value="{{ token }}">
+<table class="match">
+<thead><tr><th>What</th><th>Column in your file</th><th>Why it's needed</th></tr></thead>
+<tbody>
+{% for role in required + optional %}
+<tr>
+<th scope="row"><label for="{{ role }}">{{ labels[role] }}</label>{% if role in required %} <span class="need">needed</span>{% else %} <span class="opt">optional</span>{% endif %}</th>
+<td><select id="{{ role }}" name="{{ role }}">
+<option value=""{% if not chosen[role] %} selected{% endif %}>{% if role in required %}Choose a column{% else %}Not in my file{% endif %}</option>
+{% for column in summary.columns %}<option value="{{ column }}"{% if chosen[role] == column %} selected{% endif %}>{{ column }}</option>{% endfor %}
+</select>
+{% if guesses[role].column and chosen[role] == guesses[role].column %}<div class="why">Guessed {{ guesses[role].reason }}.</div>{% endif %}
+</td>
+<td class="help">{{ help[role] }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<button type="submit">Check the file</button>
+</form>
+
+<h2>The first rows of your file</h2>
+<div class="scroll"><table class="preview">
+<thead><tr>{% for c in preview_columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in preview_rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+
+<p class="note">Your file is held in memory for {{ hold_minutes }} minutes after you last use it, then deleted.</p>
+{% include "_forget.html" %}
+{% endblock %}

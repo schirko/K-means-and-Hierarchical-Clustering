@@ -28,3 +28,29 @@ button:focus-visible, .button:focus-visible, a:focus-visible, input:focus-visibl
 footer { margin:56px auto 32px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:14.5px; }
 @media (prefers-color-scheme: dark) { .status { background:#24384f; color:#cfe2f8; } .top { background:#0c1813; } }
 @media (max-width: 560px) { .columns { columns: 1; } }
+button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+.forget { margin: 28px 0 0; }
+.problems { background: var(--surface); border: 1px solid var(--warm); border-left: 4px solid var(--warm); border-radius: 10px; padding: 4px 18px; margin: 16px 0; }
+.match { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+.match th, .match td { text-align: left; vertical-align: top; padding: 10px 8px; border-top: 1px solid var(--line); }
+.match thead th { border-top: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.match select { font-size: 16px; padding: 6px; max-width: 100%; }
+.need, .opt { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-left: 4px; white-space: nowrap; }
+.need { background: #fbe7da; color: #8a3d10; } .opt { background: var(--bg); color: var(--muted); }
+.why { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+.help { font-size: 14.5px; color: var(--muted); }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.preview { border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+.preview th, .preview td { padding: 6px 10px; border-top: 1px solid var(--line); text-align: left; }
+.preview thead th { border-top: 0; color: var(--muted); }
+.findings { list-style: none; padding: 0; }
+.findings li { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+.findings li.warning { border-left-color: var(--warm); }
+.findings li.ok { border-left-color: #00866b; }
+.chart { margin: 12px 0 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.chart figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.bars { width: 100%; height: auto; }
+.bars .bar { fill: var(--accent); }
+.bars .grid { stroke: var(--line); stroke-width: 1; }
+.bars .axis { fill: var(--muted); font-size: 11px; font-family: system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { .need { background: #4a2a17; color: #f6c9a8; } }

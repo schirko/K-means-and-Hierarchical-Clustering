@@ -54,7 +54,7 @@ Added 2026-12-18 when the project adopted the documents standard, version 9.
 | Language | Python 3.14 on the project PC; Python 3.13 in Claude's build workspace | Both run the full test suite |
 | Analysis packages | numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, scipy 1.18.1, matplotlib 3.11.2, seaborn 0.13.2 | Pinned exactly in `requirements.txt` |
 | Notebooks and tests | jupyter 1.1.1 (run in PyCharm), pytest 9.2.0 | |
-| Tool framework | FastAPI 0.168.3 (with Starlette 1.11.2 and Pydantic 2.14.4), uvicorn 0.58.0, Jinja2 3.1.6, python-multipart 0.0.37; tests use httpx2 2.18.1 | Pinned 2026-12-19; Pydantic's compiled part has a Windows wheel for Python 3.14, checked before pinning |
+| Tool framework | FastAPI 0.168.4 (0.168.3 until 2026-12-22) (with Starlette 1.11.2 and Pydantic 2.14.4), uvicorn 0.58.0, Jinja2 3.1.6, python-multipart 0.0.37; tests use httpx2 2.18.1 | Pinned 2026-12-19; Pydantic's compiled part has a Windows wheel for Python 3.14, checked before pinning |
 | Code hosting | GitHub, public repository | See Disaster-Recovery.md |
 | Project page (planned) | The portfolio at schirko.com/scott/customer-segmentation, static files served by the Schirko site | Rules in Tool-Design.md |
 | Live tool hosting (planned) | Its own Coolify app on the owner's VPS at segments.schirko.com | Decided 2026-12-18; recorded in Disaster-Recovery.md when created |
@@ -92,6 +92,9 @@ Added 2026-12-18. One row per significant choice. The first rows were written do
 | 2026-12-18 | Footer: "an IntelliDec LLC project" | Under Cornerpost Labs; IntelliDec LLC alone | Owner's choice | — |
 | 2026-12-19 | The app reads uploads itself, into memory | FastAPI's usual upload handling; its own reader | The usual handling writes files over 1 MB to disk, which breaks the promise | A future framework version keeps uploads in memory |
 | 2026-12-19 | CSV only in the first version | CSV; CSV and Excel | Reading Excel safely needs its own care (item 73); CSV covers every system's export | Distributors mostly have Excel files |
+| 2026-12-21 | Hold an uploaded file in memory between pages, for up to 30 idle minutes, with "Delete my file now" | Re-upload on every page; hold in memory; store on disk | Matching the columns needs a second page; this is what decision 1 (2026-12-17) already allowed; disk was ruled out | Visitors ask for files to be kept longer |
+| 2026-12-21 | Guess columns from names and contents; the visitor always confirms | Ask for every column; guess silently | A good guess saves time; a silent guess could be wrong without anyone noticing | — |
+| 2026-12-21 | The project is a "business" in the documents standard's sense | Project; business | The tool serves the public at segments.schirko.com | — |
 | 2026-12-19 | No JavaScript in the tool's pages so far | Plain HTML forms; a script-driven interface | Simpler, safer under a strict Content-Security-Policy, works everywhere | A page needs interaction that forms cannot give |
 
 ## 6. Steps completed
@@ -926,6 +929,63 @@ Nothing was written to the portfolio folder.
 - All 160 tests passed (130 before, plus 30).
 - Not yet checked: on the project PC; on the live address (item 74).
 
+### Step 28 — Tool step 2: matching the columns and the file check (2026-12-21, item 72)
+
+**What we were looking for.** The next two pages of the tool's plan (Tool-Design.md, pages 2 and 3): the visitor confirms which column holds what, and the file is checked before any answer is worked out from it.
+
+**What was built.**
+
+| File | What it is |
+|---|---|
+| `segmentation\columns.py` | Reading dates and money in many formats; guessing the customer, date, amount, product, account type and zip code columns; checking the visitor's choice |
+| `segmentation\filecheck.py` | The file check, and the month chart as inline SVG |
+| `app\store.py` | Holding an uploaded file in memory under a random token, with idle expiry, a total cap and "forget" |
+| `app\main.py` | Routes are now `POST /upload` (read, hold, guess), `POST /check` (check), `POST /forget` (delete); the pages after the upload accept only small url-encoded forms |
+| `app\templates\` | `match.html`, `checked.html` (rewritten), `deleted.html`, `_forget.html`; `start.html` reworded |
+| `scripts\make_sample_sales.py`, `data\sample\iowa-sample-sales.csv` | A small export-style sample file for trying the tool |
+| Tests | `test_columns.py` (22), `test_filecheck.py` (10), `test_store.py` (5), `test_tool_flow.py` (12), and `test_app.py` updated for the new routes (33, up from 30): 52 more in all |
+
+**What changed in the promise to visitors.** The first piece said a file was discarded as soon as its page was made. A second page needs the file again, so it is now held in memory for up to 30 minutes after it was last used, and can be deleted at once. This is within the owner's decision of 2026-12-17. The start page, the Users Manual and Security.md say the same thing.
+
+**Faults found by the tests while building.**
+- `create_app(store=...)` silently replaced a test's store with a new one, because an empty store counts as false in Python (`store or MemoryStore()`). Fixed with `if store is None`; the expiry test now exercises the real store.
+- The odd-month rule (twice the usual month) missed a month whose lines exactly doubled. Changed to three-quarters more, or half as many.
+
+**Checked on real data.** The sample file's columns are all guessed correctly. The project's Iowa table, shaped as an export and with every line from 16 October repeated (as the state's published file had it), was run through the check: it reported 17,411 repeated lines (17.7%) and flagged November as far above the usual month. 17,411 is the number of order days found doubled in the original fault.
+
+**How it was checked.**
+- All 212 tests pass.
+- The start, matching, check and deleted pages were opened in a browser (Chrome) and looked at, with a clean file and with the repeated-lines file.
+- Not yet checked: on the project PC; on the live address (item 74).
+
+### Step 29 — Documents standard 11 and instructions 11, partly adopted (2026-12-21)
+
+The owner's instructions moved to version 11 and the documents standard to version 11 (read from IntelliDec Desk's copy on disk). Adopted now: the project is recorded as a *business* (it serves the public), with revenue and costs added to the Project Brief; the task list says what each priority means; the Learning Guide has a *Rules for working on this project* section; the Users Manual has a section per kind of user; Disaster-Recovery.md points to the shared server recovery document (which does not exist yet). Item 68 is closed: standard 10 answered it (names inside paths, addresses and account IDs stay). Still to do, in item 75: the Case Study, and Mermaid diagrams. Site-Milestones.md records **Docs standard:** 11 (partial, see 75) and **Instructions:** 11.
+
+### Step 30 — The IntelliDec security checklist, version 3 (2026-12-22)
+
+**What was asked.** IntelliDec Desk asked every project to work through its security checklist (`B:\Development\Python\IntelliDec-Desk\docs\Security-Checklist.md`, version 3, 53 items) and record the result in Security.md, keeping everything already there.
+
+**What was done.**
+- The checklist section from the Desk's template was added at the end of Security.md, with every row filled in: 11 Done, 7 Partly, 12 Not yet, 20 Doesn't apply, 3 Shared.
+- An *Incident plan* section was added (item S37), placed before the before-push check.
+- Every Partly and Not yet points to a task: new items 77 to 84, and the existing 56, 71 and 74.
+- Site-Milestones.md records **Security checklist:** 3.
+
+**Checked, not taken from memory (2026-12-22).**
+- `pip-audit` on requirements.txt: one advisory in Pillow (pulled in by matplotlib), with no fixed release yet and not reachable from this project; recorded in Security.md with the reason.
+- Every pinned version compared with the latest release: all current except FastAPI, raised from 0.168.3 to 0.168.4 and tested.
+- gitleaks 8.30.0 over all 24 commits of the git history and over the working copy: no leaks. Every commit carries the GitHub no-reply address; the only mention of a mail provider in the history is the test that checks pages contain none.
+- The code searched for shell, eval, exec, query and redirect calls: none.
+
+**Fixed during the review.**
+- **Crash pages lost the security headers.** The headers were added by ordinary middleware, which in Starlette runs inside the last-resort error handler, so an unexpected error's "500" page would have gone out without the noindex header or the Content-Security-Policy. A small separate test confirmed it. The app is now a `ToolApp` that applies the headers outside everything, and unexpected errors show a plain page with no stack trace or file names. Two tests were added: a forced crash, and a cross-origin request (no access granted).
+- FastAPI raised to 0.168.4.
+
+**Not done, and why.** Everything about the live address (HTTPS, certificates, headers seen from outside, scans, monitoring, the container) waits for the deploy (items 74, 78 to 80). The owner's account settings (MFA, the repository's security settings) and the PC's Jupyter port can only be checked by the owner (items 77, 82, 83).
+
+**How it was checked.** All 214 tests pass. Every row of the checklist section was re-read against the code and the documents it cites.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -966,6 +1026,9 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-18 | Portfolio project page build added (Step 26): scripts\build_site.py, site\, 11 tests, markdown package; item 58 closed, 70 added |
 | 2026-12-18 | Project page published and checked live (Step 26); item 70 closed; Milestone 13 Done |
 | 2026-12-19 | The web tool's first piece (Step 27): FastAPI app with privacy headers, an in-memory upload reader and a file check; 30 tests; items 71 to 74 added; Milestone 10 In Progress |
+| 2026-12-21 | Tool step 2 (Step 28): column matching, file check, in-memory holding with delete; sample sales file; 52 more tests; item 72 closed, 75 and 76 added |
+| 2026-12-21 | Documents standard 11 and instructions 11 partly adopted (Step 29); item 68 closed |
+| 2026-12-22 | Security checklist version 3 recorded (Step 30): incident plan added; crash pages now keep the security headers; FastAPI 0.168.4; items 77 to 84 added |
 
 ---
 IntelliDec LLC

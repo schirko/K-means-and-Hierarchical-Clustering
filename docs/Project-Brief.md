@@ -60,6 +60,15 @@ Full detail in [Market-Research.md](Market-Research.md#what-already-exists).
 | Owner: choose the project's name | Open (item 62) |
 | Owner: confirm the goals above | Open (item 66) |
 
+## Kind of project
+
+A **business** in the documents standard's sense (section 2), decided 2026-12-21: the tool serves the public at segments.schirko.com, so the project keeps the full set of documents, including Security's privacy and legal section, the Users Manual, Disaster-Recovery and the Pre-Launch Checklist. It is also a learning and portfolio project.
+
+## Revenue and costs
+
+- **Revenue:** none. The first version is free (decided 2026-12-17). Whether to charge is decided after talking to distributors (item 28).
+- **Costs:** no new spending. The tool runs on the owner's existing VPS through Coolify, and segments.schirko.com is a subdomain of a domain the owner already has. The data files are free and public. Not recorded: the share of the VPS's monthly cost this app takes.
+
 ## Brand
 
 An IntelliDec LLC project. It sits under no other brand. Decided by the owner on 2026-12-18.

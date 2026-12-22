@@ -1,6 +1,9 @@
 # Enhancements and Bugs — K-means and Hierarchical Clustering
 
-The one task list for this project. Numbers are never reused or changed. Items that wait on the owner start "Owner:"; suggestions for IntelliDec Desk start "Desk:". Closed items carry their date in the Closed column; "—" means the date was not recorded.
+The one task list for this project. Numbers are never reused or changed.
+
+**Priority:** High = next in line or blocks other work; Medium = needed before launch; Low = useful, any time.
+ Items that wait on the owner start "Owner:"; suggestions for IntelliDec Desk start "Desk:". Closed items carry their date in the Closed column; "—" means the date was not recorded.
 
 ## Open
 
@@ -35,7 +38,7 @@ The one task list for this project. Numbers are never reused or changed. Items t
 | 53 | Task | The gathering test uses a 10-mile distance and 999 shuffles. In the tool these should be settings with those defaults | Low |
 | 54 | Task | The Census gazetteer file is re-issued each year. Check for a newer one before the tool launches, and record the file's date in the tool | Low |
 | 55 | Task | Agree the tool's design before any tool code is written (Milestone 9). Decided: file held in memory only, free first version as a portfolio piece, FastAPI, project page at schirko.com/scott/customer-segmentation, live tool at segments.schirko.com, footer "an IntelliDec LLC project". Still open: the name (item 62) | High |
-| 56 | Task | Before any stranger uploads real data: a privacy policy and terms of use, in plain language, matching what the tool actually does | High |
+| 56 | Task | Before any stranger uploads real data: a privacy policy and terms of use, in plain language, matching what the tool actually does (security checklist S40) | High |
 | 57 | Enhancement | Consider a version that runs entirely in the user's browser, so the sales file never leaves their PC. Only if distributors say the upload is what stops them | Low |
 | 59 | Task | Owner: pass the card details to the portfolio project once the page is published (item 70). The text is in Tool-Design.md, *Portfolio card* | Medium |
 | 63 | Enhancement | The live tool's privacy settings for segments.schirko.com, as the portfolio requires. Built and tested in the app's code 2026-12-19: noindex header on every response, robots meta tag, robots.txt that allows crawling, uploads held in memory and never written to disk or logs, size and row limits, the plain-English note, plus a strict Content-Security-Policy. Still to do: a per-visitor upload rate limit (item 71), and checking each one on the live address after deploy, including HTTPS | High |
@@ -43,12 +46,20 @@ The one task list for this project. Numbers are never reused or changed. Items t
 | 65 | Task | Owner: when the tool is deployed, in Coolify set the segments.schirko.com domain's "Search engine indexing" to Indexable, so Coolify does not replace the tool's own stronger noindex header. Record it in Disaster-Recovery.md | Medium |
 | 66 | Task | Owner: confirm or change the goals and measures in Project-Brief.md (written after the fact on 2026-12-18 from what the project knows) | Medium |
 | 67 | Task | Desk: standard 3.9, define "launch" for a free app shown as a portfolio piece, because the standard defines an app's launch as its first paying customer and this project's first version has no payment, so the Pre-Launch Checklist has no launch to aim at. Suggest: the first public release counts as launch for free apps | Low |
-| 68 | Task | Desk: standard rule 13, say whether web addresses and account names that contain the owner's name (the portfolio's /scott/ path, the GitHub account in the repository address) may stay in documents, because this project's addresses contain them and the Training, Fallback and Disaster-Recovery guides cannot work without them. Kept as they are until answered | Low |
 | 69 | Task | Desk: standard 3.14, suggest that each notebook's first cell print the machine and date it ran, because PyCharm keeps the Python version stamp the file was first created with, so the stored stamp cannot show where a notebook's results came from | Low |
-| 71 | Enhancement | A limit on how often one visitor can upload, so the public tool cannot be overloaded. Kept in memory, per address, with a friendly message when reached | Medium |
-| 72 | Enhancement | Tool step 2: match the columns (the tool guesses which column is the customer, date, amount, product, account type and zip code; the visitor confirms), then the file-check page (Tool-Design.md, pages 2 and 3) | High |
+| 71 | Enhancement | A limit on how often one visitor can upload, so the public tool cannot be overloaded. Kept in memory, per address, with a friendly message when reached (security checklist S26) | Medium |
 | 73 | Enhancement | Read Excel workbooks (.xlsx) as well as CSV, as data only: no macros, no formulas evaluated | Medium |
 | 74 | Task | Deploy the tool: a Dockerfile, a Coolify app for segments.schirko.com, its DNS record and HTTPS, recorded in Disaster-Recovery.md (with item 65) | Medium |
+| 75 | Task | Finish adopting documents standard 11 and instructions 11: write Case-Study.md from the template (3.17), and add Mermaid diagrams to the documents where a picture explains faster (rule 14: the tool's page flow, how a file moves through it, the milestone path) | Medium |
+| 76 | Enhancement | Tool step 3: the demonstration on the Iowa sample, so a visitor can see every page without uploading anything (Tool-Design.md, page 1) | High |
+| 77 | Task | Owner: confirm MFA (authenticator app or security key, not SMS) on every account that controls the project: GitHub now; the schirko.com registrar and DNS, OVHcloud and Coolify before deploy. Keep recovery codes offline and record "MFA: on" with the date in Security.md (security checklist S4) | High |
+| 78 | Task | Security checks on segments.schirko.com right after deploy, before launch: HTTPS redirect, SSL Labs, certificate auto-renewal, securityheaders.com, every built-in control re-checked live, an OWASP ZAP baseline scan and an OWASP Top 10 review of the code; record results and dates in Security.md (checklist S1, S2, S3, S11, S13, S17, S22, S23, S36) | Medium |
+| 79 | Task | An outside uptime and certificate-expiry monitor for segments.schirko.com that alerts the owner (checklist S48, S3) | Medium |
+| 80 | Task | Deploy set-up done safely: a Dockerfile that runs the app as a non-root user with no secrets in the image, one uvicorn process, rebuilt from git by Coolify on each deploy, nothing edited on the server by hand (checklist S28, S32; part of item 74) | Medium |
+| 81 | Task | Server logs for the tool kept at least 30 days, still holding only request lines, with an alert on a spike of errors (checklist S33) | Low |
+| 82 | Task | Owner: in the GitHub repository's Settings, Security, turn on (or confirm) secret scanning and Dependabot alerts, and record the date in Security.md (checklist S46) | Medium |
+| 83 | Task | Owner: check that the Jupyter server PyCharm starts listens only on this PC (`netstat -ano \| findstr LISTENING` while a notebook is open shows 127.0.0.1 for its port), and record it (checklist S53) | Low |
+| 84 | Task | At deploy, decide whether segments.schirko.com sits behind a CDN or web application firewall (for example Cloudflare, as other IntelliDec sites do); if so, the server accepts web traffic only from it (checklist S25) | Low |
 | 62 | Task | Owner: choose the project's name (card title and tool name). Working title until then: Customer Segmentation for Distributors | Medium |
 
 ## Closed
@@ -85,3 +96,5 @@ The one task list for this project. Numbers are never reused or changed. Items t
 | 61 | Task | Owner: confirm how the no-name rule applies on the portfolio. Project pages on the portfolio already carry no personal name; the footer reads "an IntelliDec LLC project" (owner) | Medium | 2026-12-18 |
 | 58 | Enhancement | Build the project page for the portfolio. Built: `scripts\build_site.py` generates the front page, the six notebooks and six documents as HTML, and six charts, following ADD-A-PROJECT.md; 11 tests check the portfolio's rules | High | 2026-12-18 |
 | 70 | Task | Owner: publish the project page. Done: built on the project PC, pushed in the Schirko repository (commit 4d7b847) and live at https://schirko.com/scott/customer-segmentation/ | High | 2026-12-18 |
+| 72 | Enhancement | Tool step 2: match the columns, then the file check. Built: the tool guesses the customer, date, amount, product, account type and zip code columns from names and contents and the visitor confirms; the file check reports repeated lines, unreadable values, credits, future dates, odd and missing months, partial months, short history and few customers, with a month chart; files held in memory for 30 idle minutes with "Delete my file now" | High | 2026-12-21 |
+| 68 | Task | Desk: standard rule 13, say whether web addresses and account names that contain the owner's name may stay in documents. Answered by standard 10 (names inside paths, web addresses and account IDs stay) | Low | 2026-12-21 |

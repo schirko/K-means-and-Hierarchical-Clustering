@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block page_title %}Deleted · {{ title }}{% endblock %}
+{% block content %}
+<h1>{% if removed %}Your file has been deleted{% else %}There was nothing to delete{% endif %}</h1>
+<p class="lede">{% if removed %}It has been removed from the server's memory. No copy of it remains.{% else %}Your file had
+already been deleted, either because {{ hold_minutes }} minutes passed or because the server restarted.{% endif %}</p>
+<p><a class="button" href="/">Back to the start</a></p>
+{% endblock %}

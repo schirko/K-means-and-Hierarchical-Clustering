@@ -122,6 +122,7 @@ class TableSummary:
     columns: list[str]
     delimiter: str
     encoding: str
+    table: pd.DataFrame | None = None       # every cell as text; held only while a page is being made
 
 
 _DELIMITERS = {",": "comma", ";": "semicolon", "\t": "tab", "|": "vertical bar"}
@@ -160,6 +161,11 @@ def read_table(data: bytes, max_rows: int) -> TableSummary:
                           f"Try exporting a shorter date range.", status=413)
     if len(table.columns) < 2 or len(table) == 0:
         raise UploadError("The file needs a header row and at least one row of data in two or more columns.")
-    return TableSummary(rows=len(table), columns=[str(c) for c in table.columns],
+    header = next(csv.reader(io.StringIO(sample), delimiter=delimiter), [])
+    names = [h.strip() for h in header]
+    if len(set(names)) < len(names):            # pandas would quietly rename the second one "name.1"
+        raise UploadError("Two or more columns have the same name. Give each column its own name and upload again.")
+    table.columns = [str(c).strip() for c in table.columns]
+    return TableSummary(rows=len(table), columns=list(table.columns),
                         delimiter=_DELIMITERS.get(delimiter, delimiter),
-                        encoding="UTF-8" if encoding == "utf-8-sig" else "Windows (cp1252)")
+                        encoding="UTF-8" if encoding == "utf-8-sig" else "Windows (cp1252)", table=table)

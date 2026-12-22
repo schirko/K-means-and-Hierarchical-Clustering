@@ -1,19 +1,37 @@
 {% extends "base.html" %}
-{% block page_title %}File checked · {{ title }}{% endblock %}
+{% block page_title %}File check · {{ title }}{% endblock %}
 {% block content %}
-<h1>Your file can be read</h1>
+<h1>File check</h1>
+<p class="lede">{{ filename }}: {% if result.warnings %}{{ result.warnings }} thing{{ "s" if result.warnings > 1 }} to look at before the answers.{% else %}nothing worrying found.{% endif %}</p>
+
 <table class="facts">
-<tr><th>File</th><td>{{ filename }}</td></tr>
-<tr><th>Size</th><td>{{ size }} MB</td></tr>
-<tr><th>Rows</th><td>{{ "{:,}".format(summary.rows) }}</td></tr>
-<tr><th>Columns</th><td>{{ summary.columns | length }}, separated by {{ summary.delimiter }}</td></tr>
-<tr><th>Text encoding</th><td>{{ summary.encoding }}</td></tr>
+<tr><th>Lines in the file</th><td>{{ "{:,}".format(result.rows) }}</td></tr>
+<tr><th>Lines with a readable customer, date and amount</th><td>{{ "{:,}".format(result.rows_used) }}</td></tr>
+<tr><th>Customers</th><td>{{ "{:,}".format(result.customers) }}</td></tr>
+{% if result.first_date is not none %}
+<tr><th>Dates</th><td>{{ result.first_date.strftime("%d %B %Y") }} to {{ result.last_date.strftime("%d %B %Y") }} ({{ result.months }} month{{ "s" if result.months != 1 }})</td></tr>
+<tr><th>Total amount</th><td>{{ "{:,.2f}".format(result.total) }}</td></tr>
+{% endif %}
+<tr><th>Columns used</th><td>{% for role in required + optional %}{% if mapping[role] %}{{ labels[role] }}: <b>{{ mapping[role] }}</b>{% if not loop.last %}<br>{% endif %}{% endif %}{% endfor %}</td></tr>
 </table>
-<h2>Columns found</h2>
-<ul class="columns">
-{% for name in summary.columns %}<li>{{ name }}</li>{% endfor %}
+
+<h2>What the check found</h2>
+<ul class="findings">
+{% for f in result.findings %}
+<li class="{{ f.level }}"><b>{% if f.level == "warning" %}Look at this: {% elif f.level == "note" %}Note: {% else %}Fine: {% endif %}{{ f.title }}</b><br>{{ f.detail }}</li>
+{% endfor %}
 </ul>
-<p class="note">Your file has already been discarded: only the counts and column names above were kept, long
-enough to make this page. Matching these columns to customer, date and amount comes next.</p>
-<p><a class="button" href="/">Check another file</a></p>
+
+{% if chart %}
+<h2>Invoice lines per month</h2>
+<figure class="chart">{{ chart | safe }}
+<figcaption>Each bar is one month's invoice lines. Bars should be roughly even unless your business is seasonal;
+a month far taller or shorter than its neighbours is worth checking before trusting the answers.</figcaption></figure>
+{% endif %}
+
+<h2>What's next</h2>
+<p>The four answers (customers who buy alike, who are slipping away, who don't fit their account type, and where
+each group is) are being built and will appear here. Until then, this page tells you whether your file is ready
+for them.</p>
+{% include "_forget.html" %}
 {% endblock %}

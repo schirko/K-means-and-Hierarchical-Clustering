@@ -1,36 +1,74 @@
 # User's Manual — Customer Segmentation for Distributors
 
-What the tool does, how to use each feature, and what to do when something goes wrong. Started 2026-12-19, when the first feature could be used.
+What the tool does, how to use each feature, and what to do when something goes wrong. Started 2026-12-19, when the first feature could be used; updated 2026-12-21.
 
-The tool is being built. Today it does one thing: it checks that a sales file can be read. The four answers (customers who buy alike, who are slipping away, who don't fit their account type, and where each group is) are added one at a time, and this manual grows with them.
+The tool is being built. Today a visitor can upload a sales file, match its columns, and get a file check. The four answers (customers who buy alike, who are slipping away, who don't fit their account type, and where each group is) are added one at a time, and this manual grows with them.
 
-## What the tool does
+There are two kinds of user:
 
-A distributor uploads an export of their sales invoices. The tool reads it and, when finished, will answer four questions about the customers in it, each with a note on how far the answer can be trusted.
+| Who | What they do | Section |
+|---|---|---|
+| **Visitors** (a distributor, or an employer trying the tool) | Upload a file and read the results | *For visitors*, below |
+| **The admin** (the owner) | Run, configure and deploy the tool | *For the admin*, below; tasks that need code are in Training-Guide.md |
 
-## What happens to your file
+## For visitors
 
-- **Nothing is stored.** The file is read into the server's memory, used to make the page you see, and discarded. It is never written to disk, saved in a database or recorded in logs.
+### What the tool does
+
+You upload an export of your sales invoices. The tool reads it, asks you to confirm which column holds what, checks the file for problems, and (when finished) answers four questions about your customers, each with a note on how far the answer can be trusted.
+
+### What happens to your file
+
+- **Nothing is stored.** Your file is held in the server's memory only while you work through the pages, and deleted 30 minutes after you last use it, or straight away when you press **Delete my file now**. It is never written to disk, saved in a database or recorded in logs.
 - **Nothing is kept after you leave.** There are no accounts.
 - **The connection is encrypted** (once the tool is live at its address), and the site is hidden from search engines.
 
-## Preparing your sales file
+### Preparing your sales file
 
 - **Format:** a CSV file. In Excel, choose File, Save As, and pick "CSV UTF-8" or "CSV (Comma delimited)". Excel workbooks themselves are not read yet.
-- **Layout:** one row per invoice line, with a header row naming the columns.
+- **Layout:** one row per invoice line, with a header row naming the columns, each name used once.
 - **Columns:** the customer, the invoice date and the amount are enough to start. A product or category column, an account type column and a zip code column each unlock more answers.
 - **Size:** up to 50 MB and 1,000,000 rows. For a larger business, export a shorter date range.
-- **Separators and text:** commas, semicolons, tabs and vertical bars are recognised, and both modern (UTF-8) and older Windows text encodings are read.
+- **History:** about a year or more. The slipping-away answer judges each customer against their own usual rhythm, which needs that much.
+- **What is read:** commas, semicolons, tabs and vertical bars between columns; modern (UTF-8) and older Windows text; dates such as 2025-03-31, 03/31/2025 or 31/03/2025; amounts such as 1234.50, $1,234.50, (12.00) for a credit, or 12,50 with a decimal comma.
 
-## Checking a file
+### Step 1: upload
 
-1. Open the tool's start page.
-2. Under **Check your file**, choose your CSV file and press **Check the file**.
-3. The tool shows the file's size, its number of rows and columns, the separator and text encoding it found, and the name of every column.
+On the start page, under **Upload your sales file**, choose your CSV and press **Upload and continue**.
 
-If those look right, your file is ready for the answers as they arrive.
+### Step 2: match the columns
 
-## When something goes wrong
+The tool shows every column in your file and guesses which one is the customer, the date, the amount, and (if present) the product, the account type and the zip code. It guesses from the column's name and from what is in it: dates must read as dates, amounts as money, zip codes as five digits. Under each guess it says why.
+
+Check each one, change any that are wrong, and choose **Not in my file** for an optional one you don't have. The first five rows of your file are shown underneath to help. Then press **Check the file**.
+
+### Step 3: the file check
+
+The check page shows how many lines could be used, how many customers there are, the dates covered and the total amount, and then a list of what it found, each marked:
+
+- **Fine:** checked and nothing wrong.
+- **Note:** worth knowing, not a problem (for example credits and returns).
+- **Look at this:** something that could make the answers wrong.
+
+What it looks for, and why:
+
+| Check | Why it matters |
+|---|---|
+| Lines that are exact repeats of another line | An export that ran twice doubles part of the year without changing anything else. The project found exactly this in the state of Iowa's published sales file |
+| Lines with no customer, or a date or amount that can't be read | They are left out of every answer |
+| Negative amounts | Usually credits or returns; they are kept, so totals are net |
+| Dates after today | Usually a wrong date format |
+| Months with far more or far fewer lines than usual, and months with none | What a repeated or partial export looks like; a seasonal business may see this for real |
+| A first or last month only partly covered | Those months look low on the chart |
+| Less than about a year of history, or fewer than 30 customers | The answers need both to mean anything |
+
+A bar chart shows the invoice lines in each month. Bars should be roughly even unless the business is seasonal.
+
+### Deleting your file
+
+**Delete my file now** is on every page after the upload. It removes the file from the server's memory at once, and the next page confirms it. If you don't press it, the file is deleted 30 minutes after you last used it.
+
+### When something goes wrong
 
 | Message | What it means | What to do |
 |---|---|---|
@@ -39,10 +77,26 @@ If those look right, your file is ready for the answers as they arrive.
 | "The file is empty" | The file has no content | Export again |
 | "The file could not be read as a table" | The rows don't line up with the header row | Open the file in Excel to check it has one header row and the same columns on every row, then save it again as CSV |
 | "The file needs a header row and at least one row of data in two or more columns" | Only a header, or only one column | Check the export settings |
+| "Two or more columns have the same name" | The header repeats a name | Rename one of them and upload again |
 | "The file is larger than 50 MB" or "more than 1,000,000 rows" | The file is over the tool's limits | Export a shorter date range |
 | "No file was chosen" | The form was sent without a file | Choose a file before pressing the button |
+| "Choose the column that holds the …" | A needed column was left unchosen | Pick it on the matching page |
+| "… is chosen for more than one thing" | One column was picked twice | Each column can be used once |
+| "Your file is no longer held" | 30 minutes passed, the file was deleted, or the tool restarted | Upload it again |
+| "The tool is busy" | Many files are being held at once | Try again in a few minutes |
 
 In every case, nothing from your file is kept.
+
+## For the admin
+
+The tool has no admin pages: nothing is stored, so there is nothing to manage from a browser. Everything the admin does (running it on the PC, changing its limits, deploying it) needs a terminal or Coolify and is in **Training-Guide.md**, *Run the web tool on this PC*. Its settings are:
+
+| Setting | Default | What it changes |
+|---|---|---|
+| `MAX_UPLOAD_MB` | 50 | The largest file accepted |
+| `MAX_ROWS` | 1000000 | The most rows accepted |
+| `HOLD_MINUTES` | 30 | How long an unused file stays in memory |
+| `MAX_HELD_MB` | 300 | All visitors' files held at once; beyond it, new uploads are asked to wait |
 
 ---
 IntelliDec LLC

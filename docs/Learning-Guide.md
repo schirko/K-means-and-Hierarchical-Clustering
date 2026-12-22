@@ -142,6 +142,14 @@ The tool lives in `app\`. The first piece is a start page and a file check, buil
 - **One place adds the privacy headers.** A small piece of middleware adds the noindex header and the security headers to every response, so a page added later cannot forget them, and neither can error pages or the style sheet.
 - **Nothing from the file is logged or repeated.** Error messages are fixed text, and names from the file are escaped before they appear on a page.
 
+## The web tool's second piece: matching the columns and checking the file
+
+- **The file has to be held between pages.** Matching the columns is a second page, so the file must still be there when the visitor presses "Check the file". It is held in the app's memory under a long random token for up to 30 minutes after it was last used, and the visitor can delete it at once. This is what the owner decided on 2026-12-17 ("held in memory while the visitor's session is open, never written to disk"). The start page's promise was reworded to match.
+- **The token never goes in a web address.** Addresses end up in logs and browser history; a hidden form field does not.
+- **Guessing columns uses names and contents together.** A column called "Sales Date" holds dates, not money; an "Invoice Number" column holds unique whole numbers, not amounts. The guess is only a starting point: the visitor confirms every column.
+- **The file check is the Iowa lesson, built in.** The Iowa file added up and still held every line twice from mid-October. The check looks for exact repeated lines and months that are far off their neighbours. Run on the project's own Iowa table with the October repeats put back, it found 17,411 repeated lines, the same number of affected order days found in notebook work, and flagged November.
+- **Only small forms after the upload.** The pages after the upload accept only short plain forms. A file sent to them is refused, because FastAPI's usual way of reading a form would write a big file to disk.
+
 ## The project page
 
 The page on the owner's portfolio is generated, never written by hand. `scripts\build_site.py` takes the saved notebooks, the documents and the front-page text in `site\index.html`, and writes a static folder into the portfolio project. Three things to know:
@@ -163,6 +171,29 @@ Files kept alongside the standard documents, and what each is for:
 | `notebooks\` | The six analysis notebooks, one per question or step |
 | `site\` | The portfolio page's front-page text, style sheet and card screenshot |
 | `scripts\build_site.py` | Generates the portfolio page (Training-Guide.md says how to run it) |
+
+## Rules for working on this project
+
+One line each, with why. This is the one place they live.
+
+| Rule | Why |
+|---|---|
+| Models run only on the output of `prepare_features` (Phase 1) or the share tables (Phase 2) | Clustering measures distance; raw amounts and long tails distort it |
+| Choose the number of groups from several kinds of evidence, never one | Within-group spread always falls as groups are added |
+| Hold label columns out of clustering and use them only as a check afterwards | A held-out label is independent evidence that the groups are real |
+| Every notebook runs top to bottom from a clean start, and its text is checked against its output | A notebook that only works in one order, or whose text disagrees with its numbers, cannot be trusted |
+| Never let an uploaded file touch disk: read uploads only through `app\uploads.py`, never with FastAPI's `UploadFile` or `request.form()` for files | FastAPI's usual handling writes files over 1 MB to disk, which breaks the promise to visitors |
+| Pages after the upload accept only small url-encoded forms | A multipart form could carry a file to disk the same way |
+| Never log a file's name, its contents, or a token | Logs are kept and read; the promise says nothing is recorded |
+| The token goes in hidden form fields, never in a web address | Addresses are logged |
+| Run the tool as one process (no `--workers`) | Held files live in that process's memory |
+| Every response gets the noindex and security headers from `ToolApp` in `app\main.py`, which wraps the whole app; don't set them page by page, and don't move them into ordinary middleware | A page added later cannot forget them, and a crash page keeps them too (ordinary middleware runs inside Starlette's last-resort error handler) |
+| No scripts in the tool's pages; charts are SVG drawn on the server | The strict Content-Security-Policy, and nothing to break |
+| When the promise to visitors changes, change the start page, the Users Manual and Security.md in the same commit | The promise must stay true |
+| Never write the portfolio's `index.html` or `styles.css`; the page build writes only `scott\customer-segmentation\` and its screenshot | The portfolio project owns them |
+| Typed numbers on the project page (`site\index.html`) are checked by hand against the notebooks whenever a notebook's result changes | The build cannot know a typed number went stale |
+| `data\raw\iowa*` is never committed | 653 MB, and the processed tables are enough to rebuild everything |
+| Name people by role ("the owner"), never by name, in documents | Instructions version 11 |
 
 ## For whoever continues the work
 

@@ -88,5 +88,15 @@ SHA-256: `51516a4283bab5cd2376eec75609ddc4b363a18297e8adeeaac7b03cf7c84dbe`
 
 **In the repository?** Yes. It is small and free to share, and having it lets notebook 6 run from a fresh clone.
 
+## sample/iowa-sample-sales.csv
+
+**What it is.** A small sales export for trying the tool: 10,931 rows for 300 Iowa stores across 2025, one row per store per order day, with export-style column names and formats (`Sold To`, `Inv Date` as MM/DD/YYYY, `Ext Price` with a dollar sign and commas, `Bottles`, `Zip`).
+
+**How it was made.** `scripts/make_sample_sales.py`, from `data/processed/iowa-store-day.csv.gz` and `iowa-stores.csv`, with 300 stores drawn at random with a fixed seed (2025), so it is the same every time. Made 2026-12-21.
+
+**Licence.** Derived from Iowa Liquor Sales (Iowa Department of Revenue, CC BY 4.0), like the processed tables.
+
+**Checked.** A test reads it and checks that the tool guesses its columns correctly and that it holds 10,931 rows for 300 stores.
+
 ---
 IntelliDec LLC

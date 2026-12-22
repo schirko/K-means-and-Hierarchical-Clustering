@@ -71,7 +71,9 @@ uvicorn app.main:app --reload
 
 Then open http://127.0.0.1:8000 in a browser. `--reload` restarts the app whenever a file in `app\` changes. Press Ctrl+C in the terminal to stop it.
 
-How to tell it works: the start page shows "Know your customers from your sales file". Upload `data\processed\iowa-stores.csv` as a test: the result page shows 2,243 rows and 11 columns.
+How to tell it works: the start page shows "Know your customers from your sales file". As a test, upload `data\sample\iowa-sample-sales.csv`. The next page, *Match the columns*, shows 10,931 rows and 5 columns with its guesses filled in: **Sold To** as the customer, **Inv Date** as the date, **Ext Price** as the amount and **Zip** as the zip code. Press **Check the file**: it reports 300 customers, 1 January to 31 December 2025, a total of 45,678,561.96, no repeated lines, and a note that 232 lines have a negative amount. The sample is rebuilt with `python scripts\make_sample_sales.py`.
+
+**Run it as one process.** Uploaded files are held in the app's own memory while a visitor works, so a second process would not find them. Locally `uvicorn` runs one process; on the server, never add `--workers`.
 
 **Settings** (environment variables; none is a secret, and the defaults suit both this PC and the server):
 
@@ -79,6 +81,8 @@ How to tell it works: the start page shows "Know your customers from your sales 
 |---|---|---|
 | `MAX_UPLOAD_MB` | 50 | The largest file accepted, in MB |
 | `MAX_ROWS` | 1000000 | The most rows accepted |
+| `HOLD_MINUTES` | 30 | How long an unused file stays in memory |
+| `MAX_HELD_MB` | 300 | All visitors' files held at once |
 
 ## Build and publish the portfolio page
 
@@ -163,8 +167,10 @@ Recurring jobs. Each one done is logged in the Development Guide's change log.
 | How often | Job | How |
 |---|---|---|
 | Monthly | Check for package updates and security fixes | `pip list --outdated`; update one package at a time in `requirements.txt`, run the full test suite, and re-run the notebooks if a numerical package changed |
+| Monthly | Scan the pinned packages for known vulnerabilities | `pip install pip-audit` once, then `pip-audit -r requirements.txt`; fix, or record the reason in Security.md (S21) |
 | Monthly | Confirm the repository still restores | Clone it into an empty folder and run the tests (Disaster-Recovery.md, Restore tests) |
 | Quarterly | Check the three data downloads still exist at their addresses | Open each address in `data\README.md` |
+| Yearly, and after any suspected leak | Scan the git history for secrets | gitleaks (`gitleaks git .` in the project folder); record the date and result in Security.md (S35) |
 | Yearly | Look for a newer Census zip code file | The Census gazetteer page; if a newer year exists, decide whether to switch (item 54) |
 | Yearly | Review the goals in Project-Brief.md | Compare with what happened; update the brief |
 | Once the tool is live: quarterly | Check the HTTPS certificate, the domain's renewal date and the noindex header | Coolify, the registrar, and a request to the live address |

@@ -2,6 +2,8 @@
 
 How to rebuild everything outside the PC. Updated in the same change as any setting, address, DNS, server, outside service, scheduled job or database change. No secrets are written here; secrets live only in Coolify's environment variables.
 
+**Shared server.** The VPS, the Coolify install, the firewall, server backups and the GitHub account are shared by every site and are recovered once, in IntelliDec Desk's `docs\Shared-Infrastructure-Recovery.md`. That document does not exist yet (checked 2026-12-21). This file covers only this project's own part; it holds no server steps of its own, so nothing needs moving when the shared document appears.
+
 ## Inventory
 
 The project's outside pieces as of 2026-12-18. Domains, servers, email, databases, scheduled jobs and backups are listed under *Not in use yet* until they exist.
@@ -90,6 +92,7 @@ Who to contact: OVHcloud for the VPS, the registrar of schirko.com for the domai
 
 | Date | Change |
 |---|---|
+| 2026-12-21 | Pointer to the shared server recovery document added (instructions version 11) |
 | 2026-12-18 | Project page published at schirko.com/scott/customer-segmentation through the Schirko repository; checked live |
 | 2026-12-18 | Project page build added; the page is rebuilt from this repository, so it needs no backup of its own |
 | 2026-12-18 | Sections arranged under the documents standard (Inventory, Emergency plan, Restore tests); planned live tool at segments.schirko.com recorded (nothing created yet) |
