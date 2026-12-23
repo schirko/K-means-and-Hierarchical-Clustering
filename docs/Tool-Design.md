@@ -248,7 +248,7 @@ Every page keeps the pattern of the notebooks: how to read it, what it means, ho
 
 | # | Page | State |
 |---|---|---|
-| 1 | Start | Built: what the tool does, the upload box, and what happens to the file. The demonstration button comes with the first answer page |
+| 1 | Start | Built: what the tool does, the **Try the sample** button (built 2026-12-23, ahead of the answer pages so a visitor can already see the matching and check), the upload box, and what happens to the file |
 | 2 | Match the columns | Built 2026-12-21: guesses from names and contents, the visitor confirms; first five rows shown; required and optional columns marked |
 | 3 | File check | Built 2026-12-21: counts, dates, total, findings (repeats, unreadable values, credits, future dates, odd, missing and partial months, short history, few customers) and a month chart |
 | — | Delete my file now | Built 2026-12-21: on every page after the upload |

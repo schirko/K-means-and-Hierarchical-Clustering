@@ -32,6 +32,14 @@ You upload an export of your sales invoices. The tool reads it, asks you to conf
 - **History:** about a year or more. The slipping-away answer judges each customer against their own usual rhythm, which needs that much.
 - **What is read:** commas, semicolons, tabs and vertical bars between columns; modern (UTF-8) and older Windows text; dates such as 2025-03-31, 03/31/2025 or 31/03/2025; amounts such as 1234.50, $1,234.50, (12.00) for a credit, or 12,50 with a decimal comma.
 
+### Try it with the sample first
+
+No file to hand, or want to see the tool before sharing yours? On the start page, under **Try it with sample data**, press **Try the sample**. The tool loads a sample sales file and carries on exactly as if you had uploaded it: the same column matching, the same check.
+
+The sample is a year (2025) of orders from 300 Iowa liquor stores, one row per store per order day, with the columns **Sold To**, **Inv Date**, **Ext Price**, **Bottles** and **Zip**. It is made from Iowa Liquor Sales, published by the Iowa Department of Revenue under the CC BY 4.0 licence; the credit is shown on every sample page. The check really runs on it, so what you see (300 customers, a total of 45,678,561.96, a note about 232 credits) is what the sample holds.
+
+Nothing of yours is involved. **Close the sample** ends it; otherwise it is closed 30 minutes after you last use it.
+
 ### Step 1: upload
 
 On the start page, under **Upload your sales file**, choose your CSV and press **Upload and continue**.
@@ -83,7 +91,8 @@ A bar chart shows the invoice lines in each month. Bars should be roughly even u
 | "Choose the column that holds the …" | A needed column was left unchosen | Pick it on the matching page |
 | "… is chosen for more than one thing" | One column was picked twice | Each column can be used once |
 | "Your file is no longer held" | 30 minutes passed, the file was deleted, or the tool restarted | Upload it again |
-| "The tool is busy" | Many files are being held at once | Try again in a few minutes |
+| "The tool is busy" | Many files are being held at once | Try again in a few minutes. The sample still works while the tool is busy |
+| "The sample file is not available right now" or "could not be read" | The sample was not installed with the tool, or is damaged | Upload your own file; the admin should check the sample (below) |
 
 In every case, nothing from your file is kept.
 

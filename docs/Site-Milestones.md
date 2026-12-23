@@ -3,8 +3,8 @@
 ## Current Status
 
 - **Status:** In Progress
-- **Updated:** 2026-12-22
-- **Summary:** The tool now uploads a file, matches its columns and checks it, keeping the file in memory only; a built-in demonstration is next, then the four answer pages.
+- **Updated:** 2026-12-23
+- **Summary:** The tool uploads a file (or tries a built-in sample), matches its columns and checks it, keeping the file in memory only; the four answer pages are next.
 - **Docs standard:** 11 (partial, see 75)
 - **Instructions:** 14
 - **Security checklist:** 3

@@ -8,12 +8,22 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 TITLE = "Customer Segmentation for Distributors"     # working title until the owner names the tool
 FOOTER = "An IntelliDec LLC project."
 ROBOTS = "noindex, nofollow, noarchive, nosnippet, noimageindex"   # the portfolio's privacy rule, repeated here
 PROJECT_PAGE = "https://schirko.com/scott/customer-segmentation/"
 CODE_URL = "https://github.com/schirko/K-means-and-Hierarchical-Clustering"
+
+# The built-in demonstration: a sales export made from public data (scripts/make_sample_sales.py).
+# It ships with the app and is read once at start-up; it is not a visitor's file.
+SAMPLE_FILE = Path(__file__).resolve().parents[1] / "data" / "sample" / "iowa-sample-sales.csv"
+SAMPLE_NAME = "iowa-sample-sales.csv"
+SAMPLE_SOURCE = "Iowa Liquor Sales 2025, Iowa Department of Revenue"
+SAMPLE_SOURCE_URL = "https://data.iowa.gov/catalog/dataset/1262"
+SAMPLE_LICENCE = "CC BY 4.0"
+SAMPLE_LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/"
 
 
 @dataclass(frozen=True)
@@ -22,6 +32,7 @@ class Settings:
     max_rows: int = 1_000_000
     hold_minutes: float = 30.0          # how long an idle file stays in memory
     max_held_mb: float = 300.0          # all visitors' files together
+    sample_file: Path = SAMPLE_FILE     # the demonstration's file (tests may point elsewhere)
 
     @property
     def max_upload_bytes(self) -> int:

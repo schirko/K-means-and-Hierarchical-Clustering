@@ -150,6 +150,15 @@ The tool lives in `app\`. The first piece is a start page and a file check, buil
 - **The file check is the Iowa lesson, built in.** The Iowa file added up and still held every line twice from mid-October. The check looks for exact repeated lines and months that are far off their neighbours. Run on the project's own Iowa table with the October repeats put back, it found 17,411 repeated lines, the same number of affected order days found in notebook work, and flagged November.
 - **Only small forms after the upload.** The pages after the upload accept only short plain forms. A file sent to them is refused, because FastAPI's usual way of reading a form would write a big file to disk.
 
+## The web tool's third piece: a demonstration with no upload
+
+- **Why it exists.** An employer or a distributor looking at the tool should not have to hand over a sales file to see what it does. "Try the sample" loads a ready-made file and runs the real pages on it.
+- **The sample is the same file the tests use.** `data\sample\iowa-sample-sales.csv` was built from the project's Iowa tables (one row per store per order day, 300 stores, a fixed seed), with column names and formats a real export might have ("Sold To", "Inv Date" as MM/DD/YYYY, "Ext Price" with $ and commas). So the demonstration also shows the column guessing working on messy-looking names.
+- **One copy, shared.** The file is read once when the app starts. Every visitor who tries it gets their own token, but all the tokens point to the same bytes, so a hundred visitors trying the sample use no more memory than one. That is also why the sample does not count against the cap on visitors' files: it can't fill it.
+- **It is not held to the visitors' limits.** The row limit protects the server from visitors' files; the sample is our own fixed file, so a lower limit set on the server cannot break the demonstration. A test sets a 1,000-row limit to prove it.
+- **The licence asks for credit.** CC BY 4.0 lets anyone reuse the data if they name the source and the licence, so every sample page links both.
+- **A bug the demonstration caught.** The first version crashed with a plain "something went wrong" page when the row limit was lower than the sample, because it reused the visitors' limit. The page test found it; the fix is above.
+
 ## The project page
 
 The page on the owner's portfolio is generated, never written by hand. `scripts\build_site.py` takes the saved notebooks, the documents and the front-page text in `site\index.html`, and writes a static folder into the portfolio project. Three things to know:

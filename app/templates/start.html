@@ -7,6 +7,18 @@ slipping away, which don't fit their account type, and where each group is, with
 <p class="status">Being built. Today it reads your file, matches its columns and checks it; the four answers come next.</p>
 </section>
 
+{% if has_sample %}
+<section class="card demo">
+<h2>Try it with sample data</h2>
+<p>No file to hand? See how it works with a sample sales file: a year of orders from 300 Iowa liquor stores,
+made from <a href="{{ sample_source_url }}">public state data</a>. Nothing to upload.</p>
+<form action="/demo" method="post">
+<input type="hidden" name="sample" value="iowa">
+<button type="submit">Try the sample</button>
+</form>
+</section>
+{% endif %}
+
 <section class="card">
 <h2>Upload your sales file</h2>
 <form action="/upload" method="post" enctype="multipart/form-data">

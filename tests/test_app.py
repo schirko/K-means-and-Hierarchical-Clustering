@@ -56,14 +56,20 @@ def test_only_one_robots_header_even_if_a_route_sets_its_own(client):
 # ---------- pages ----------
 
 def test_pages_have_the_robots_tag_footer_and_no_outside_resources(client):
-    pages = [client.get("/"), upload(client, csv_bytes()), client.get("/no-such-page")]
+    pages = [client.get("/"), upload(client, csv_bytes()), client.get("/no-such-page"),
+             client.post("/demo", data={"sample": "iowa"})]
+    # Plain links (never loaded resources) to the sample's source and licence are allowed:
+    # CC BY asks for both, and Referrer-Policy no-referrer means following one sends nothing about this site.
+    allowed = ("/", "#", S.PROJECT_PAGE, S.CODE_URL, S.SAMPLE_SOURCE_URL, S.SAMPLE_LICENCE_URL)
     for page in pages:
         html = page.text
         assert f'<meta name="robots" content="{ROBOTS}">' in html
         assert S.FOOTER in html
         assert "schirkofsky" not in html.lower()
         for target in re.findall(r'(?:src|href)="([^"]+)"', html):
-            assert target.startswith(("/", "#", S.PROJECT_PAGE, S.CODE_URL)), target
+            assert target.startswith(allowed), target
+        for target in re.findall(r'src="([^"]+)"', html):
+            assert target.startswith("/"), target
         assert "<script" not in html
 
 

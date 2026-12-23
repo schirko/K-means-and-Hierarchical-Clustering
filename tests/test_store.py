@@ -9,9 +9,9 @@ def test_put_get_and_forget():
     store = MemoryStore()
     token = store.put("a.csv", b"abc")
     assert store.get(token).data == b"abc"
-    assert store.forget(token) is True
+    assert store.forget(token) is not None
     assert store.get(token) is None
-    assert store.forget(token) is False
+    assert store.forget(token) is None
 
 
 def test_tokens_are_long_and_different():
@@ -46,4 +46,4 @@ def test_the_memory_limit_is_kept():
 def test_unknown_or_missing_tokens_are_safe():
     store = MemoryStore()
     assert store.get(None) is None and store.get("") is None and store.get("nope") is None
-    assert store.forget(None) is False
+    assert store.forget(None) is None

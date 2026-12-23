@@ -59,7 +59,7 @@ Then open a notebook from the `notebooks` folder. Full instructions are in [docs
 
 ## The web tool
 
-The tool is being built in `app/` (FastAPI). Today a visitor uploads a sales file, confirms which column holds what, and gets a file check; the file is held in memory only and deleted after 30 idle minutes or on request. Try it with `data/sample/iowa-sample-sales.csv`. Run it with `uvicorn app.main:app --reload`; details in [docs/Training-Guide.md](docs/Training-Guide.md).
+The tool is being built in `app/` (FastAPI). Today a visitor uploads a sales file (or tries the built-in sample), confirms which column holds what, and gets a file check; the file is held in memory only and deleted after 30 idle minutes or on request. Press **Try the sample** on the start page to see it work without uploading anything (a year of orders from 300 Iowa liquor stores, made from public data). Run it with `uvicorn app.main:app --reload`; details in [docs/Training-Guide.md](docs/Training-Guide.md).
 
 ## Project page
 

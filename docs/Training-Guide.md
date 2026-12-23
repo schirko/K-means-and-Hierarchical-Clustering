@@ -71,7 +71,9 @@ uvicorn app.main:app --reload
 
 Then open http://127.0.0.1:8000 in a browser. `--reload` restarts the app whenever a file in `app\` changes. Press Ctrl+C in the terminal to stop it.
 
-How to tell it works: the start page shows "Know your customers from your sales file". As a test, upload `data\sample\iowa-sample-sales.csv`. The next page, *Match the columns*, shows 10,931 rows and 5 columns with its guesses filled in: **Sold To** as the customer, **Inv Date** as the date, **Ext Price** as the amount and **Zip** as the zip code. Press **Check the file**: it reports 300 customers, 1 January to 31 December 2025, a total of 45,678,561.96, no repeated lines, and a note that 232 lines have a negative amount. The sample is rebuilt with `python scripts\make_sample_sales.py`.
+How to tell it works: the start page shows "Know your customers from your sales file" and a **Try the sample** button. Press it, or upload `data\sample\iowa-sample-sales.csv`. The next page, *Match the columns*, shows 10,931 rows and 5 columns with its guesses filled in: **Sold To** as the customer, **Inv Date** as the date, **Ext Price** as the amount and **Zip** as the zip code. Press **Check the file**: it reports 300 customers, 1 January to 31 December 2025, a total of 45,678,561.96, no repeated lines, and a note that 232 lines have a negative amount. Either way you get the same pages; the sample's pages say "sample file", carry its CC BY credit and end with **Close the sample**. The sample is rebuilt with `python scripts\make_sample_sales.py`.
+
+**The sample ships with the app.** The **Try the sample** button reads `data\sample\iowa-sample-sales.csv` once at start-up. If that file is missing the button is hidden; so the deploy must include it (item 80).
 
 **Run it as one process.** Uploaded files are held in the app's own memory while a visitor works, so a second process would not find them. Locally `uvicorn` runs one process; on the server, never add `--workers`.
 

@@ -23,6 +23,7 @@ class Held:
     filename: str
     data: bytes
     last_used: float
+    demo: bool = False          # the built-in sample, not a visitor's file
 
 
 class StoreFull(Exception):
@@ -43,20 +44,21 @@ class MemoryStore:
             del self._items[token]
 
     def held_bytes(self) -> int:
-        return sum(len(h.data) for h in self._items.values())
+        # The sample is one shared copy read at start-up, so it does not count against the cap.
+        return sum(len(h.data) for h in self._items.values() if not h.demo)
 
     def __len__(self) -> int:
         with self._lock:
             self._expire()
             return len(self._items)
 
-    def put(self, filename: str, data: bytes) -> str:
+    def put(self, filename: str, data: bytes, demo: bool = False) -> str:
         with self._lock:
             self._expire()
-            if self.held_bytes() + len(data) > self.max_bytes:
+            if not demo and self.held_bytes() + len(data) > self.max_bytes:
                 raise StoreFull()
             token = secrets.token_urlsafe(32)
-            self._items[token] = Held(filename, data, self.clock())
+            self._items[token] = Held(filename, data, self.clock(), demo)
             return token
 
     def get(self, token: str | None) -> Held | None:
@@ -67,6 +69,7 @@ class MemoryStore:
                 held.last_used = self.clock()
             return held
 
-    def forget(self, token: str | None) -> bool:
+    def forget(self, token: str | None) -> Held | None:
+        """Remove a held file at once; returns what was removed, or None if nothing was held."""
         with self._lock:
-            return self._items.pop(token or "", None) is not None
+            return self._items.pop(token or "", None)

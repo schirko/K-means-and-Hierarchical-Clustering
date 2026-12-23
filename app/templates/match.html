@@ -2,9 +2,16 @@
 {% block page_title %}Match the columns · {{ title }}{% endblock %}
 {% block content %}
 <h1>Match the columns</h1>
+{% if demo %}
+<p class="lede">You are trying the <b>sample file</b> ({{ size }} MB): {{ "{:,}".format(summary.rows) }} rows and
+{{ summary.columns | length }} columns, one row per store per order day, shaped like a distributor's invoice export.
+The tool has guessed which column holds what, as it would with your own file. Press "Check the file" to carry on,
+or change a choice to see what happens.</p>
+{% else %}
 <p class="lede">Your file <b>{{ filename }}</b> ({{ size }} MB) has {{ "{:,}".format(summary.rows) }} rows and
 {{ summary.columns | length }} columns. Tell the tool which column holds what. Its guesses are filled in; change any
 that are wrong.</p>
+{% endif %}
 
 {% if problems %}
 <div class="problems" role="alert"><p><b>Please fix this first:</b></p><ul>
@@ -34,12 +41,13 @@ that are wrong.</p>
 <button type="submit">Check the file</button>
 </form>
 
-<h2>The first rows of your file</h2>
+<h2>The first rows of {% if demo %}the sample{% else %}your file{% endif %}</h2>
 <div class="scroll"><table class="preview">
 <thead><tr>{% for c in preview_columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
 <tbody>{% for row in preview_rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
 </table></div>
 
-<p class="note">Your file is held in memory for {{ hold_minutes }} minutes after you last use it, then deleted.</p>
+{% if demo %}{% include "_sample_credit.html" %}{% else %}
+<p class="note">Your file is held in memory for {{ hold_minutes }} minutes after you last use it, then deleted.</p>{% endif %}
 {% include "_forget.html" %}
 {% endblock %}

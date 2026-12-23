@@ -60,6 +60,8 @@ Every security measure and check for this project. Organised under the IntelliDe
 | Cell values shown in the first-rows preview are escaped | A test with a cell holding an HTML tag |
 | The month chart is drawn as SVG on the server from numbers only, so pages still need no script | A test |
 | *Added 2026-12-22, in the security checklist review:* an unexpected error shows a plain page (no stack trace, file name or file content) and still carries every security header. The headers are now applied by `ToolApp`, outside everything else, because ordinary middleware sits inside Starlette's last-resort error handler and a crash page would have left without them | A test forces a crash and checks the page and the headers. A separate check showed the earlier set-up sent a crash page without the noindex header |
+| *Added 2026-12-23, with the demonstration (item 76):* the sample is our own public file, read once at start-up and never written; visitors only get a token that points to it. It does not count against the visitors' memory cap, so it cannot be used to fill it, and repeated presses share one copy. `/demo` accepts only the small plain form, like the other pages after the start | `tests\test_demo.py`: shared copy and zero held bytes, works with a full store, a 2 MB file sent to `/demo` is refused, GET is refused |
+| The sample's pages link to its source and licence (CC BY 4.0 asks for both). These are plain links, never loaded resources, and `Referrer-Policy: no-referrer` means following one tells the other site nothing | The page test allows exactly those two outside links and still refuses any outside `src` |
 | No other origin is granted access (no CORS set-up) | A test with a request and a preflight from another origin |
 | The app runs as one process, because held files live in that process's memory | Written into `app\main.py` and the Training Guide; checked again at deploy (item 74) |
 
@@ -183,7 +185,7 @@ Record `- **Security checklist:** 3` in the Current Status block of Site-Milesto
 | ID | Check | Applies to | Status | Evidence | Task |
 |---|---|---|---|---|---|
 | S25 | Web Application Firewall | Site, Server | Not yet | Whether the tool sits behind a CDN or WAF is decided at deploy. | 84 |
-| S26 | Rate limiting, bots and DDoS | Site, Server | Not yet | Upload rate limiting is not built yet. DDoS protection depends on S25. | 71 |
+| S26 | Rate limiting, bots and DDoS | Site, Server | Not yet | Upload rate limiting is not built yet; the limit should cover "Try the sample" too, since each press adds a small held entry. DDoS protection depends on S25. | 71 |
 | S27 | Server hardened | Server (usually Shared) | Shared | Shared (server): to be recorded in the shared document. The tool will run on the company VPS through Coolify. |  |
 | S28 | Containers | Server | Not yet | No container yet: the Dockerfile is written at deploy, to run as a non-root user with no secrets in the image. | 80 |
 | S29 | Database protected | Server | Doesn't apply | No database of any kind: nothing is stored. |  |

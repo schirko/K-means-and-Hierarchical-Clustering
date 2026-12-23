@@ -6,6 +6,10 @@ The visitor's path through the tool:
   1. Start page: choose a file.          POST /upload  -> the file is held in memory, columns are guessed
   2. Match the columns: confirm them.    POST /check   -> the file is checked, the answers come next
   3. Delete my file now (any page).      POST /forget  -> the file is removed from memory at once
+  Or, instead of step 1: Try the sample. POST /demo    -> the built-in sample is held like an upload
+
+The sample (data/sample/iowa-sample-sales.csv, made from public data) is read once at start-up and
+shared by every visitor who tries it; each visitor still gets their own token.
 
 Privacy rules every response follows (see docs/Security.md):
 - an X-Robots-Tag noindex header, set by middleware so errors and static files get it too;
@@ -75,6 +79,7 @@ class ToolApp(FastAPI):
 
 
 SMALL_FORM_BYTES = 64 * 1024
+SAMPLE_MAX_ROWS = 100_000          # the sample has 10,931 rows
 
 
 async def small_form(request: Request):
@@ -101,12 +106,18 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
         store = MemoryStore(minutes=settings.hold_minutes, max_bytes=settings.max_held_bytes)
     app = ToolApp(title=S.TITLE, docs_url=None, redoc_url=None, openapi_url=None, debug=False)
     app.state.store = store
+    try:
+        sample = settings.sample_file.read_bytes()      # read once; shared, never written
+    except OSError:
+        sample = None                                    # no sample shipped: the demo button is hidden
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
     common = {"title": S.TITLE, "footer": S.FOOTER, "project_page": S.PROJECT_PAGE, "code_url": S.CODE_URL,
               "max_mb": f"{settings.max_upload_mb:g}", "max_rows": f"{settings.max_rows:,}",
               "hold_minutes": f"{settings.hold_minutes:g}", "labels": LABELS, "help": HELP,
-              "required": REQUIRED, "optional": OPTIONAL}
+              "required": REQUIRED, "optional": OPTIONAL, "has_sample": sample is not None,
+              "sample_source": S.SAMPLE_SOURCE, "sample_source_url": S.SAMPLE_SOURCE_URL,
+              "sample_licence": S.SAMPLE_LICENCE, "sample_licence_url": S.SAMPLE_LICENCE_URL}
 
     def render(request, name, status=200, private=False, **values):
         response = templates.TemplateResponse(request, name, {**common, **values}, status_code=status)
@@ -116,6 +127,16 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
 
     def problem(request, message, status=400):
         return render(request, "problem.html", status=status, message=message)
+
+    def show_match(request, token, held, summary, chosen=None, problems=(), status=200):
+        guesses = guess_roles(summary.table)
+        if chosen is None:
+            chosen = {r: g.column for r, g in guesses.items()}
+        preview = summary.table.head(5)
+        return render(request, "match.html", status=status, private=True, token=token, filename=held.filename,
+                      demo=held.demo, size=f"{len(held.data) / (1024 * 1024):.1f}", summary=summary,
+                      guesses=guesses, chosen=chosen, problems=list(problems),
+                      preview_columns=list(preview.columns), preview_rows=preview.values.tolist())
 
     @app.get("/", response_class=HTMLResponse)
     async def start(request: Request):
@@ -134,12 +155,23 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
         except StoreFull:
             return problem(request, "The tool is busy holding other visitors' files right now. Please try again "
                                     "in a few minutes.", 503)
-        guesses = guess_roles(summary.table)
-        preview = summary.table.head(5)
-        return render(request, "match.html", private=True, token=token, filename=filename,
-                      size=f"{len(data) / (1024 * 1024):.1f}", summary=summary, guesses=guesses,
-                      chosen={r: g.column for r, g in guesses.items()}, problems=[],
-                      preview_columns=list(preview.columns), preview_rows=preview.values.tolist())
+        return show_match(request, token, store.get(token), summary)
+
+    @app.post("/demo", response_class=HTMLResponse)
+    async def demo(request: Request):
+        try:
+            await small_form(request)
+        except UploadError as error:
+            return problem(request, error.message, error.status)
+        if sample is None:
+            return problem(request, "The sample file is not available right now. You can still upload your own.", 503)
+        try:
+            # The sample is our own fixed file, so the visitors' row limit does not apply to it.
+            summary = read_table(sample, max(settings.max_rows, SAMPLE_MAX_ROWS))
+        except UploadError:                    # a damaged sample: say so plainly rather than crash
+            return problem(request, "The sample file could not be read. You can still upload your own.", 503)
+        token = store.put(S.SAMPLE_NAME, sample, demo=True)
+        return show_match(request, token, store.get(token), summary)
 
     @app.post("/check", response_class=HTMLResponse)
     async def check(request: Request):
@@ -154,19 +186,15 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
                                     "minutes after they were last used, or when you delete them. Please upload "
                                     "it again.", 410)
         try:
-            summary = read_table(held.data, settings.max_rows)
+            summary = read_table(held.data, max(settings.max_rows, SAMPLE_MAX_ROWS) if held.demo else settings.max_rows)
         except UploadError as error:              # pragma: no cover - it was read once already
             return problem(request, error.message, error.status)
         mapping = {role: _form_value(form, role) for role in ROLES}
         problems = check_mapping(mapping, summary.columns)
         if problems:
-            preview = summary.table.head(5)
-            return render(request, "match.html", status=422, private=True, token=token, filename=held.filename,
-                          size=f"{len(held.data) / (1024 * 1024):.1f}", summary=summary, guesses=guess_roles(summary.table),
-                          chosen=mapping, problems=problems, preview_columns=list(preview.columns),
-                          preview_rows=preview.values.tolist())
+            return show_match(request, token, held, summary, chosen=mapping, problems=problems, status=422)
         result = check_file(summary.table, mapping)
-        return render(request, "checked.html", private=True, token=token, filename=held.filename,
+        return render(request, "checked.html", private=True, token=token, filename=held.filename, demo=held.demo,
                       mapping=mapping, result=result, chart=month_bars_svg(result.monthly))
 
     @app.post("/forget", response_class=HTMLResponse)
@@ -176,7 +204,7 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
         except UploadError as error:
             return problem(request, error.message, error.status)
         removed = store.forget(_form_value(form, "token"))
-        return render(request, "deleted.html", removed=removed)
+        return render(request, "deleted.html", removed=removed is not None, demo=bool(removed and removed.demo))
 
     @app.get("/robots.txt", response_class=PlainTextResponse)
     async def robots():

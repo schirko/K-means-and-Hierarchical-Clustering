@@ -1024,6 +1024,37 @@ The notebooks index was already right. The live tool needs no separate mention: 
 
 **How it was checked.** The full test suite still passes (218); the task list tables were checked for the right number of columns.
 
+### Step 33 — Tool step 3: the demonstration on the sample (2026-12-23, item 76)
+
+**Why.** A visitor (an employer, or a distributor deciding whether to trust the tool) should be able to see it work without handing over a sales file. Tool-Design.md planned a built-in demonstration on the Iowa data. It was planned to arrive with the first answer page; it was built now instead, because the matching and check pages are already worth showing and the answer pages will simply extend the same path.
+
+**What was built.**
+
+| File | Change |
+|---|---|
+| `app\settings.py` | Where the sample is (`data\sample\iowa-sample-sales.csv`), its name, and its source and licence (Iowa Liquor Sales 2025, Iowa Department of Revenue, CC BY 4.0) with links. `Settings.sample_file` lets a test point elsewhere |
+| `app\store.py` | A held file can be marked as the sample. The sample does not count against the cap on visitors' files (it is one shared copy). `forget()` now returns what it removed, so the next page can say "The sample is closed" rather than "Your file has been deleted" |
+| `app\main.py` | The sample is read once at start-up (if it is missing, the button is hidden and `/demo` says so). `POST /demo` accepts only the small plain form, holds the sample under a new token and shows the match page. The match page is now built by one helper, `show_match()`, used by the upload, the demo and a failed match. The sample is read with a row limit of at least 100,000, so a lower visitor limit cannot break it |
+| `app\templates\start.html` | A "Try it with sample data" card above the upload box |
+| `app\templates\match.html`, `checked.html`, `deleted.html`, `_forget.html` | Sample wording: "You are trying the sample file", "The first rows of the sample", "Close the sample", and a link back to upload your own |
+| `app\templates\_sample_credit.html` | New: the CC BY credit (source, licence, what we changed), on every sample page |
+| `tests\test_demo.py` | New, 11 tests (below) |
+| `tests\test_app.py` | The page test now includes the sample's match page and allows exactly two outside links, the sample's source and licence; it also checks that no `src` points outside the tool |
+| `tests\test_store.py` | Follows `forget()` now returning the removed file |
+
+**Decisions.**
+- **One shared copy.** Every press of "Try the sample" gets its own token (so one visitor's "Close the sample" never affects another), but all tokens point to the same bytes read at start-up. A test confirms both tokens hold the very same object and that held bytes stay at zero.
+- **Outside links for the credit.** Until now the pages linked only to the tool, the project page and the code. CC BY 4.0 asks for the source and the licence to be named, so the sample pages link to both. They are plain links, nothing is loaded from those sites, and no referrer is sent.
+- **The rate limit (item 71) should cover the demo too.** Each press adds a small entry to the memory store for 30 minutes; item 71 and the S26 row in Security.md now say so.
+- **The deploy must ship the sample (item 80).** Without it the button simply disappears, which is safe but would lose the demonstration.
+
+**A bug found while building.** The first version reused the visitors' row limit for the sample. The page test, which runs with a 1,000-row limit, hit an unhandled error and got the plain 500 page. Fixed as above, with a test (`test_the_sample_is_not_held_to_the_visitors_row_limit`) and a plain message if the sample is ever damaged.
+
+**How it was checked.**
+- `tests\test_demo.py` (11 tests): the sample is in the repository with the expected header; the start page offers it and links its source; the demo's match page guesses Sold To, Inv Date, Ext Price and Zip and leaves product and account type empty, is marked no-store and noindex, and shows the credit; the check reports 10,931 lines, 300 customers, 45,678,561.96 and 232 negative lines (the same figures found when the sample was first checked, Step 30), with the month chart; two visitors get different tokens and share one copy; the sample works with a full store; closing it; `/demo` refuses a 2 MB multipart body and a GET; with no sample the button is hidden and `/demo` answers 503; a damaged sample gives a plain message; a 1,000-row visitor limit does not stop it.
+- The full suite: 229 passed.
+- The tool was run with uvicorn and the start, match and check pages were opened in a headless Chrome at 1200 pixels wide, and the start page at 390. The card, the credit and "Close the sample" display correctly; nothing overflows on a phone. One wording change came from looking: "See every step" became "See how it works", since the answer pages are not built yet.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1069,6 +1100,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-22 | Security checklist version 3 recorded (Step 30): incident plan added; crash pages now keep the security headers; FastAPI 0.168.4; items 77 to 84 added |
 | 2026-12-22 | Milestone line under the title, milestones page and back bar link (Step 31); card screenshot retaken; 4 tests; item 85 closed |
 | 2026-12-22 | Instructions version 14 adopted (Step 32); no Desk letters open; item 75 narrowed; Desk feedback recorded as items 86 to 90 |
+| 2026-12-23 | Tool step 3: "Try the sample" demonstration (Step 33); 11 tests; item 76 closed |
 
 ---
 IntelliDec LLC

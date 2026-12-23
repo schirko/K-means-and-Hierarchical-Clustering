@@ -1,4 +1,4 @@
 <form class="forget" action="/forget" method="post">
 <input type="hidden" name="token" value="{{ token }}">
-<button type="submit" class="secondary">Delete my file now</button>
+<button type="submit" class="secondary">{% if demo %}Close the sample{% else %}Delete my file now{% endif %}</button>
 </form>
