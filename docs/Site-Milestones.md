@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-22
 - **Summary:** The tool now uploads a file, matches its columns and checks it, keeping the file in memory only; a built-in demonstration is next, then the four answer pages.
 - **Docs standard:** 11 (partial, see 75)
-- **Instructions:** 11
+- **Instructions:** 14
 - **Security checklist:** 3
 
 | # | Milestone | Status | Target date | Done date |

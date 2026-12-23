@@ -1012,6 +1012,18 @@ The notebooks index was already right. The live tool needs no separate mention: 
 - The build was served with the portfolio's real `backbar.css` and the front page and milestones page were opened at 1440 and 390 pixels wide. The milestone table fits a phone without sideways scrolling.
 
 
+### Step 32 — Instructions version 14 adopted (2026-12-22)
+
+**What changed in the instructions.** Version 14 widens the name exception to the whole employer portfolio (schirko.com/scott), says letters from IntelliDec Desk are not saved as project documents, and asks each new chat to check for Desk letters first.
+
+**What was done.**
+- Desk letters checked with the Desk's letters tool: none open for this project.
+- `Site-Milestones.md` now records **Instructions:** 14.
+- Item 75 no longer asks for a Case Study (the standard made it optional); the Mermaid diagrams stay.
+- The feedback the owner sent the Desk is recorded as items 86 to 90 ("Desk:"), so it is closed when a later standard or checklist answers it. The two points about the instructions themselves (the name exception and saving Desk letters) were answered by version 14 and need no item.
+
+**How it was checked.** The full test suite still passes (218); the task list tables were checked for the right number of columns.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1056,6 +1068,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-21 | Documents standard 11 and instructions 11 partly adopted (Step 29); item 68 closed |
 | 2026-12-22 | Security checklist version 3 recorded (Step 30): incident plan added; crash pages now keep the security headers; FastAPI 0.168.4; items 77 to 84 added |
 | 2026-12-22 | Milestone line under the title, milestones page and back bar link (Step 31); card screenshot retaken; 4 tests; item 85 closed |
+| 2026-12-22 | Instructions version 14 adopted (Step 32); no Desk letters open; item 75 narrowed; Desk feedback recorded as items 86 to 90 |
 
 ---
 IntelliDec LLC
