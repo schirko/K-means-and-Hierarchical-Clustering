@@ -1,8 +1,10 @@
 # Disaster Recovery — K-means and Hierarchical Clustering
 
-How to rebuild everything outside the PC. Updated in the same change as any setting, address, DNS, server, outside service, scheduled job or database change. No secrets are written here; secrets live only in Coolify's environment variables.
+How to rebuild this project's part of everything outside the PC: its app on the server, accounts, DNS, email, database and data. Updated in the same change as any setting, address, DNS, server, outside service, scheduled job or database change. No secrets are written here; secrets live only in Coolify's environment variables and the owner's password manager. Admin addresses (Coolify's dashboard, any admin path) are never written here either: this file names the password-manager entry that holds them.
 
-**Shared server.** The VPS, the Coolify install, the firewall, server backups and the GitHub account are shared by every site and are recovered once, in IntelliDec Desk's `docs\Shared-Infrastructure-Recovery.md`. That document does not exist yet (checked 2026-12-21). This file covers only this project's own part; it holds no server steps of its own, so nothing needs moving when the shared document appears.
+**Shared server.** The VPS, the Coolify install, the firewall, server backups and the shared accounts (GitHub, OVHcloud, Coolify, the registrars, the password manager) are shared by every site and are recovered once, in [Shared-Infrastructure-Recovery.md](../../IntelliDec-Desk/docs/Shared-Infrastructure-Recovery.md) (`B:\Development\Python\IntelliDec-Desk\docs\Shared-Infrastructure-Recovery.md`, written by IntelliDec Desk 2026-12-22; checked 2026-12-24). Start there for anything about the server itself. This file holds no server steps of its own.
+
+**Reaching Coolify.** The dashboard's address and login are in the password manager, entry `Coolify admin` (as the shared document names it).
 
 ## Inventory
 
@@ -54,7 +56,7 @@ No VPS app, Coolify app, DNS record, email, database or scheduled job exists for
 |---|---|---|
 | Live tool | Its own Coolify app on the owner's VPS, built from this repository | Not created |
 | Address | segments.schirko.com, public (no site lock) | Not created |
-| DNS | A record for `segments` in the schirko.com zone, pointing at the VPS | Not created; the record and where the zone is managed are written here when it is added |
+| DNS | A record for `segments` in the schirko.com zone, pointing at the VPS. The zone is at GoDaddy (registrar and DNS for schirko.com, per the shared document; login in the password manager) | Not created; the record is written here when it is added |
 | Coolify domain setting | "Search engine indexing" = Indexable, so the app's own noindex header is not replaced (item 65) | Not set |
 | Project page | Static files at schirko.com/scott/customer-segmentation, in the Schirko repository, deployed by the Schirko app | Live since 2026-12-18 (Schirko commit 4d7b847), built by `scripts\build_site.py`. Rebuild it any time from this repository. The Schirko project's runbook covers its hosting |
 
@@ -92,6 +94,7 @@ Who to contact: OVHcloud for the VPS, the registrar of schirko.com for the domai
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | Instructions version 15: the pointer is now a link to the shared recovery document, which exists; admin addresses named by password-manager entry (`Coolify admin`); schirko.com's DNS host (GoDaddy) recorded from the shared document |
 | 2026-12-21 | Pointer to the shared server recovery document added (instructions version 11) |
 | 2026-12-18 | Project page published at schirko.com/scott/customer-segmentation through the Schirko repository; checked live |
 | 2026-12-18 | Project page build added; the page is rebuilt from this repository, so it needs no backup of its own |

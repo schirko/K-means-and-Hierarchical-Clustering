@@ -3,10 +3,10 @@
 ## Current Status
 
 - **Status:** In Progress
-- **Updated:** 2026-12-23
+- **Updated:** 2026-12-24
 - **Summary:** The tool uploads a file (or tries a built-in sample), matches its columns and checks it, keeping the file in memory only; the four answer pages are next.
 - **Docs standard:** 11 (partial, see 75)
-- **Instructions:** 14
+- **Instructions:** 15
 - **Security checklist:** 3
 
 | # | Milestone | Status | Target date | Done date |

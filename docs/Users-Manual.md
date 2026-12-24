@@ -107,5 +107,7 @@ The tool has no admin pages: nothing is stored, so there is nothing to manage fr
 | `HOLD_MINUTES` | 30 | How long an unused file stays in memory |
 | `MAX_HELD_MB` | 300 | All visitors' files held at once; beyond it, new uploads are asked to wait |
 
+**If "Try the sample" is missing or reports a problem:** the sample file `data\sample\iowa-sample-sales.csv` was not shipped with the app or is damaged. How to rebuild it and check it is in **Training-Guide.md**, *Run the web tool on this PC*.
+
 ---
 IntelliDec LLC

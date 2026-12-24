@@ -1055,6 +1055,26 @@ The notebooks index was already right. The live tool needs no separate mention: 
 - The full suite: 229 passed.
 - The tool was run with uvicorn and the start, match and check pages were opened in a headless Chrome at 1200 pixels wide, and the start page at 390. The card, the credit and "Close the sample" display correctly; nothing overflows on a phone. One wording change came from looking: "See every step" became "See how it works", since the answer pages are not built yet.
 
+### Step 34 — Instructions version 15 adopted (2026-12-24)
+
+IntelliDec Desk's letter of 2026-12-23 listed what changed from version 14. Each change against this project:
+
+| Change in version 15 | What it meant here |
+|---|---|
+| Artifacts and Claude Docs don't count as saved | Nothing changed: this project has made none; every file is in the project folder |
+| Check Desk letters whenever the owner says one is waiting | A way of working; this letter was checked that way |
+| Until a project has tests, the build's checks stand in | Doesn't apply: the project has 229 tests |
+| Proxy logins are secrets; admin addresses are never written in docs | Nothing was written before. Disaster-Recovery.md now says so and names the password-manager entry `Coolify admin` |
+| Disaster-Recovery.md covers this project's part and links to the shared document | The shared document now exists, so the pointer became a link. The schirko.com DNS host (GoDaddy) was recorded from it, for the planned `segments` record |
+| Health checks inside a container use 127.0.0.1 | Added to item 80, the Dockerfile task (no container exists yet) |
+| The standard's section 2 decides the documents | This project keeps the full business set already; the standard is still version 11 |
+| Users-Manual admin tasks that need a terminal point to the Training Guide | Already so; one more pointer added for a missing or damaged sample |
+| credits.csv may sit next to the assets; docs\images\ is for document charts only | Nothing to move: credits.csv has no rows yet, and the project page's screenshot stays in `site\` |
+
+Also: one rule added to the Learning Guide's rules (the sample is only read and is rebuilt by its script). Site-Milestones.md records **Instructions:** 15. The security checklist is still version 3 and the standard still 11, so neither needs re-checking.
+
+**How it was checked.** The full test suite passed (229); the task list tables were checked for the right number of columns; the link to the shared document was checked to resolve from `docs\` on the PC.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1101,6 +1121,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-22 | Milestone line under the title, milestones page and back bar link (Step 31); card screenshot retaken; 4 tests; item 85 closed |
 | 2026-12-22 | Instructions version 14 adopted (Step 32); no Desk letters open; item 75 narrowed; Desk feedback recorded as items 86 to 90 |
 | 2026-12-23 | Tool step 3: "Try the sample" demonstration (Step 33); 11 tests; item 76 closed |
+| 2026-12-24 | Instructions version 15 adopted (Step 34): Disaster-Recovery.md links the shared recovery document; item 80 notes the 127.0.0.1 health check |
 
 ---
 IntelliDec LLC
