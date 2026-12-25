@@ -1075,6 +1075,8 @@ Also: one rule added to the Learning Guide's rules (the sample is only read and 
 
 **How it was checked.** The full test suite passed (229); the task list tables were checked for the right number of columns; the link to the shared document was checked to resolve from `docs\` on the PC.
 
+**MFA confirmed (same day).** The owner confirmed MFA is on for every account that controls the project: GitHub, the schirko.com registrar and DNS (GoDaddy), OVHcloud and Coolify. Security.md S4 moved from Not yet to Done (the checklist now stands at 12 Done, 7 Partly, 11 Not yet, 20 Doesn't apply, 3 Shared) and item 77 is closed. Desk item 90 stays open: the checklist itself still asks each project to record S4.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1122,6 +1124,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-22 | Instructions version 14 adopted (Step 32); no Desk letters open; item 75 narrowed; Desk feedback recorded as items 86 to 90 |
 | 2026-12-23 | Tool step 3: "Try the sample" demonstration (Step 33); 11 tests; item 76 closed |
 | 2026-12-24 | Instructions version 15 adopted (Step 34): Disaster-Recovery.md links the shared recovery document; item 80 notes the 127.0.0.1 health check |
+| 2026-12-24 | MFA confirmed by the owner on all project accounts; Security.md S4 Done; item 77 closed |
 
 ---
 IntelliDec LLC

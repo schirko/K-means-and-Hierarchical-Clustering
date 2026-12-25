@@ -148,7 +148,7 @@ Record `- **Security checklist:** 3` in the Current Status block of Site-Milesto
 
 | ID | Check | Applies to | Status | Evidence | Task |
 |---|---|---|---|---|---|
-| S4 | MFA on every account that controls the project | All | Not yet | Accounts that control the project: GitHub (repository), and once deployed the registrar and DNS for schirko.com, OVHcloud and Coolify. Their MFA has not been confirmed and dated in this document. | 77 |
+| S4 | MFA on every account that controls the project | All | Done | MFA: on, confirmed by the owner 2026-12-24, for GitHub, the schirko.com registrar and DNS (GoDaddy), OVHcloud and Coolify. These accounts are shared by every site, and the shared recovery document records the same (Shared-Infrastructure-Recovery.md, its accounts table). |  |
 | S5 | Passwords for the project's own users | Accounts | Doesn't apply | No user accounts or passwords: the tool has no sign-in. |  |
 | S6 | Sessions and cookies | Accounts | Doesn't apply | No sessions or cookies: the tool sets no cookie (a held file is reached by a token in a hidden form field; see Controls). |  |
 | S7 | Authorization on every request | Accounts | Doesn't apply | No accounts or per-user records. A held file can only be reached with its own 43-character random token (see Controls). |  |
