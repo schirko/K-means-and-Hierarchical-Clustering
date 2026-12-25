@@ -1,0 +1,3 @@
+<input type="hidden" name="token" value="{{ token }}">
+{% for role, column in mapping.items() %}{% if column %}<input type="hidden" name="{{ role }}" value="{{ column }}">
+{% endif %}{% endfor %}

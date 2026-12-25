@@ -29,10 +29,14 @@
 a month far taller or shorter than its neighbours is worth checking before trusting the answers.</figcaption></figure>
 {% endif %}
 
-<h2>What's next</h2>
-<p>The four answers (customers who buy alike, who are slipping away, who don't fit their account type, and where
-each group is) are being built and will appear here. Until then, this page tells you whether your file is ready
-for them.</p>
+<h2>The answers</h2>
+<form class="answer" action="/slipping" method="post">
+{% include "_carry.html" %}
+<button type="submit">Who is slipping away?</button>
+<span class="hint">Customers ordering later or buying less than their own usual pattern, largest first.</span>
+</form>
+<p class="note">Three more answers are being built: customers who buy alike, who don't fit their account type,
+and where each group is.</p>
 {% if demo %}
 <p>The sample is checked the same way as an uploaded file, so the notes above are what the check really found in it.
 When you are ready, <a href="/">upload your own file</a>.</p>

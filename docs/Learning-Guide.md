@@ -159,6 +159,16 @@ The tool lives in `app\`. The first piece is a start page and a file check, buil
 - **The licence asks for credit.** CC BY 4.0 lets anyone reuse the data if they name the source and the licence, so every sample page links both.
 - **A bug the demonstration caught.** The first version crashed with a plain "something went wrong" page when the row limit was lower than the sample, because it reused the visitors' limit. The page test found it; the fix is above.
 
+## The web tool's fourth piece: the first answer, who is slipping away
+
+- **Nothing new was invented.** The statuses, the cut-offs (2 and 4 usual gaps, 6 orders, 30%) and the buying-less sign are the ones built and tested in notebook 03 (`segmentation\attrition.py`). The new file, `segmentation\slipping.py`, only joins a visitor's file to them.
+- **Judged as of the last date in the file.** Judging as of today would call every customer in an old export "gone quiet". The last date in the file is the honest "now" for that file.
+- **A day with only returns is not an order.** Notebook 03 counted every store-day. A day that nets to zero or below is a credit, not an order, so the page leaves it out of the ordering rhythm (it still counts in spend). On the full Iowa year this moves one store, and a test pins that down: 1,954 on rhythm against the notebook's 1,955, and 182 buying less against 183.
+- **The small-account floor scales with the file.** Iowa used a fixed 2,000 dollars, which was about 11% of its median store's quarter. A distributor's amounts could be in any currency or size, so the page uses a tenth of the median customer's base quarter. On Iowa that is 1,818 dollars, and it gives exactly the notebook's 183. A test multiplies every amount by 1,000 and checks nothing changes.
+- **It says when to trust it less.** The holiday, seasons, short-history and few-customers warnings come straight from what notebook 03 found in the Iowa year.
+- **The figures were checked a second way.** The sample's counts (260, 2, 16, 22, 24) and the overdue spend (194,523) were worked out separately from the raw CSV with plain pandas and the notebook's functions, and the page test checks the page shows those exact numbers.
+- **The column choice travels in the form.** Nothing is saved between pages, so the check page's answer button carries the token and the chosen columns as hidden fields, and the answer page re-reads the held file.
+
 ## The project page
 
 The page on the owner's portfolio is generated, never written by hand. `scripts\build_site.py` takes the saved notebooks, the documents and the front-page text in `site\index.html`, and writes a static folder into the portfolio project. Three things to know:
@@ -203,6 +213,7 @@ One line each, with why. This is the one place they live.
 | Typed numbers on the project page (`site\index.html`) are checked by hand against the notebooks whenever a notebook's result changes | The build cannot know a typed number went stale |
 | The milestone line and milestones page are never typed: the build reads them from `docs\Site-Milestones.md`; rebuild the page after a milestone changes | The portfolio shows employers the plan, and it must match |
 | The sample `data\sample\iowa-sample-sales.csv` ships with the app and is only ever read by it; rebuild it with `scripts\make_sample_sales.py`, never edit it by hand, and re-check the figures in `tests\test_demo.py` if it changes | The demonstration and its tests rely on its exact figures, and its CC BY credit describes how it was made |
+| The answer pages use the tested rules in `segmentation\attrition.py` (and the other notebook modules) unchanged; a cut-off changes there, in one place, with the notebook re-run and its test results re-checked | The page's "How sure is this?" figures come from those tests and are only true for those rules |
 | `data\raw\iowa*` is never committed | 653 MB, and the processed tables are enough to rebuild everything |
 | Name people by role ("the owner"), never by name, in documents | Instructions version 11 |
 

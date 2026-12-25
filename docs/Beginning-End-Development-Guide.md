@@ -1077,6 +1077,49 @@ Also: one rule added to the Learning Guide's rules (the sample is only read and 
 
 **MFA confirmed (same day).** The owner confirmed MFA is on for every account that controls the project: GitHub, the schirko.com registrar and DNS (GoDaddy), OVHcloud and Coolify. Security.md S4 moved from Not yet to Done (the checklist now stands at 12 Done, 7 Partly, 11 Not yet, 20 Doesn't apply, 3 Shared) and item 77 is closed. Desk item 90 stays open: the checklist itself still asks each project to record S4.
 
+### Step 35 — Tool step 4: the first answer, who is slipping away (2026-12-24, item 91)
+
+**Why this one first.** Tool-Design.md puts question 2 first because a sales manager can act on it the same day, and its rules were already built and tested in notebook 03 (Step 20, `segmentation\attrition.py`).
+
+**The owner's decision.** Judge each customer as of the **last date in the file**, not today (recommended by the project manager, agreed 2026-12-24). An export from months ago would otherwise show every customer as gone quiet.
+
+**What was built.**
+
+| File | Change |
+|---|---|
+| `segmentation\slipping.py` | New. `customer_days()` turns the visitor's table into one row per customer per day, net of credits, leaving out lines the file check calls unreadable. `find_slipping()` runs the notebook's `rhythm()` and `spend_change()` as of the last date, adds 12-month spend, flags buying less only for customers on rhythm, ranks largest first, totals each status, and raises the warnings. The tested cut-offs are named constants at the top |
+| `app\main.py` | `POST /slipping`. The token-and-columns form reading that `/check` did is now one helper, `held_and_mapping()`, shared by both pages, so both refuse the same things the same way |
+| `app\templates\slipping.html` | New: the status table, "Read this first", the three lists (25 largest each), "How sure is this?" and "Back to the file check" |
+| `app\templates\_carry.html` | New: the hidden token and column fields, so a page can pass the visitor's choices on without saving them |
+| `app\templates\checked.html` | "What's next" became "The answers", with the **Who is slipping away?** button |
+| `app\static\app.css` | Number columns right-aligned, the list tables, and a status table that fits a phone |
+| `tests\test_slipping.py` | New, 12 tests (below) |
+
+**Two deliberate changes from notebook 03, both tested.**
+
+1. **A day with only returns is not an order.** The notebook counted every store-day; 1,829 Iowa store-days (at 888 stores) net to zero or below. The page leaves them out of the rhythm but keeps them in spend. On the full Iowa year at 31 December 2025 this moves exactly one store:
+
+| Status | Notebook 03 | The page | Why different |
+|---|---|---|---|
+| On rhythm | 1,955 | 1,954 | One store's latest "order" was only a return |
+| Overdue | 26 | 26 | — |
+| Gone quiet | 108 | 107 | As above |
+| Too new to judge | 154 | 156 | Two stores have fewer than 6 real order days |
+| Buying less | 183 | 182 | One store moved out of "on rhythm" |
+
+2. **The small-account floor scales with the file.** Iowa's fixed 2,000 dollars was 11% of its median store's base quarter (18,181 dollars). The page uses 10% of the median customer's base quarter, which is 1,818 dollars on Iowa and gives exactly the notebook's 183 when the return-day change is set aside. A first idea, 0.1% of the whole quarter's spend, was rejected before it was used: on Iowa that would have been about 104,000 dollars, 50 times stricter than what was tested.
+
+**Results on the sample (31 December 2025).** 260 on rhythm (97.7% of 12-month spend), 2 overdue (194,523), 16 gone quiet (667,855), 22 too new (177,840), and 24 of those on rhythm buying less (2,207,152). The small-account floor is 1,862. Both the holiday and the seasons warnings appear, as they should for a one-year file ending on 31 December.
+
+**How it was checked.**
+- **A second calculation.** The sample's figures were worked out again from the raw CSV with plain pandas (its own date and amount parsing) and the notebook's `rhythm()` and `spend_change()`: 260 / 2 / 16 / 22, 24 buying less, floor 1,862, overdue spend 194,523, total 45,678,561.96. The page shows exactly these, and a test checks them.
+- `tests\test_slipping.py`, 12 tests: lines on one day become one customer-day and unreadable lines drop out; a file from 2021 is judged as of its own last date; a weekly customer three weeks late is gone quiet while a monthly one at the same date is on rhythm, with overdue and too-new cases; a returns-only day is not an order but counts in spend; when the whole market doubles, a flat customer is buying less (change −50%) and no one else is; multiplying every amount by 1,000 changes nothing but the floor; each warning appears when it should and none on a plain two-year file; the full Iowa year gives the table above; the check page's button carries exactly the chosen columns; the sample page shows the second calculation's figures; lists are largest first and capped; an expired token, a wrong column, a GET and a multipart body are all refused.
+- The full suite: 241 passed.
+- **Timing.** A million-line file (the Iowa store-days repeated) took 4.0 seconds to turn into customer-days, almost all of it reading dates, and 0.1 seconds to judge. Fine for now; item 94 would keep the parsed table with the held file.
+- **Looked at.** The page was run with uvicorn and opened in a headless Chrome at 1200 and 390 pixels wide. Fixes made from looking: the buying-less table was too wide (shorter headings, headings allowed to wrap); lists ran into the next heading (space added); the heading and its line both said "Worth a call" (heading shortened to "Overdue"); on a phone the status table hid its Share column (tighter cells); the "How sure" table's heading did not fit the buying-less row (now "What happened in the next 3 months").
+
+**New task items.** 92 (download the lists as CSV), 93 (let the visitor change the cut-offs), 94 (keep the parsed table), and 95 to 97 for the other three answer pages.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1125,6 +1168,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-23 | Tool step 3: "Try the sample" demonstration (Step 33); 11 tests; item 76 closed |
 | 2026-12-24 | Instructions version 15 adopted (Step 34): Disaster-Recovery.md links the shared recovery document; item 80 notes the 127.0.0.1 health check |
 | 2026-12-24 | MFA confirmed by the owner on all project accounts; Security.md S4 Done; item 77 closed |
+| 2026-12-24 | Tool step 4: the slipping-away answer page (Step 35); 12 tests; item 91 closed; items 92 to 97 added |
 
 ---
 IntelliDec LLC

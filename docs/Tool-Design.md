@@ -251,6 +251,7 @@ Every page keeps the pattern of the notebooks: how to read it, what it means, ho
 | 1 | Start | Built: what the tool does, the **Try the sample** button (built 2026-12-23, ahead of the answer pages so a visitor can already see the matching and check), the upload box, and what happens to the file |
 | 2 | Match the columns | Built 2026-12-21: guesses from names and contents, the visitor confirms; first five rows shown; required and optional columns marked |
 | 3 | File check | Built 2026-12-21: counts, dates, total, findings (repeats, unreadable values, credits, future dates, odd, missing and partial months, short history, few customers) and a month chart |
+| 5 | Slipping away | Built 2026-12-24 (`POST /slipping`, from the check page): judged as of the last date in the file; counts and 12-month spend per status; overdue, buying less and gone quiet lists, 25 largest each; warnings for holidays, seasons, short history, few customers and returns-only customers; "How sure is this?" from the Iowa tests. Two changes from notebook 03, both tested: a returns-only day is not an order, and the small-account floor is a tenth of the median customer's quarter instead of a fixed 2,000 dollars |
 | — | Delete my file now | Built 2026-12-21: on every page after the upload |
 
 Technical shape: `app\main.py` holds the pages and the privacy headers; `app\uploads.py` reads an upload into memory; the analysis will come from the tested `segmentation` package unchanged.

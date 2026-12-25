@@ -4,7 +4,7 @@
 
 - **Status:** In Progress
 - **Updated:** 2026-12-24
-- **Summary:** The tool uploads a file (or tries a built-in sample), matches its columns and checks it, keeping the file in memory only; the four answer pages are next.
+- **Summary:** The tool uploads a file (or tries a built-in sample), matches its columns, checks it and answers who is slipping away, keeping the file in memory only; three more answer pages are next.
 - **Docs standard:** 11 (partial, see 75)
 - **Instructions:** 15
 - **Security checklist:** 3

@@ -72,6 +72,30 @@ What it looks for, and why:
 
 A bar chart shows the invoice lines in each month. Bars should be roughly even unless the business is seasonal.
 
+### Step 4: who is slipping away
+
+At the bottom of the check page, under **The answers**, press **Who is slipping away?**. The page judges every customer **as of the last date in your file**, not today, so an export from last year still gives a fair answer.
+
+Each customer is compared with their own usual gap between orders (the middle value of all their gaps), so a customer who orders monthly is not called late after two weeks:
+
+| Status | What it means | What to do |
+|---|---|---|
+| **On rhythm** | No more than two of their usual gaps since the last order | Nothing |
+| **Overdue** | More than two, up to four | Worth a call |
+| **Gone quiet** | More than four | Probably lost; find out why |
+| **Too new to judge** | Fewer than six order days in the file | Nothing yet |
+| **Buying less** | On rhythm, but the latest 13 weeks are 30% or more below the 13 before, after allowing for how all customers moved | Worth a look; check for a seasonal reason first |
+
+How to read it:
+- **The table at the top** counts the customers in each status and their spend over the last 12 months, so you can see how much business sits in each.
+- **Read this first** appears when the answer is weaker than usual: a file ending in the holiday weeks, under two years of history (seasons can look like slipping), under 182 days (buying less is left out), fewer than 30 customers who can be judged, or customers who only have returns.
+- **The three lists** (overdue, buying less, gone quiet) show the 25 largest customers in each, by spend over the last 12 months, with the last order, the usual gap, the days since, and for buying less the spend change.
+- **How sure is this?** gives what the same rules did when they were tested on Iowa's liquor stores. Your customers are not those stores, so take it as a guide.
+
+Amounts are net of credits. A day with only returns does not count as an order. Customers whose earlier 13 weeks were under a tenth of the typical customer's are left out of "buying less", because small accounts swing for no reason; the page says what that amount was.
+
+**Back to the file check** returns to the previous page without uploading again.
+
 ### Deleting your file
 
 **Delete my file now** is on every page after the upload. It removes the file from the server's memory at once, and the next page confirms it. If you don't press it, the file is deleted 30 minutes after you last used it.
@@ -92,6 +116,7 @@ A bar chart shows the invoice lines in each month. Bars should be roughly even u
 | "… is chosen for more than one thing" | One column was picked twice | Each column can be used once |
 | "Your file is no longer held" | 30 minutes passed, the file was deleted, or the tool restarted | Upload it again |
 | "The tool is busy" | Many files are being held at once | Try again in a few minutes. The sample still works while the tool is busy |
+| "No line in the file has a readable customer, date and amount" on the slipping-away page | The columns chosen hold no usable values | Go back to the file check: it shows what could not be read, and the match page lets you change the columns |
 | "The sample file is not available right now" or "could not be read" | The sample was not installed with the tool, or is damaged | Upload your own file; the admin should check the sample (below) |
 
 In every case, nothing from your file is kept.

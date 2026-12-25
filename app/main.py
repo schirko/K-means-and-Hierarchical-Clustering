@@ -4,8 +4,10 @@ Run locally:  uvicorn app.main:app --reload   (then open http://127.0.0.1:8000)
 
 The visitor's path through the tool:
   1. Start page: choose a file.          POST /upload  -> the file is held in memory, columns are guessed
-  2. Match the columns: confirm them.    POST /check   -> the file is checked, the answers come next
-  3. Delete my file now (any page).      POST /forget  -> the file is removed from memory at once
+  2. Match the columns: confirm them.    POST /check   -> the file is checked
+  3. Answer: who is slipping away.       POST /slipping -> overdue, buying less and gone quiet customers,
+                                                         judged as of the last date in the file
+  4. Delete my file now (any page).      POST /forget  -> the file is removed from memory at once
   Or, instead of step 1: Try the sample. POST /demo    -> the built-in sample is held like an upload
 
 The sample (data/sample/iowa-sample-sales.csv, made from public data) is read once at start-up and
@@ -31,6 +33,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from segmentation.columns import HELP, LABELS, OPTIONAL, REQUIRED, ROLES, check_mapping, guess_roles
 from segmentation.filecheck import check_file, month_bars_svg
+from segmentation.slipping import BUYING_LESS, GONE_QUIET, OVERDUE, STATUS_TEXT, customer_days, find_slipping
 
 from . import settings as S
 from .store import MemoryStore, StoreFull
@@ -80,6 +83,7 @@ class ToolApp(FastAPI):
 
 SMALL_FORM_BYTES = 64 * 1024
 SAMPLE_MAX_ROWS = 100_000          # the sample has 10,931 rows
+LIST_LIMIT = 25                    # customers shown in each list on the slipping-away page
 
 
 async def small_form(request: Request):
@@ -173,29 +177,53 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
         token = store.put(S.SAMPLE_NAME, sample, demo=True)
         return show_match(request, token, store.get(token), summary)
 
-    @app.post("/check", response_class=HTMLResponse)
-    async def check(request: Request):
+    async def held_and_mapping(request: Request):
+        """Read a small form holding a token and a choice of columns. Returns (page, None) on a problem."""
         try:
             form = await small_form(request)
         except UploadError as error:
-            return problem(request, error.message, error.status)
+            return problem(request, error.message, error.status), None
         token = _form_value(form, "token")
         held = store.get(token)
         if held is None:
             return problem(request, f"Your file is no longer held. Files are deleted {settings.hold_minutes:g} "
                                     "minutes after they were last used, or when you delete them. Please upload "
-                                    "it again.", 410)
+                                    "it again.", 410), None
         try:
             summary = read_table(held.data, max(settings.max_rows, SAMPLE_MAX_ROWS) if held.demo else settings.max_rows)
         except UploadError as error:              # pragma: no cover - it was read once already
-            return problem(request, error.message, error.status)
+            return problem(request, error.message, error.status), None
         mapping = {role: _form_value(form, role) for role in ROLES}
         problems = check_mapping(mapping, summary.columns)
         if problems:
-            return show_match(request, token, held, summary, chosen=mapping, problems=problems, status=422)
+            return show_match(request, token, held, summary, chosen=mapping, problems=problems, status=422), None
+        return None, (token, held, summary, mapping)
+
+    @app.post("/check", response_class=HTMLResponse)
+    async def check(request: Request):
+        page, found = await held_and_mapping(request)
+        if page is not None:
+            return page
+        token, held, summary, mapping = found
         result = check_file(summary.table, mapping)
         return render(request, "checked.html", private=True, token=token, filename=held.filename, demo=held.demo,
                       mapping=mapping, result=result, chart=month_bars_svg(result.monthly))
+
+    @app.post("/slipping", response_class=HTMLResponse)
+    async def slipping(request: Request):
+        page, found = await held_and_mapping(request)
+        if page is not None:
+            return page
+        token, held, summary, mapping = found
+        days = customer_days(summary.table, mapping)
+        if days.empty:
+            return problem(request, "No line in the file has a readable customer, date and amount, so there is "
+                                    "nothing to judge. The file check page shows what could not be read.", 422)
+        result = find_slipping(days)
+        return render(request, "slipping.html", private=True, token=token, filename=held.filename, demo=held.demo,
+                      mapping=mapping, result=result, status_text=STATUS_TEXT, list_limit=LIST_LIMIT,
+                      lists=[(OVERDUE, "Overdue"), (BUYING_LESS, "Buying less"),
+                             (GONE_QUIET, "Gone quiet")])
 
     @app.post("/forget", response_class=HTMLResponse)
     async def forget(request: Request):

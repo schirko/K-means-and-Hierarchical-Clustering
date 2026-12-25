@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block page_title %}Who is slipping away · {{ title }}{% endblock %}
+{% set s = result.summary %}
+{% block content %}
+<h1>Who is slipping away</h1>
+<p class="lede">{% if demo %}The sample file{% else %}{{ filename }}{% endif %}, judged as of
+<b>{{ result.as_of.strftime("%d %B %Y") }}</b>, the last date in the file. Each customer is compared with
+their own usual pattern, so a customer who orders monthly is not called late after two weeks.</p>
+
+<div class="fit"><table class="facts statuses">
+<thead><tr><th>Status</th><th class="num">Customers</th><th class="num">Spend, last 12 months</th><th class="num">Share</th></tr></thead>
+<tbody>
+{% for status in ["On rhythm", "Overdue", "Gone quiet", "Too new to judge", "Buying less"] %}
+<tr{% if status == "Buying less" %} class="sub"{% endif %}><th>{{ status }}{% if status == "Buying less" %} <span class="why">(of those on rhythm)</span>{% endif %}</th>
+<td class="num">{% if status == "Buying less" and not result.buying_less_checked %}—{% else %}{{ "{:,}".format(s.loc[status, "customers"]) }}{% endif %}</td>
+<td class="num">{% if status == "Buying less" and not result.buying_less_checked %}—{% else %}{{ "{:,.0f}".format(s.loc[status, "spend_12m"]) }}{% endif %}</td>
+<td class="num">{% if status == "Buying less" and not result.buying_less_checked %}—{% else %}{{ "{:.1%}".format(s.loc[status, "share"]) }}{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+
+{% if result.caveats %}
+<h2>Read this first</h2>
+<ul class="findings">
+{% for c in result.caveats %}<li class="warning"><b>{{ c.title }}</b><br>{{ c.detail }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+{% for status, heading in lists %}
+{% set rows = result.list_of(status) %}
+{% if status != "Buying less" or result.buying_less_checked %}
+<h2>{{ heading }} ({{ "{:,}".format(rows | length) }})</h2>
+<p class="hint">{{ status_text[status] }}</p>
+{% if rows | length %}
+<div class="scroll"><table class="preview people">
+<thead><tr><th>Customer</th><th>Last order</th><th class="num">Usual gap, days</th><th class="num">Days since</th>
+{% if status == "Buying less" %}<th class="num">Spend change</th>{% endif %}<th class="num">Spend, 12 months</th></tr></thead>
+<tbody>
+{% for name, row in rows.head(list_limit).iterrows() %}
+<tr><td>{{ name }}</td><td>{{ row.last_order.strftime("%d %b %Y") }}</td><td class="num">{{ "{:.0f}".format(row.typical_gap) }}</td>
+<td class="num">{{ row.days_since }}</td>{% if status == "Buying less" %}<td class="num">{{ "{:+.0%}".format(row.change) }}</td>{% endif %}
+<td class="num">{{ "{:,.0f}".format(row.spend_12m) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if rows | length > list_limit %}<p class="note">The {{ list_limit }} largest are shown, of {{ "{:,}".format(rows | length) }}.</p>{% endif %}
+{% else %}<p class="note">None.</p>{% endif %}
+{% endif %}
+{% endfor %}
+
+<h2>How sure is this?</h2>
+<p>These rules were tested on a year of Iowa's state liquor sales: stand at a past date, flag customers using only
+the orders before it, then see what they did in the next three months. Two test dates gave:</p>
+<table class="facts">
+<thead><tr><th>Status at the test date</th><th>What happened in the next 3 months</th></tr></thead>
+<tbody>
+<tr><th>On rhythm</th><td>About 1 in 100 placed no order</td></tr>
+<tr><th>Overdue</th><td>15% and 45% placed no order: clearly more at risk, though how much more was not pinned down (26 and 29 stores)</td></tr>
+<tr><th>Gone quiet</th><td>Over 90% placed no order</td></tr>
+<tr><th>Buying less</th><td>About 7 in 10 were still well down a quarter later, against about 2 in 10 of the others</td></tr>
+</tbody></table>
+<p class="note">Your customers are not Iowa's stores, so treat these as a guide, not a promise. In Iowa a store cannot
+change supplier, so the test shows the rules find customers who stop, not customers who move to a competitor. About a
+quarter of the stores that stopped gave no warning at all. Amounts are net of credits; a day with only returns is not
+counted as an order. Buying less leaves out customers whose earlier 13 weeks came to under {{ "{:,.0f}".format(result.min_base) }}
+(a tenth of the typical customer's), because small accounts swing for no reason.</p>
+
+<form class="answer" action="/check" method="post">
+{% include "_carry.html" %}
+<button type="submit" class="secondary">Back to the file check</button>
+</form>
+{% if demo %}{% include "_sample_credit.html" %}{% endif %}
+{% include "_forget.html" %}
+{% endblock %}
