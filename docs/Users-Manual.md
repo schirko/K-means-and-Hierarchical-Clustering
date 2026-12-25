@@ -96,6 +96,21 @@ Amounts are net of credits. A day with only returns does not count as an order. 
 
 **Back to the file check** returns to the previous page without uploading again.
 
+### Step 5: who buys alike
+
+This answer needs a **product** column: product groups or categories work best (an item class, a department), single items less well. If you chose none on the match page, the **Who buys alike?** button is greyed out; go back and choose one.
+
+The page groups customers by the **make-up** of what they buy, not how much. Each customer's spend becomes shares that add up to 100%, so a store spending 2,000 a month and one spending 200,000 land together if they buy the same mix.
+
+How to read it:
+- **The table at the top** lists the groups with their customers, share of all spend, and typical (median) spend.
+- **Who is left out:** customers with fewer than 6 order days, or total spend under 7.5% of the typical customer's. A mix worked out from a handful of orders is noise. The page says how many and what share of spend.
+- **What sets each group apart** shows each group's average mix next to the average customer's. **Bold** marks a lean: at least 1.3 times the average share and 5 points above it. A group is named from its leans ("Leans to Tequila and Brandy"), or "Broad-range buyers" if it has none.
+- **The group lists** show the 25 largest customers in each, how firmly each sits (**Firmly**, **Leans this way**, or **Could go either way** when it is about as close to a second group), and that second group.
+- **How sure is this?** shows how the number of groups was chosen (the evidence for 2 to 6 groups, with the chosen one marked), how often a second method agrees, and how many customers could go either way.
+
+If the product column has more than 12 values, the 11 with the most spend are kept and the rest are counted together as "Everything else"; the page says so.
+
 ### Deleting your file
 
 **Delete my file now** is on every page after the upload. It removes the file from the server's memory at once, and the next page confirms it. If you don't press it, the file is deleted 30 minutes after you last used it.
@@ -116,6 +131,8 @@ Amounts are net of credits. A day with only returns does not count as an order. 
 | "… is chosen for more than one thing" | One column was picked twice | Each column can be used once |
 | "Your file is no longer held" | 30 minutes passed, the file was deleted, or the tool restarted | Upload it again |
 | "The tool is busy" | Many files are being held at once | Try again in a few minutes. The sample still works while the tool is busy |
+| "Grouping customers by what they buy needs a product or product group column" | No product column was chosen | Go back to the match page and choose one, then check the file again |
+| "Too few customers to group" or "Only one product group" on the buy-alike page | Fewer than 30 customers have enough history, or the product column holds one value | Use a longer export, or a column with several product groups |
 | "No line in the file has a readable customer, date and amount" on the slipping-away page | The columns chosen hold no usable values | Go back to the file check: it shows what could not be read, and the match page lets you change the columns |
 | "The sample file is not available right now" or "could not be read" | The sample was not installed with the tool, or is damaged | Upload your own file; the admin should check the sample (below) |
 

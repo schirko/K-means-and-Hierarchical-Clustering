@@ -63,3 +63,6 @@ button.secondary { background: transparent; color: var(--ink); border: 1px solid
 .scroll { margin-bottom: 26px; }
 .fit { overflow-x: auto; }
 @media (max-width: 560px) { .statuses th, .statuses td { padding: 8px 8px; font-size: 15px; } .statuses .why { display: block; } }
+.mixes td.lean { font-weight: 700; color: var(--ink); }
+tr.chosen td { font-weight: 700; }
+button[disabled] { opacity: .45; cursor: not-allowed; }

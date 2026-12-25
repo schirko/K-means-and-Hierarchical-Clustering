@@ -169,6 +169,18 @@ The tool lives in `app\`. The first piece is a start page and a file check, buil
 - **The figures were checked a second way.** The sample's counts (260, 2, 16, 22, 24) and the overdue spend (194,523) were worked out separately from the raw CSV with plain pandas and the notebook's functions, and the page test checks the page shows those exact numbers.
 - **The column choice travels in the form.** Nothing is saved between pages, so the check page's answer button carries the token and the chosen columns as hidden fields, and the answer page re-reads the held file.
 
+## The web tool's fifth piece: the second answer, who buys alike
+
+- **Notebook 04 decided by looking; the page decides by written rules.** Nobody is looking when a visitor uploads a file, so each judgement call became a rule, and each rule was checked to give notebook 04's answer on the Iowa year:
+  - *How many groups:* of 2 to 6, the best silhouette among those that survive resampling (worst 5% of 30 redraws at 0.80 or better). On Iowa it picks 3, as the notebook did by weighing four kinds of evidence.
+  - *Who is judged:* 6 order days and 7.5% of the median customer's spend. Iowa's 5,000 dollars was 7.4% of its median store; the share keeps the rule fair for any currency or size of business.
+  - *Product groups:* the visitor's own column, the 11 largest kept and the rest together. Notebook 04 gathered 48 names into 12 by hand; a visitor's file could hold thousands of items.
+  - *Names:* a group "leans to" a product group when its share is both 1.3 times the average customer's **and** 5 points above it. The first try used only the 1.3 times test, and Iowa's broad-range group came out as "Leans to Gin" because gin went from 1% to 2%. A lean has to be material as well as relative.
+- **The result on Iowa:** 1,067 / 799 / 217 stores against the notebook's 1,075 / 793 / 217; 99.6% placed the same; the same 242 border stores as notebook 05.
+- **The names compare with the average customer, not an even split.** In a made-up test, customers with an even mix of four products were named "Leans to Cheese and Dates", because the other groups pulled the average down to 15% for those two. That is the rule working: compared with the average customer, they do buy more of them.
+- **Ward only sees up to 3,000 customers.** Its memory grows with the square of the customers; the page says when it used a sample.
+- **The sample needs a product column.** The sample file had none, so it is rebuilt from the raw Iowa download with a "Product Group" column (the 12 spirit families); `scripts\make_sample_sales.py` checks every store-day adds up to the processed table before writing.
+
 ## The project page
 
 The page on the owner's portfolio is generated, never written by hand. `scripts\build_site.py` takes the saved notebooks, the documents and the front-page text in `site\index.html`, and writes a static folder into the portfolio project. Three things to know:

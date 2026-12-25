@@ -1120,6 +1120,46 @@ Also: one rule added to the Learning Guide's rules (the sample is only read and 
 
 **New task items.** 92 (download the lists as CSV), 93 (let the visitor change the cut-offs), 94 (keep the parsed table), and 95 to 97 for the other three answer pages.
 
+### Step 36 — Tool step 5: the second answer, who buys alike (2026-12-24, item 95)
+
+**Why.** Question 1 is the project's original question (the college project was about exactly this), and notebook 04 had built and tested the method on the Iowa year (Step 21).
+
+**What was built.**
+
+| File | Change |
+|---|---|
+| `segmentation\alike.py` | New. `spend_by_product()` turns the visitor's table into spend by customer and product value, plus order days (days netting above zero, as on the slipping-away page). `find_groups()` applies the written rules below, then runs k-means, names the groups, measures the border margin (notebook 05's 0.10), and cross-checks with Ward |
+| `app\main.py` | `POST /alike`, using the same `held_and_mapping()` helper; answers 422 in plain words when no product column was chosen |
+| `app\templates\alike.html` | New: groups table, who was left out, "Read this first", the mix table with leans in bold, the group lists, and "How sure is this?" with the evidence for 2 to 6 groups |
+| `app\templates\checked.html` | A **Who buys alike?** button, greyed out with a note when no product column was chosen |
+| `app\static\app.css` | Leans in bold, the chosen row in bold, a greyed-out button |
+| `scripts\make_sample_sales.py` | Rebuilt to read the raw Iowa download and write one row per store, per order day, per product group (the 12 spirit families), for the same 300 stores; it stops unless every store-day matches the processed table to the cent. Tested here on a small made-up download (with repeated lines, like the real one). **Not yet run on the real file:** item 98 |
+| `tests\test_alike.py` | New, 12 tests (below) |
+
+**The written rules, each checked against notebook 04 on the full Iowa year.**
+
+| Notebook 04 decided by looking | The page's rule | Iowa result |
+|---|---|---|
+| Stores with at least 5,000 dollars and 6 order days | 6 order days and 7.5% of the median customer's spend (5,000 was 7.4% of Iowa's median store, 67,673) | Floor 5,075 dollars; 2,083 stores grouped against 2,085 |
+| 48 category names gathered into 12 families by hand | The visitor's own values; the 11 with the most spend kept and the rest together as "Everything else" | Not needed: Iowa's 12 families went in as they were |
+| 3 groups, from four kinds of evidence | Of 2 to 6, the best silhouette among the groupings whose worst 5% of 30 resamples still match at 0.80 or better | 3 groups: silhouette 0.225, worst 5% 0.93 (4 groups: 0.75, not stable) |
+| Groups named by hand from what they buy | A group leans to a product group at 1.3 times the average customer's share **and** 5 points above it; up to two leans in a name; no lean is "Broad-range buyers" | Leans to Whiskey liqueur (1,067), Broad-range buyers (799), Leans to Tequila and Brandy (217) |
+
+Against the notebook's groups: 99.6% of the 2,083 stores in common are placed the same, and the pairing is the obvious one (whiskey-liqueur, broad-range, tequila-and-brandy). The page counts 242 stores on a border, as notebook 05 did. Ward, on the page, agrees on 89% (notebook 04: 86%, run on all stores rather than the page's settings).
+
+**Decisions.**
+- **A lean must be relative and material.** The first rule used only "1.3 times the average". On Iowa it named the broad-range group "Leans to Gin", because gin rose from 1.0% to 1.9% of spend. Adding "and 5 points above" gave the notebook's three names. With the 5-point test the broad-range group's nearest candidate is American whiskey at 4.6 points, close to the line; the name could flip on another file, which is acceptable because the shares are shown next to it.
+- **Each group's biggest shares are shown under its heading,** not the products it leans to most against the average. The first version listed "Dates 10% (average 15%)" for a group that buys less dates than average, which reads as a lean.
+- **30 resamples, not notebook 04's 100,** so the page answers in about 3 seconds on Iowa's 2,083 stores (2.7 seconds, timed here; the stability figures differ from the notebook's in the second decimal).
+- **Ward on at most 3,000 customers,** because its memory grows with the square of the customers. The page says when it used a sample.
+- **Not carried over yet:** the half-year check (item 100) and gathering product values into groups on the page (item 99).
+
+**How it was checked.**
+- `tests\test_alike.py`, 12 tests: three made-up kinds of customer (mostly apples, mostly bread, an even mix), with sizes varying tenfold, are found exactly, named, and Ward agrees fully; making half the customers 1,000 times larger does not change any customer's group; customers below the order-day and spend floors are left out; 19 product values become 11 plus "Everything else" with a warning; too few customers or one product value gives no groups and says why; the k rule picks the best stable silhouette, or the most stable when none is; a doubling from 1% to 2% is not a lean; spend and order days are read correctly from a file with credits and blanks; the full Iowa year gives the table above; the page shows the three groups, the chosen k and the agreement; without a product column the button is greyed out and the page answers 422; an expired token, a GET and a multipart body are refused.
+- The full suite: 253 passed.
+- **Looked at** in a headless Chrome at 1200 and 390 pixels. Two fixes came from it: the group lines now show the biggest shares (see above), and "0 on a border" became "None on a border". On a phone the wide tables scroll sideways inside their frames, as on the other pages.
+- **Waiting on item 98:** the sample has no product column, so "Try the sample" cannot show this page yet. When the sample is rebuilt, its row count, the file check's figures and the slipping-away figures are re-checked, the sample's tests updated, and this page checked on it.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1169,6 +1209,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-24 | Instructions version 15 adopted (Step 34): Disaster-Recovery.md links the shared recovery document; item 80 notes the 127.0.0.1 health check |
 | 2026-12-24 | MFA confirmed by the owner on all project accounts; Security.md S4 Done; item 77 closed |
 | 2026-12-24 | Tool step 4: the slipping-away answer page (Step 35); 12 tests; item 91 closed; items 92 to 97 added |
+| 2026-12-24 | Tool step 5: the buy-alike answer page (Step 36); 12 tests; sample builder now reads the raw file (item 98); items 98 to 100 added |
 
 ---
 IntelliDec LLC

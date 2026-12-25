@@ -66,9 +66,12 @@ The one task list for this project. Numbers are never reused or changed.
 | 92 | Enhancement | Download each slipping-away list (and later every list) as a CSV, so a sales manager can work through it (Tool-Design.md page 9). Same small form, `no-store`, built in memory, never saved | Medium |
 | 93 | Enhancement | Let the visitor adjust the slipping-away cut-offs (overdue and quiet gaps, buying-less drop) with the tested values as defaults, as Tool-Design.md asks; the "How sure is this?" figures must then say they apply to the defaults only | Low |
 | 94 | Enhancement | Keep the parsed customer-day table with the held file, so each answer page does not re-read the whole file. A million-line file takes about 4 seconds to read on each page (timed 2026-12-24, almost all of it reading dates); deleted with the file | Low |
-| 95 | Task | Answer page 2: who buys alike (question 1), from notebook 04 | High |
+| 95 | Task | Answer page 2: who buys alike (question 1), from notebook 04. Built 2026-12-24 and tested (Development Guide Step 36); closes once the sample has a product group column (item 98) and the page is checked on it | High |
 | 96 | Task | Answer page 3: who doesn't fit their label (question 3), from notebook 05; needs an account-type column | Medium |
 | 97 | Task | Answer page 4: where each group is (question 4), from notebook 06; needs a zip code column | Medium |
+| 98 | Task | Owner: rebuild the sample with a product group column: run `python scripts\make_sample_sales.py` on the PC (it reads the raw Iowa download in `data\raw`, a few minutes), then tell the project manager, who updates the sample's tests and figures (item 95 closes after) | High |
+| 99 | Enhancement | Let the visitor gather their product values into groups on the page (notebook 04 did this by hand for Iowa's 48 names); today the 11 largest values are kept and the rest put together | Low |
+| 100 | Enhancement | "How sure is this?" on the buy-alike page: add the half-year check (does each customer stay in its group from one half of the file to the other), which notebook 04 used; needs a year of history | Low |
 | 62 | Task | Owner: choose the project's name (card title and tool name). Working title until then: Customer Segmentation for Distributors | Medium |
 
 ## Closed

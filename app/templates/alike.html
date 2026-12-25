@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block page_title %}Who buys alike · {{ title }}{% endblock %}
+{% block content %}
+<h1>Who buys alike</h1>
+<p class="lede">{% if demo %}The sample file{% else %}{{ filename }}{% endif %}: customers grouped by the
+<b>make-up</b> of what they buy, from the <b>{{ mapping.product }}</b> column. Each customer's spend is turned into
+shares that add up to 100%, so a big customer and a small one with the same mix land together; size is shown
+afterwards.</p>
+
+{% if result.k is none %}
+<ul class="findings">{% for c in result.caveats %}<li class="warning"><b>{{ c.title }}</b><br>{{ c.detail }}</li>{% endfor %}</ul>
+{% else %}
+{% set g = result.groups %}
+<div class="fit"><table class="facts statuses">
+<thead><tr><th>Group</th><th class="num">Customers</th><th class="num">Share of spend</th><th class="num">Typical spend</th></tr></thead>
+<tbody>
+{% for name, row in g.iterrows() %}
+<tr><th>{{ name }}</th><td class="num">{{ "{:,}".format(row.customers) }}</td><td class="num">{{ "{:.0%}".format(row.share_of_spend) }}</td>
+<td class="num">{{ "{:,.0f}".format(row.typical_spend) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="note">{{ "{:,}".format(result.customers_judged) }} customers grouped. {{ "{:,}".format(result.customers_left_out) }}
+left out ({{ "{:.1%}".format(result.spend_left_out_share) }} of spend): fewer than 6 order days, or under
+{{ "{:,.0f}".format(result.min_spend) }} in total (7.5% of the typical customer's), because a mix worked out from a
+few orders is noise.{% if no_product %} {{ "{:,}".format(no_product) }} lines with no product are left out of the mix.{% endif %}</p>
+
+{% if result.caveats %}
+<h2>Read this first</h2>
+<ul class="findings">{% for c in result.caveats %}<li class="warning"><b>{{ c.title }}</b><br>{{ c.detail }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>What sets each group apart</h2>
+<div class="scroll"><table class="preview people mixes">
+<thead><tr><th>Product group</th>{% for name in g.index %}<th class="num">{{ name }}</th>{% endfor %}<th class="num">All customers</th></tr></thead>
+<tbody>
+{% for product in result.product_groups %}
+<tr><td>{{ product }}</td>{% for name in g.index %}{% set share = result.mix.loc[name, product] %}{% set avg = result.mix.loc["All customers", product] %}
+<td class="num{% if avg > 0 and share >= lean_at * avg and share - avg >= lean_points %} lean{% endif %}">{{ "{:.0%}".format(share) }}</td>{% endfor %}
+<td class="num">{{ "{:.0%}".format(result.mix.loc["All customers", product]) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="hint">Each column is the average customer in that group: what share of their spend goes to each product
+group. <b>Bold</b> marks a lean: at least 1.3 times the average customer's share and 5 points above it. A group with
+no lean is named "broad-range".</p>
+
+{% for name, row in g.iterrows() %}
+{% set rows = result.members_of(name) %}
+<h2>{{ name }} ({{ "{:,}".format(row.customers) }})</h2>
+<p class="hint">Biggest shares: {% for product, share, avg in row.top %}{{ product }} {{ "{:.0%}".format(share) }} (average {{ "{:.0%}".format(avg) }}){% if not loop.last %} · {% endif %}{% endfor %}.
+{% if row.border %}{{ "{:,}".format(row.border) }} could go either way.{% else %}None on a border.{% endif %}</p>
+<div class="scroll"><table class="preview people">
+<thead><tr><th>Customer</th><th class="num">Spend</th><th>How firmly</th><th>Next nearest group</th></tr></thead>
+<tbody>
+{% for customer, m in rows.head(list_limit).iterrows() %}
+<tr><td>{{ customer }}</td><td class="num">{{ "{:,.0f}".format(m.spend) }}</td>
+<td>{% if m.margin < border_at %}Could go either way{% elif m.margin < 0.3 %}Leans this way{% else %}Firmly{% endif %}</td>
+<td>{{ m.runner_up }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if rows | length > list_limit %}<p class="note">The {{ list_limit }} largest are shown, of {{ "{:,}".format(rows | length) }}.</p>{% endif %}
+{% endfor %}
+
+<h2>How sure is this?</h2>
+{% set e = result.evidence %}
+<p>The number of groups, {{ result.k }}, was chosen by a written rule: of 2 to 6 groups, the best silhouette (how
+much closer customers are to their own group than to the next) among those that survive resampling the customers
+(the worst 5% of {{ resamples }} redraws still match at 0.80 or better).</p>
+<div class="scroll"><table class="preview">
+<thead><tr><th>Groups</th><th class="num">Silhouette</th><th class="num">Spread removed by adding the group</th>
+<th class="num">Stability, typical</th><th class="num">Stability, worst 5%</th></tr></thead>
+<tbody>{% for k, r in e.iterrows() %}<tr{% if k == result.k %} class="chosen"{% endif %}><td>{{ k }}{% if k == result.k %} (chosen){% endif %}</td>
+<td class="num">{{ "{:.2f}".format(r.silhouette) }}</td><td class="num">{{ "{:.0%}".format(r.spread_removed) }}</td>
+<td class="num">{{ "{:.2f}".format(r.stability_typical) }}</td><td class="num">{{ "{:.2f}".format(r.stability_worst) }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<ul>
+<li><b>A second method agrees on {{ "{:.0%}".format(result.ward_agreement) }}.</b> Ward hierarchical clustering, run on
+{% if result.ward_customers < result.customers_judged %}{{ "{:,}".format(result.ward_customers) }} of the customers{% else %}the same customers{% endif %},
+put that share in matching groups.</li>
+<li><b>{{ "{:,}".format(result.border) }} customers ({{ "{:.0%}".format(result.border / result.customers_judged) }}) could go either way:</b>
+about as close to a second group as to their own. In the Iowa test, customers like these were placed differently by
+the second method about half the time.</li>
+<li>On Iowa's 2,085 liquor stores the same rules found 3 groups, silhouette 0.23, with 86% agreement between the two
+methods; 91% of stores stayed in their group from one half of the year to the other. A silhouette near 0.2 means
+the groups are real leanings, not sharp types.</li>
+</ul>
+{% endif %}
+
+<form class="answer" action="/check" method="post">
+{% include "_carry.html" %}
+<button type="submit" class="secondary">Back to the file check</button>
+</form>
+{% if demo %}{% include "_sample_credit.html" %}{% endif %}
+{% include "_forget.html" %}
+{% endblock %}

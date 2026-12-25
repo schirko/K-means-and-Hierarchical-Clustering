@@ -7,6 +7,7 @@ The visitor's path through the tool:
   2. Match the columns: confirm them.    POST /check   -> the file is checked
   3. Answer: who is slipping away.       POST /slipping -> overdue, buying less and gone quiet customers,
                                                          judged as of the last date in the file
+     Answer: who buys alike.             POST /alike    -> groups by the make-up of spend (needs a product column)
   4. Delete my file now (any page).      POST /forget  -> the file is removed from memory at once
   Or, instead of step 1: Try the sample. POST /demo    -> the built-in sample is held like an upload
 
@@ -33,6 +34,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from segmentation.columns import HELP, LABELS, OPTIONAL, REQUIRED, ROLES, check_mapping, guess_roles
 from segmentation.filecheck import check_file, month_bars_svg
+from segmentation.alike import BORDER_AT, LEAN_AT, LEAN_POINTS, RESAMPLES, find_groups, spend_by_product
 from segmentation.slipping import BUYING_LESS, GONE_QUIET, OVERDUE, STATUS_TEXT, customer_days, find_slipping
 
 from . import settings as S
@@ -224,6 +226,24 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
                       mapping=mapping, result=result, status_text=STATUS_TEXT, list_limit=LIST_LIMIT,
                       lists=[(OVERDUE, "Overdue"), (BUYING_LESS, "Buying less"),
                              (GONE_QUIET, "Gone quiet")])
+
+    @app.post("/alike", response_class=HTMLResponse)
+    async def alike(request: Request):
+        page, found = await held_and_mapping(request)
+        if page is not None:
+            return page
+        token, held, summary, mapping = found
+        if not mapping.get("product"):
+            return problem(request, "Grouping customers by what they buy needs a product or product group column. "
+                                    "Go back to matching the columns and choose one.", 422)
+        spend, order_days, no_product = spend_by_product(summary.table, mapping)
+        if spend.empty:
+            return problem(request, "No line in the file has a readable customer, date, amount and product, so "
+                                    "there is nothing to group. The file check page shows what could not be read.", 422)
+        result = find_groups(spend, order_days)
+        return render(request, "alike.html", private=True, token=token, filename=held.filename, demo=held.demo,
+                      mapping=mapping, result=result, no_product=no_product, list_limit=LIST_LIMIT,
+                      border_at=BORDER_AT, lean_at=LEAN_AT, lean_points=LEAN_POINTS, resamples=RESAMPLES)
 
     @app.post("/forget", response_class=HTMLResponse)
     async def forget(request: Request):

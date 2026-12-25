@@ -35,8 +35,14 @@ a month far taller or shorter than its neighbours is worth checking before trust
 <button type="submit">Who is slipping away?</button>
 <span class="hint">Customers ordering later or buying less than their own usual pattern, largest first.</span>
 </form>
-<p class="note">Three more answers are being built: customers who buy alike, who don't fit their account type,
-and where each group is.</p>
+<form class="answer" action="/alike" method="post">
+{% include "_carry.html" %}
+{% if mapping.product %}<button type="submit">Who buys alike?</button>
+<span class="hint">Groups of customers by the make-up of what they buy, from the <b>{{ mapping.product }}</b> column.</span>
+{% else %}<button type="submit" disabled>Who buys alike?</button>
+<span class="hint">Needs a product or product group column. Choose one on the match page to switch this on.</span>{% endif %}
+</form>
+<p class="note">Two more answers are being built: customers who don't fit their account type, and where each group is.</p>
 {% if demo %}
 <p>The sample is checked the same way as an uploaded file, so the notes above are what the check really found in it.
 When you are ready, <a href="/">upload your own file</a>.</p>
