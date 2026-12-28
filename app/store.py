@@ -23,7 +23,7 @@ class Held:
     filename: str
     data: bytes
     last_used: float
-    demo: bool = False          # the built-in sample, not a visitor's file
+    demo: bool = False  # the built-in sample, not a visitor's file
 
 
 class StoreFull(Exception):

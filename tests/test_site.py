@@ -85,7 +85,7 @@ def test_every_internal_link_is_absolute_and_resolves(built):
                 continue
             assert target.startswith("/scott/"), f"{page.name}: relative link {target}"
             if target.startswith(build_site.BASE):
-                path = target[len(build_site.BASE):].split("#")[0]
+                path = target[len(build_site.BASE) :].split("#")[0]
                 file = out / path / "index.html" if path == "" or path.endswith("/") else out / path
                 assert file.exists(), f"{page.name}: broken link {target}"
 
@@ -159,7 +159,9 @@ def test_front_page_shows_the_milestone_line_under_the_title(built):
     _, result = built
     front = (result["out"] / "index.html").read_text(encoding="utf-8")
     line = build_site.milestone_line(build_site.read_milestones(PROJECT / "docs" / "Site-Milestones.md"))
-    expected = f'<p class="milestone"><a href="/scott/customer-segmentation/milestones/">{line.replace("&", "&amp;")}</a></p>'
+    expected = (
+        f'<p class="milestone"><a href="/scott/customer-segmentation/milestones/">{line.replace("&", "&amp;")}</a></p>'
+    )
     assert expected in front
     assert front.index("<h1>") < front.index(expected) < front.index('class="lede"')
 
@@ -171,7 +173,7 @@ def test_milestones_page_lists_every_milestone(built):
     rows = build_site.read_milestones(PROJECT / "docs" / "Site-Milestones.md")
     assert text.count("<tr><td>") == len(rows)
     for r in rows:
-        assert f'<td>{r["number"]}</td>' in text
+        assert f"<td>{r['number']}</td>" in text
         if r["status"] == "Done":
             assert r["done"] in text, f"milestone {r['number']} is Done but has no done date"
     assert "[" not in "".join(r["name"] for r in rows)

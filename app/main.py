@@ -32,9 +32,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from segmentation.alike import BORDER_AT, LEAN_AT, LEAN_POINTS, RESAMPLES, find_groups, spend_by_product
 from segmentation.columns import HELP, LABELS, OPTIONAL, REQUIRED, ROLES, check_mapping, guess_roles
 from segmentation.filecheck import check_file, month_bars_svg
-from segmentation.alike import BORDER_AT, LEAN_AT, LEAN_POINTS, RESAMPLES, find_groups, spend_by_product
 from segmentation.slipping import BUYING_LESS, GONE_QUIET, OVERDUE, STATUS_TEXT, customer_days, find_slipping
 
 from . import settings as S
@@ -50,16 +50,19 @@ SECURITY_HEADERS = [
     (b"x-frame-options", b"DENY"),
     (b"strict-transport-security", b"max-age=31536000"),
     (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
-    (b"content-security-policy",
-     b"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
-     b"form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"),
+    (
+        b"content-security-policy",
+        b"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+        b"form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+    ),
 ]
 
 
 async def with_security_headers(app, scope, receive, send):
     """Run ``app`` and add the privacy and security headers to every response it sends."""
     if scope["type"] != "http":
-        return await app(scope, receive, send)
+        await app(scope, receive, send)
+        return
 
     async def send_with_headers(message):
         if message["type"] == "http.response.start":
@@ -84,8 +87,8 @@ class ToolApp(FastAPI):
 
 
 SMALL_FORM_BYTES = 64 * 1024
-SAMPLE_MAX_ROWS = 100_000          # the sample has 10,931 rows
-LIST_LIMIT = 25                    # customers shown in each list on the slipping-away page
+SAMPLE_MAX_ROWS = 200_000  # the sample has 80,372 rows (one per store, day and product group)
+LIST_LIMIT = 25  # customers shown in each list on the slipping-away page
 
 
 async def small_form(request: Request):
@@ -108,27 +111,39 @@ def _form_value(form, name: str) -> str | None:
 
 def create_app(settings: S.Settings | None = None, store: MemoryStore | None = None) -> FastAPI:
     settings = settings or S.Settings.from_env()
-    if store is None:                      # (not "store or ...": an empty store counts as false)
+    if store is None:  # (not "store or ...": an empty store counts as false)
         store = MemoryStore(minutes=settings.hold_minutes, max_bytes=settings.max_held_bytes)
     app = ToolApp(title=S.TITLE, docs_url=None, redoc_url=None, openapi_url=None, debug=False)
     app.state.store = store
     try:
-        sample = settings.sample_file.read_bytes()      # read once; shared, never written
+        sample = settings.sample_file.read_bytes()  # read once; shared, never written
     except OSError:
-        sample = None                                    # no sample shipped: the demo button is hidden
+        sample = None  # no sample shipped: the demo button is hidden
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
-    common = {"title": S.TITLE, "footer": S.FOOTER, "project_page": S.PROJECT_PAGE, "code_url": S.CODE_URL,
-              "max_mb": f"{settings.max_upload_mb:g}", "max_rows": f"{settings.max_rows:,}",
-              "hold_minutes": f"{settings.hold_minutes:g}", "labels": LABELS, "help": HELP,
-              "required": REQUIRED, "optional": OPTIONAL, "has_sample": sample is not None,
-              "sample_source": S.SAMPLE_SOURCE, "sample_source_url": S.SAMPLE_SOURCE_URL,
-              "sample_licence": S.SAMPLE_LICENCE, "sample_licence_url": S.SAMPLE_LICENCE_URL}
+    common = {
+        "title": S.TITLE,
+        "footer": S.FOOTER,
+        "project_page": S.PROJECT_PAGE,
+        "code_url": S.CODE_URL,
+        "max_mb": f"{settings.max_upload_mb:g}",
+        "max_rows": f"{settings.max_rows:,}",
+        "hold_minutes": f"{settings.hold_minutes:g}",
+        "labels": LABELS,
+        "help": HELP,
+        "required": REQUIRED,
+        "optional": OPTIONAL,
+        "has_sample": sample is not None,
+        "sample_source": S.SAMPLE_SOURCE,
+        "sample_source_url": S.SAMPLE_SOURCE_URL,
+        "sample_licence": S.SAMPLE_LICENCE,
+        "sample_licence_url": S.SAMPLE_LICENCE_URL,
+    }
 
     def render(request, name, status=200, private=False, **values):
         response = templates.TemplateResponse(request, name, {**common, **values}, status_code=status)
         if private:
-            response.headers["cache-control"] = "no-store"     # the page shows the visitor's own data
+            response.headers["cache-control"] = "no-store"  # the page shows the visitor's own data
         return response
 
     def problem(request, message, status=400):
@@ -139,10 +154,22 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
         if chosen is None:
             chosen = {r: g.column for r, g in guesses.items()}
         preview = summary.table.head(5)
-        return render(request, "match.html", status=status, private=True, token=token, filename=held.filename,
-                      demo=held.demo, size=f"{len(held.data) / (1024 * 1024):.1f}", summary=summary,
-                      guesses=guesses, chosen=chosen, problems=list(problems),
-                      preview_columns=list(preview.columns), preview_rows=preview.values.tolist())
+        return render(
+            request,
+            "match.html",
+            status=status,
+            private=True,
+            token=token,
+            filename=held.filename,
+            demo=held.demo,
+            size=f"{len(held.data) / (1024 * 1024):.1f}",
+            summary=summary,
+            guesses=guesses,
+            chosen=chosen,
+            problems=list(problems),
+            preview_columns=list(preview.columns),
+            preview_rows=preview.values.tolist(),
+        )
 
     @app.get("/", response_class=HTMLResponse)
     async def start(request: Request):
@@ -151,16 +178,22 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
     @app.post("/upload", response_class=HTMLResponse)
     async def upload(request: Request):
         try:
-            filename, data = await read_file_field(request.headers.get("content-type", ""),
-                                                   request.headers.get("content-length"),
-                                                   request.stream(), settings.max_upload_bytes)
+            filename, data = await read_file_field(
+                request.headers.get("content-type", ""),
+                request.headers.get("content-length"),
+                request.stream(),
+                settings.max_upload_bytes,
+            )
             summary = read_table(data, settings.max_rows)
             token = store.put(filename, data)
         except UploadError as error:
             return problem(request, error.message, error.status)
         except StoreFull:
-            return problem(request, "The tool is busy holding other visitors' files right now. Please try again "
-                                    "in a few minutes.", 503)
+            return problem(
+                request,
+                "The tool is busy holding other visitors' files right now. Please try again in a few minutes.",
+                503,
+            )
         return show_match(request, token, store.get(token), summary)
 
     @app.post("/demo", response_class=HTMLResponse)
@@ -174,7 +207,7 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
         try:
             # The sample is our own fixed file, so the visitors' row limit does not apply to it.
             summary = read_table(sample, max(settings.max_rows, SAMPLE_MAX_ROWS))
-        except UploadError:                    # a damaged sample: say so plainly rather than crash
+        except UploadError:  # a damaged sample: say so plainly rather than crash
             return problem(request, "The sample file could not be read. You can still upload your own.", 503)
         token = store.put(S.SAMPLE_NAME, sample, demo=True)
         return show_match(request, token, store.get(token), summary)
@@ -188,12 +221,16 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
         token = _form_value(form, "token")
         held = store.get(token)
         if held is None:
-            return problem(request, f"Your file is no longer held. Files are deleted {settings.hold_minutes:g} "
-                                    "minutes after they were last used, or when you delete them. Please upload "
-                                    "it again.", 410), None
+            return problem(
+                request,
+                f"Your file is no longer held. Files are deleted {settings.hold_minutes:g} "
+                "minutes after they were last used, or when you delete them. Please upload "
+                "it again.",
+                410,
+            ), None
         try:
             summary = read_table(held.data, max(settings.max_rows, SAMPLE_MAX_ROWS) if held.demo else settings.max_rows)
-        except UploadError as error:              # pragma: no cover - it was read once already
+        except UploadError as error:  # pragma: no cover - it was read once already
             return problem(request, error.message, error.status), None
         mapping = {role: _form_value(form, role) for role in ROLES}
         problems = check_mapping(mapping, summary.columns)
@@ -208,8 +245,17 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
             return page
         token, held, summary, mapping = found
         result = check_file(summary.table, mapping)
-        return render(request, "checked.html", private=True, token=token, filename=held.filename, demo=held.demo,
-                      mapping=mapping, result=result, chart=month_bars_svg(result.monthly))
+        return render(
+            request,
+            "checked.html",
+            private=True,
+            token=token,
+            filename=held.filename,
+            demo=held.demo,
+            mapping=mapping,
+            result=result,
+            chart=month_bars_svg(result.monthly),
+        )
 
     @app.post("/slipping", response_class=HTMLResponse)
     async def slipping(request: Request):
@@ -219,13 +265,26 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
         token, held, summary, mapping = found
         days = customer_days(summary.table, mapping)
         if days.empty:
-            return problem(request, "No line in the file has a readable customer, date and amount, so there is "
-                                    "nothing to judge. The file check page shows what could not be read.", 422)
+            return problem(
+                request,
+                "No line in the file has a readable customer, date and amount, so there is "
+                "nothing to judge. The file check page shows what could not be read.",
+                422,
+            )
         result = find_slipping(days)
-        return render(request, "slipping.html", private=True, token=token, filename=held.filename, demo=held.demo,
-                      mapping=mapping, result=result, status_text=STATUS_TEXT, list_limit=LIST_LIMIT,
-                      lists=[(OVERDUE, "Overdue"), (BUYING_LESS, "Buying less"),
-                             (GONE_QUIET, "Gone quiet")])
+        return render(
+            request,
+            "slipping.html",
+            private=True,
+            token=token,
+            filename=held.filename,
+            demo=held.demo,
+            mapping=mapping,
+            result=result,
+            status_text=STATUS_TEXT,
+            list_limit=LIST_LIMIT,
+            lists=[(OVERDUE, "Overdue"), (BUYING_LESS, "Buying less"), (GONE_QUIET, "Gone quiet")],
+        )
 
     @app.post("/alike", response_class=HTMLResponse)
     async def alike(request: Request):
@@ -234,16 +293,37 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
             return page
         token, held, summary, mapping = found
         if not mapping.get("product"):
-            return problem(request, "Grouping customers by what they buy needs a product or product group column. "
-                                    "Go back to matching the columns and choose one.", 422)
+            return problem(
+                request,
+                "Grouping customers by what they buy needs a product or product group column. "
+                "Go back to matching the columns and choose one.",
+                422,
+            )
         spend, order_days, no_product = spend_by_product(summary.table, mapping)
         if spend.empty:
-            return problem(request, "No line in the file has a readable customer, date, amount and product, so "
-                                    "there is nothing to group. The file check page shows what could not be read.", 422)
+            return problem(
+                request,
+                "No line in the file has a readable customer, date, amount and product, so "
+                "there is nothing to group. The file check page shows what could not be read.",
+                422,
+            )
         result = find_groups(spend, order_days)
-        return render(request, "alike.html", private=True, token=token, filename=held.filename, demo=held.demo,
-                      mapping=mapping, result=result, no_product=no_product, list_limit=LIST_LIMIT,
-                      border_at=BORDER_AT, lean_at=LEAN_AT, lean_points=LEAN_POINTS, resamples=RESAMPLES)
+        return render(
+            request,
+            "alike.html",
+            private=True,
+            token=token,
+            filename=held.filename,
+            demo=held.demo,
+            mapping=mapping,
+            result=result,
+            no_product=no_product,
+            list_limit=LIST_LIMIT,
+            border_at=BORDER_AT,
+            lean_at=LEAN_AT,
+            lean_points=LEAN_POINTS,
+            resamples=RESAMPLES,
+        )
 
     @app.post("/forget", response_class=HTMLResponse)
     async def forget(request: Request):
@@ -266,8 +346,12 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
     @app.exception_handler(Exception)
     async def crash(request: Request, exc: Exception):
         # A plain page: no stack trace, no file names, nothing from the visitor's file.
-        return render(request, "problem.html", status=500,
-                      message="Something went wrong on our side. Nothing from your file was kept; please try again.")
+        return render(
+            request,
+            "problem.html",
+            status=500,
+            message="Something went wrong on our side. Nothing from your file was kept; please try again.",
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):

@@ -9,10 +9,7 @@ from urllib.request import urlretrieve
 
 import pandas as pd
 
-WHOLESALE_URL = (
-    "https://archive.ics.uci.edu/ml/machine-learning-databases/"
-    "00292/Wholesale%20customers%20data.csv"
-)
+WHOLESALE_URL = "https://archive.ics.uci.edu/ml/machine-learning-databases/00292/Wholesale%20customers%20data.csv"
 
 # data/raw/ sits beside the segmentation/ package folder.
 # Figures UCI publishes for this dataset, used to confirm a file is the real one.

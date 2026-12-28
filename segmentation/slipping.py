@@ -24,13 +24,13 @@ from .attrition import GONE_QUIET, ON_RHYTHM, OVERDUE, STATUS_ORDER, TOO_NEW, rh
 from .columns import parse_amounts, parse_dates
 
 # The tested cut-offs (notebook 03; Tool-Design.md, "Question 2 as built and tested").
-OVERDUE_AT = 2.0          # lateness above this: overdue
-QUIET_AT = 4.0            # above this: gone quiet
-MIN_ORDERS = 6            # fewer order days: too new to judge
-DROP_AT = -0.30           # buying less: 30% or more below the market's movement
-WINDOW_DAYS = 91          # the two quarters compared by the buying-less sign
-MIN_BASE_OF_MEDIAN = 0.10 # buying less ignores customers whose base quarter is under 10% of the median customer's
-                          # (Iowa's tested 2,000 dollars was 11% of its median store, about 18,200 dollars)
+OVERDUE_AT = 2.0  # lateness above this: overdue
+QUIET_AT = 4.0  # above this: gone quiet
+MIN_ORDERS = 6  # fewer order days: too new to judge
+DROP_AT = -0.30  # buying less: 30% or more below the market's movement
+WINDOW_DAYS = 91  # the two quarters compared by the buying-less sign
+MIN_BASE_OF_MEDIAN = 0.10  # buying less ignores customers whose base quarter is under 10% of the median customer's
+# (Iowa's tested 2,000 dollars was 11% of its median store, about 18,200 dollars)
 
 BUYING_LESS = "Buying less"
 
@@ -45,11 +45,11 @@ class Caveat:
 class Slipping:
     as_of: pd.Timestamp
     first_date: pd.Timestamp
-    customers: pd.DataFrame          # one row per customer, largest spend first
-    summary: pd.DataFrame            # one row per status: customers, spend, share of spend
-    market: float | None             # the market's change between the two quarters (1.05 = up 5%)
-    buying_less_checked: bool        # False when there is under two quarters of history
-    min_base: float                  # the smallest base-quarter spend the buying-less sign looks at
+    customers: pd.DataFrame  # one row per customer, largest spend first
+    summary: pd.DataFrame  # one row per status: customers, spend, share of spend
+    market: float | None  # the market's change between the two quarters (1.05 = up 5%)
+    buying_less_checked: bool  # False when there is under two quarters of history
+    min_base: float  # the smallest base-quarter spend the buying-less sign looks at
     caveats: list[Caveat] = field(default_factory=list)
 
     def list_of(self, status: str) -> pd.DataFrame:
@@ -67,8 +67,9 @@ def customer_days(table: pd.DataFrame, mapping: dict[str, str | None]) -> pd.Dat
     dates, _ = parse_dates(table[mapping["date"]])
     amounts = parse_amounts(table[mapping["amount"]])
     usable = (customer != "") & dates.notna() & amounts.notna()
-    lines = pd.DataFrame({"store_no": customer[usable], "ordered_on": dates[usable].dt.normalize(),
-                          "dollars": amounts[usable]})
+    lines = pd.DataFrame(
+        {"store_no": customer[usable], "ordered_on": dates[usable].dt.normalize(), "dollars": amounts[usable]}
+    )
     return lines.groupby(["store_no", "ordered_on"], as_index=False)["dollars"].sum()
 
 
@@ -95,8 +96,14 @@ def find_slipping(days: pd.DataFrame) -> Slipping:
     table["recent"] = float("nan")
     table["change"] = float("nan")
     if buying_less_checked:
-        base = days[(days["ordered_on"] > as_of - pd.Timedelta(days=2 * WINDOW_DAYS))
-                    & (days["ordered_on"] <= as_of - pd.Timedelta(days=WINDOW_DAYS))].groupby("store_no")["dollars"].sum()
+        base = (
+            days[
+                (days["ordered_on"] > as_of - pd.Timedelta(days=2 * WINDOW_DAYS))
+                & (days["ordered_on"] <= as_of - pd.Timedelta(days=WINDOW_DAYS))
+            ]
+            .groupby("store_no")["dollars"]
+            .sum()
+        )
         # Iowa used a fixed 2,000 dollars. A visitor's amounts may be in any currency or size, so the floor is set
         # from their own customers instead: a tenth of the median customer's base quarter.
         min_base = max(float(base[base > 0].median()) * MIN_BASE_OF_MEDIAN, 0.0) if (base > 0).any() else 0.0
@@ -127,33 +134,48 @@ def _caveats(result: Slipping, history_days: int, only_returns: int) -> list[Cav
     caveats = []
     as_of = result.as_of
     if (as_of.month == 12 and as_of.day >= 15) or (as_of.month == 1 and as_of.day <= 10):
-        caveats.append(Caveat(
-            "Judged in the holiday weeks",
-            f"Your file ends on {as_of:%d %B %Y}. Many customers skip an order around the holidays or share a "
-            "delivery day, so some \"overdue\" customers may simply be on a break. In the Iowa test, five of the ten "
-            "largest overdue stores at year end had all last ordered on the same day. Check the dates before calling."))
+        caveats.append(
+            Caveat(
+                "Judged in the holiday weeks",
+                f"Your file ends on {as_of:%d %B %Y}. Many customers skip an order around the holidays or share a "
+                'delivery day, so some "overdue" customers may simply be on a break. In the Iowa test, five of the ten '
+                "largest overdue stores at year end had all last ordered on the same day. Check the dates before calling.",
+            )
+        )
     if not result.buying_less_checked:
-        caveats.append(Caveat(
-            "Too little history for \"buying less\"",
-            f"The file covers {history_days} days. The buying-less sign compares the latest 13 weeks with the 13 "
-            "before, so it needs at least 182 days; it has been left out."))
+        caveats.append(
+            Caveat(
+                'Too little history for "buying less"',
+                f"The file covers {history_days} days. The buying-less sign compares the latest 13 weeks with the 13 "
+                "before, so it needs at least 182 days; it has been left out.",
+            )
+        )
     elif history_days < 730:
-        caveats.append(Caveat(
-            "Seasons can look like slipping",
-            "The buying-less sign compares the latest 13 weeks with the 13 before. With under two years of history "
-            "it cannot tell a seasonal dip from a real one: in the Iowa test, half the largest stores flagged at "
-            "year end were in one lake resort county. Ask whether the season explains it before acting."))
+        caveats.append(
+            Caveat(
+                "Seasons can look like slipping",
+                "The buying-less sign compares the latest 13 weeks with the 13 before. With under two years of history "
+                "it cannot tell a seasonal dip from a real one: in the Iowa test, half the largest stores flagged at "
+                "year end were in one lake resort county. Ask whether the season explains it before acting.",
+            )
+        )
     counted = int(result.summary.loc[STATUS_ORDER, "customers"].sum())
     judged = counted - int(result.summary.loc[TOO_NEW, "customers"])
     if judged < 30:
-        caveats.append(Caveat(
-            "Few customers to judge",
-            f"Only {judged} customers have enough orders to be judged. The statuses still apply one by one, "
-            "but the shares on this page move a lot with a few customers."))
+        caveats.append(
+            Caveat(
+                "Few customers to judge",
+                f"Only {judged} customers have enough orders to be judged. The statuses still apply one by one, "
+                "but the shares on this page move a lot with a few customers.",
+            )
+        )
     if only_returns:
-        caveats.append(Caveat(
-            f"{only_returns:,} customer{'s' if only_returns != 1 else ''} with returns but no orders",
-            "Every line for them nets to zero or below, so there is no ordering rhythm to judge. They are left out."))
+        caveats.append(
+            Caveat(
+                f"{only_returns:,} customer{'s' if only_returns != 1 else ''} with returns but no orders",
+                "Every line for them nets to zero or below, so there is no ordering rhythm to judge. They are left out.",
+            )
+        )
     return caveats
 
 
@@ -163,5 +185,5 @@ STATUS_TEXT = {
     GONE_QUIET: "Probably lost: more than four of their usual gaps since the last order.",
     TOO_NEW: "Not enough history: fewer than six order days in the file.",
     BUYING_LESS: "Worth a look: still ordering on rhythm, but spending 30% or more less in the latest 13 weeks "
-                 "than in the 13 before, after allowing for how all customers moved (the spend change).",
+    "than in the 13 before, after allowing for how all customers moved (the spend change).",
 }

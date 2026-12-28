@@ -14,9 +14,10 @@ because nobody is looking when a visitor uploads a file:
   - the product groups: the visitor's own column, the 11 largest kept and
     the rest put together, so a list of thousands of items cannot spread
     the shares too thin (notebook 04 gathered 48 names into 12 by hand);
-  - how many groups: of 2 to 6, the one with the best silhouette among those
-    that survive resampling (worst 5% of redraws at 0.80 or better). On
-    Iowa that rule picks 3, as notebook 04 did;
+  - how many groups: of 2 to 6, leaving out any grouping with a group smaller
+    than 2% of the customers (or 5), the one with the best silhouette among
+    those that survive resampling (worst 5% of redraws at 0.80 or better).
+    On Iowa that rule picks 3, as notebook 04 did;
   - the names: from the product groups each group leans to, against the
     average customer (at least 1.3 times the average share and 5 points
     above it). On Iowa this gives notebook 04's three names in other words.
@@ -39,16 +40,18 @@ from .mix import border_margin, group_centres, standardize
 
 MIN_ORDER_DAYS = 6
 MIN_SPEND_OF_MEDIAN = 0.075
-MAX_PRODUCT_GROUPS = 12           # the 11 largest plus "Everything else"
+MAX_PRODUCT_GROUPS = 12  # the 11 largest plus "Everything else"
 EVERYTHING_ELSE = "Everything else"
 KS = range(2, 7)
-STABLE_AT = 0.80                  # worst 5% of resamples
-BORDER_AT = 0.10                  # notebook 05
-LEAN_AT = 1.3                     # a group "leans to" a product group at 1.3 times the average share or more
-LEAN_POINTS = 0.05                # ... and at least 5 percentage points above it
+STABLE_AT = 0.80  # worst 5% of resamples
+BORDER_AT = 0.10  # notebook 05
+LEAN_AT = 1.3  # a group "leans to" a product group at 1.3 times the average share or more
+LEAN_POINTS = 0.05  # ... and at least 5 percentage points above it
 MIN_CUSTOMERS = 30
-WARD_SAMPLE = 3000                # Ward's memory grows with the square of the customers
-RESAMPLES = 30                    # notebook 04 used 100; 30 keeps a page under a few seconds
+MIN_GROUP_SHARE = 0.02  # no group smaller than 2% of the customers grouped ...
+MIN_GROUP_SIZE = 5  # ... or 5 customers: one or two customers are outliers, not a group
+WARD_SAMPLE = 3000  # Ward's memory grows with the square of the customers
+RESAMPLES = 30  # notebook 04 used 100; 30 keeps a page under a few seconds
 
 
 @dataclass
@@ -65,12 +68,13 @@ class Alike:
     spend_left_out_share: float
     min_spend: float
     k: int | None = None
-    evidence: pd.DataFrame | None = None       # one row per k: silhouette, spread removed, stability
-    groups: pd.DataFrame | None = None         # one row per group: name, customers, shares, typical spend
-    mix: pd.DataFrame | None = None            # average share of each product group, per group and overall
-    members: pd.DataFrame | None = None        # one row per judged customer: group, runner_up, margin, spend
+    evidence: pd.DataFrame | None = None  # one row per k: silhouette, spread removed, stability
+    groups: pd.DataFrame | None = None  # one row per group: name, customers, shares, typical spend
+    mix: pd.DataFrame | None = None  # average share of each product group, per group and overall
+    members: pd.DataFrame | None = None  # one row per judged customer: group, runner_up, margin, spend
     ward_agreement: float | None = None
     ward_customers: int = 0
+    min_group: int = 0  # the smallest group size allowed when choosing k
     border: int = 0
     caveats: list[Caveat] = field(default_factory=list)
 
@@ -93,8 +97,9 @@ def spend_by_product(table: pd.DataFrame, mapping: dict[str, str | None]) -> tup
     product = table[mapping["product"]].astype(str).str.strip()
     usable = (customer != "") & dates.notna() & amounts.notna()
     no_product = int((usable & (product == "")).sum())
-    lines = pd.DataFrame({"customer": customer, "day": dates.dt.normalize(), "product": product,
-                          "dollars": amounts})[usable]
+    lines = pd.DataFrame({"customer": customer, "day": dates.dt.normalize(), "product": product, "dollars": amounts})[
+        usable
+    ]
     daily = lines.groupby(["customer", "day"])["dollars"].sum()
     order_days = (daily > 0).groupby(level="customer").sum()
     lines = lines[lines["product"] != ""].astype({"dollars": float})
@@ -112,27 +117,44 @@ def _fold_small_groups(spend: pd.DataFrame) -> pd.DataFrame:
 
 
 def _evidence(prepared: pd.DataFrame) -> pd.DataFrame:
+    """Silhouette, spread removed, stability and the smallest group's size, for each k in KS."""
     values = prepared.to_numpy()
     total = ((values - values.mean(axis=0)) ** 2).sum()
     rows, previous = [], total
     for k in KS:
         model = KMeans(n_clusters=k, n_init=10, random_state=42).fit(values)
         scores = stability(values, k, n_boot=RESAMPLES, n_init=5)
-        rows.append({"k": k, "silhouette": silhouette_score(values, model.labels_, sample_size=min(len(values), 5000),
-                                                            random_state=0),
-                     "spread_removed": (previous - model.inertia_) / total,
-                     "stability_typical": float(np.median(scores)),
-                     "stability_worst": float(np.quantile(scores, 0.05))})
+        rows.append(
+            {
+                "k": k,
+                "silhouette": silhouette_score(
+                    values, model.labels_, sample_size=min(len(values), 5000), random_state=0
+                ),
+                "spread_removed": (previous - model.inertia_) / total,
+                "stability_typical": float(np.median(scores)),
+                "stability_worst": float(np.quantile(scores, 0.05)),
+                "smallest_group": int(np.bincount(model.labels_).min()),
+            }
+        )
         previous = model.inertia_
     return pd.DataFrame(rows).set_index("k")
 
 
-def choose_k(evidence: pd.DataFrame) -> int:
-    """The best silhouette among the groupings that survive resampling; if none do, the most stable."""
-    stable = evidence[evidence["stability_worst"] >= STABLE_AT]
+def min_group_size(customers: int) -> int:
+    """The smallest group the page will show: 2% of the customers grouped, and never under 5."""
+    return max(MIN_GROUP_SIZE, int(np.ceil(customers * MIN_GROUP_SHARE)))
+
+
+def choose_k(evidence: pd.DataFrame, min_size: int = 0) -> int:
+    """Of the groupings whose smallest group has ``min_size`` customers or more (all of them if none has):
+    the best silhouette among those that survive resampling; if none do, the most stable."""
+    sized = evidence[evidence["smallest_group"] >= min_size] if "smallest_group" in evidence else evidence
+    if sized.empty:
+        sized = evidence
+    stable = sized[sized["stability_worst"] >= STABLE_AT]
     if len(stable):
         return int(stable["silhouette"].idxmax())
-    return int(evidence["stability_typical"].idxmax())
+    return int(sized["stability_typical"].idxmax())
 
 
 def _names(mix: pd.DataFrame) -> dict[int, str]:
@@ -168,16 +190,31 @@ def find_groups(spend: pd.DataFrame, order_days: pd.Series) -> Alike:
     judged = spend[(total >= min_spend) & (total > 0) & (days >= MIN_ORDER_DAYS)]
     left_out = len(spend) - len(judged)
     all_spend = total.sum()
-    result = Alike(list(spend.columns), len(judged), left_out,
-                   float(1 - total[judged.index].sum() / all_spend) if all_spend > 0 else 0.0, min_spend)
+    result = Alike(
+        list(spend.columns),
+        len(judged),
+        left_out,
+        float(1 - total[judged.index].sum() / all_spend) if all_spend > 0 else 0.0,
+        min_spend,
+    )
     if spend.shape[1] < 2:
-        result.caveats.append(Caveat("Only one product group", "The product column holds a single value, so every "
-                                     "customer buys the same mix. Choose a column with product groups or categories."))
+        result.caveats.append(
+            Caveat(
+                "Only one product group",
+                "The product column holds a single value, so every "
+                "customer buys the same mix. Choose a column with product groups or categories.",
+            )
+        )
         return result
     if len(judged) < MIN_CUSTOMERS:
-        result.caveats.append(Caveat("Too few customers to group", f"Only {len(judged)} customers have at least "
-                                     f"{MIN_ORDER_DAYS} order days and enough spend to judge; grouping needs "
-                                     f"{MIN_CUSTOMERS} or more."))
+        result.caveats.append(
+            Caveat(
+                "Too few customers to group",
+                f"Only {len(judged)} customers have at least "
+                f"{MIN_ORDER_DAYS} order days and enough spend to judge; grouping needs "
+                f"{MIN_CUSTOMERS} or more.",
+            )
+        )
         return result
 
     shares = judged.clip(lower=0)
@@ -186,7 +223,8 @@ def find_groups(spend: pd.DataFrame, order_days: pd.Series) -> Alike:
     prepared = prepared.loc[:, prepared.std() > 0]
 
     result.evidence = _evidence(prepared)
-    result.k = choose_k(result.evidence)
+    result.min_group = min_group_size(len(prepared))
+    result.k = choose_k(result.evidence, result.min_group)
     numbers = pd.Series(order_by_size(fit_kmeans(prepared, result.k)), index=prepared.index)
 
     mix = shares.groupby(numbers).mean()
@@ -207,16 +245,24 @@ def find_groups(spend: pd.DataFrame, order_days: pd.Series) -> Alike:
     for name in order:
         members = table[table["group"] == name]
         biggest = mix.loc[name].drop(index=[EVERYTHING_ELSE], errors="ignore").sort_values(ascending=False)
-        rows.append({"name": name, "customers": len(members), "spend": members["spend"].sum(),
-                     "typical_spend": members["spend"].median(),
-                     "top": [(p, mix.loc[name, p], mix.loc["All customers", p]) for p in biggest.index[:3]],
-                     "border": int((members["margin"] < BORDER_AT).sum())})
+        rows.append(
+            {
+                "name": name,
+                "customers": len(members),
+                "spend": members["spend"].sum(),
+                "typical_spend": members["spend"].median(),
+                "top": [(p, mix.loc[name, p], mix.loc["All customers", p]) for p in biggest.index[:3]],
+                "border": int((members["margin"] < BORDER_AT).sum()),
+            }
+        )
     groups = pd.DataFrame(rows).set_index("name")
     groups["share_of_spend"] = groups["spend"] / groups["spend"].sum()
     result.groups = groups
 
     # Second method on up to WARD_SAMPLE customers.
-    picked = prepared.sample(min(len(prepared), WARD_SAMPLE), random_state=0) if len(prepared) > WARD_SAMPLE else prepared
+    picked = (
+        prepared.sample(min(len(prepared), WARD_SAMPLE), random_state=0) if len(prepared) > WARD_SAMPLE else prepared
+    )
     ward = AgglomerativeClustering(n_clusters=result.k, linkage="ward").fit_predict(picked.to_numpy())
     result.ward_agreement, _ = agreement(numbers[picked.index].to_numpy(), ward)
     result.ward_customers = len(picked)
@@ -227,17 +273,37 @@ def find_groups(spend: pd.DataFrame, order_days: pd.Series) -> Alike:
 def _caveats(result: Alike, columns: int) -> list[Caveat]:
     caveats = []
     if EVERYTHING_ELSE in result.product_groups:
-        caveats.append(Caveat("Many product values", "The product column has more than 12 values, so the 11 with "
-                              "the most spend are kept and the rest are counted together as \"Everything else\". "
-                              "A column of product groups or categories works better than one of single items."))
+        caveats.append(
+            Caveat(
+                "Many product values",
+                "The product column has more than 12 values, so the 11 with "
+                'the most spend are kept and the rest are counted together as "Everything else". '
+                "A column of product groups or categories works better than one of single items.",
+            )
+        )
     best = result.evidence.loc[result.k]
     if best["silhouette"] < 0.15:
-        caveats.append(Caveat("The groups overlap a lot", f"The silhouette is {best['silhouette']:.2f}. The groups "
-                              "are real tendencies, not sharp types; read them as leanings."))
+        caveats.append(
+            Caveat(
+                "The groups overlap a lot",
+                f"The silhouette is {best['silhouette']:.2f}. The groups "
+                "are real tendencies, not sharp types; read them as leanings.",
+            )
+        )
     if best["stability_worst"] < STABLE_AT:
-        caveats.append(Caveat("The grouping is not stable", "No number of groups from 2 to 6 survived resampling "
-                              "well, so the most stable was used. Treat the groups as a first look."))
+        caveats.append(
+            Caveat(
+                "The grouping is not stable",
+                "No number of groups from 2 to 6 survived resampling well, so the most stable was used "
+                f"(of those whose every group has at least {result.min_group} customers). "
+                "Treat the groups as a first look.",
+            )
+        )
     if result.ward_agreement is not None and result.ward_agreement < 0.75:
-        caveats.append(Caveat("The two methods disagree", f"A second method placed only "
-                              f"{result.ward_agreement:.0%} of customers in matching groups."))
+        caveats.append(
+            Caveat(
+                "The two methods disagree",
+                f"A second method placed only {result.ward_agreement:.0%} of customers in matching groups.",
+            )
+        )
     return caveats

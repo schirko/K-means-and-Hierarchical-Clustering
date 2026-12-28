@@ -50,8 +50,9 @@ def main() -> None:
     if not found:
         sys.exit(f"No file starting with 'iowa' found in {RAW}. See data/README.md for where to download it.")
     day = pd.read_csv(PROCESSED / "iowa-store-day.csv.gz", dtype={"store_no": str})
-    stores = pd.read_csv(PROCESSED / "iowa-stores.csv", dtype={"store_no": str, "store_zip_code": str},
-                         keep_default_na=False).set_index("store_no")
+    stores = pd.read_csv(
+        PROCESSED / "iowa-stores.csv", dtype={"store_no": str, "store_zip_code": str}, keep_default_na=False
+    ).set_index("store_no")
     chosen = chosen_stores(day)
 
     print(f"Reading {found[0].name} for {STORES} stores. This takes a few minutes.", flush=True)
@@ -62,11 +63,18 @@ def main() -> None:
         lines = lines[lines["store_no"].isin(chosen)]
         if len(lines):
             lines = lines.assign(product_group=lines["category_name"].map(spirit_family))
-            parts.append(lines.groupby(["store_no", "ordered_on", "product_group"], as_index=False)
-                         [["sales_dollars", "sales_bottles"]].sum())
+            parts.append(
+                lines.groupby(["store_no", "ordered_on", "product_group"], as_index=False)[
+                    ["sales_dollars", "sales_bottles"]
+                ].sum()
+            )
         print(f"  read {read:,} lines", flush=True)
-    rows = (pd.concat(parts).groupby(["store_no", "ordered_on", "product_group"], as_index=False).sum()
-            .sort_values(["ordered_on", "store_no", "product_group"], ignore_index=True))
+    rows = (
+        pd.concat(parts)
+        .groupby(["store_no", "ordered_on", "product_group"], as_index=False)
+        .sum()
+        .sort_values(["ordered_on", "store_no", "product_group"], ignore_index=True)
+    )
     rows["sales_dollars"] = rows["sales_dollars"].round(2)
 
     # Check: every store-day adds up to the processed table, to the cent.
@@ -78,19 +86,23 @@ def main() -> None:
     if len(off):
         sys.exit(f"Stopped: {len(off):,} store-days do not match the processed table, for example:\n{off.head()}")
 
-    sample = pd.DataFrame({
-        "Sold To": rows["store_no"].map(stores["store_name"]) + " #" + rows["store_no"],
-        "Inv Date": rows["ordered_on"].dt.strftime("%m/%d/%Y"),
-        "Product Group": rows["product_group"],
-        "Ext Price": rows["sales_dollars"].map(lambda v: f"-${-v:,.2f}" if v < 0 else f"${v:,.2f}"),
-        "Bottles": rows["sales_bottles"].astype(int),
-        "Zip": rows["store_no"].map(stores["store_zip_code"]),
-    })
+    sample = pd.DataFrame(
+        {
+            "Sold To": rows["store_no"].map(stores["store_name"]) + " #" + rows["store_no"],
+            "Inv Date": rows["ordered_on"].dt.strftime("%m/%d/%Y"),
+            "Product Group": rows["product_group"],
+            "Ext Price": rows["sales_dollars"].map(lambda v: f"-${-v:,.2f}" if v < 0 else f"${v:,.2f}"),
+            "Bottles": rows["sales_bottles"].astype(int),
+            "Zip": rows["store_no"].map(stores["store_zip_code"]),
+        }
+    )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     sample.to_csv(OUT, index=False, lineterminator="\n")
     print(f"Checked: all {len(both):,} store-days match the processed table.")
-    print(f"Wrote {len(sample):,} rows for {sample['Sold To'].nunique()} stores, {sample['Product Group'].nunique()} "
-          f"product groups, to {OUT.relative_to(PROJECT)} ({OUT.stat().st_size / 1e6:.2f} MB)")
+    print(
+        f"Wrote {len(sample):,} rows for {sample['Sold To'].nunique()} stores, {sample['Product Group'].nunique()} "
+        f"product groups, to {OUT.relative_to(PROJECT)} ({OUT.stat().st_size / 1e6:.2f} MB)"
+    )
 
 
 if __name__ == "__main__":

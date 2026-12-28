@@ -1,6 +1,5 @@
 """Tests for segmentation.labelcheck and the border margin."""
 
-import numpy as np
 import pandas as pd
 import pytest
 
@@ -18,10 +17,10 @@ def example():
 def test_expected_groups_needs_a_clear_majority():
     label, group = example()
     table = expected_groups(label, group, min_share=0.8)
-    assert table.loc["shop", "expected"] == "A"            # 9 of 10
+    assert table.loc["shop", "expected"] == "A"  # 9 of 10
     assert table.loc["shop", "share"] == pytest.approx(0.9)
-    assert table.loc["depot", "expected"] == "B"           # 2 of 2
-    assert pd.isna(table.loc["cafe", "expected"])          # 3 of 5 is not clear enough
+    assert table.loc["depot", "expected"] == "B"  # 2 of 2
+    assert pd.isna(table.loc["cafe", "expected"])  # 3 of 5 is not clear enough
     assert table.loc["cafe", "most_common_group"] == "A"
     assert table.loc["cafe", "customers"] == 5
 
@@ -30,8 +29,8 @@ def test_check_labels_verdicts():
     label, group = example()
     table = check_labels(label, group)
     assert table.loc["c0", "verdict"] == "Fits"
-    assert table.loc["c9", "verdict"] == "Does not fit"    # the one shop in group B
-    assert table.loc["c12", "verdict"] == "Not judged"     # a cafe
+    assert table.loc["c9", "verdict"] == "Does not fit"  # the one shop in group B
+    assert table.loc["c12", "verdict"] == "Not judged"  # a cafe
     assert table["verdict"].value_counts().to_dict() == {"Fits": 11, "Not judged": 5, "Does not fit": 1}
 
 
@@ -51,8 +50,8 @@ def test_border_margin_by_hand():
     assert table.loc["near_left", "group"] == "L"
     assert table.loc["near_left", "runner_up"] == "R"
     assert table.loc["near_left", "margin"] == pytest.approx(1 - 1 / 9)
-    assert table.loc["middle", "margin"] == pytest.approx(0.0)      # exactly on the border
-    assert table.loc["left", "margin"] == pytest.approx(1.0)        # exactly on its centre
+    assert table.loc["middle", "margin"] == pytest.approx(0.0)  # exactly on the border
+    assert table.loc["left", "margin"] == pytest.approx(1.0)  # exactly on its centre
 
 
 def test_border_margin_agrees_with_group_centres():

@@ -48,7 +48,7 @@ def read_lines(path, chunk_rows=200_000):
     path = Path(path)
     # Every column is read, so that a repeated line can be recognized as
     # identical in all of them.
-    options = dict(chunksize=chunk_rows, dtype=str, keep_default_na=False)
+    options = {"chunksize": chunk_rows, "dtype": str, "keep_default_na": False}
     if path.suffix.lower() != ".zip":
         yield from pd.read_csv(path, **options)
         return
@@ -143,8 +143,7 @@ def build_tables(chunks):
         )
         store_parts.append(
             lines[
-                ["store_no", "ordered_on", "store_name", "store_address", "store_city",
-                 "store_zip_code", "county_name"]
+                ["store_no", "ordered_on", "store_name", "store_address", "store_city", "store_zip_code", "county_name"]
             ].drop_duplicates()
         )
 

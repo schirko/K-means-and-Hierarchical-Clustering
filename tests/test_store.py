@@ -26,7 +26,7 @@ def test_files_expire_after_the_idle_time_and_use_keeps_them():
     kept = store.put("kept.csv", b"1")
     dropped = store.put("dropped.csv", b"2")
     now[0] = 20 * 60
-    assert store.get(kept) is not None            # using it restarts its 30 minutes
+    assert store.get(kept) is not None  # using it restarts its 30 minutes
     now[0] = 40 * 60
     assert store.get(dropped) is None
     assert store.get(kept) is not None

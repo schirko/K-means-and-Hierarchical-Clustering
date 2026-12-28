@@ -20,7 +20,7 @@ def three_blobs(sizes=(60, 40, 20), seed=0):
     """Three tight, well-separated clumps of points in two dimensions."""
     rng = np.random.default_rng(seed)
     centres = [(0, 0), (10, 0), (0, 10)]
-    points = [rng.normal(c, 0.5, size=(n, 2)) for c, n in zip(centres, sizes)]
+    points = [rng.normal(c, 0.5, size=(n, 2)) for c, n in zip(centres, sizes, strict=True)]
     truth = np.repeat([0, 1, 2], sizes)
     return np.vstack(points), truth
 
@@ -116,6 +116,6 @@ def test_profile_groups_hand_example():
     table = profile_groups(spend, [0, 0, 1], names={0: "Small", 1: "Big"})
     assert list(table.index) == ["Small", "Big"]
     assert table.loc["Small", "Customers"] == 2
-    assert table.loc["Small", "Fresh"] == 20          # median of 10 and 30
+    assert table.loc["Small", "Fresh"] == 20  # median of 10 and 30
     assert np.isclose(table.loc["Big", "Share of total spend (%)"], 150 / 194 * 100)
     assert np.isclose(table["Share of customers (%)"].sum(), 100)

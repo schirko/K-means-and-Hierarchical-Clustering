@@ -9,29 +9,37 @@ from segmentation.mix import buying_style, family_shares, group_centres, nearest
 
 
 def row(store, month, category, dollars, bottles=10, liters=7.5):
-    return {"store_no": store, "month": month, "category_name": category,
-            "dollars": dollars, "bottles": bottles, "liters": liters}
+    return {
+        "store_no": store,
+        "month": month,
+        "category_name": category,
+        "dollars": dollars,
+        "bottles": bottles,
+        "liters": liters,
+    }
 
 
 def purchases():
-    return pd.DataFrame([
-        row("A", "2025-01", "AMERICAN VODKAS", 6000.0),
-        row("A", "2025-02", "IMPORTED VODKAS", 2000.0),
-        row("A", "2025-07", "100% AGAVE TEQUILA", 2000.0),
-        row("B", "2025-01", "WHISKEY LIQUEUR", 9000.0, bottles=600, liters=30.0),
-        row("B", "2025-07", "AMERICAN VODKAS", 1000.0, bottles=100, liters=75.0),
-        row("B", "2025-07", "SCOTCH WHISKIES", -500.0),          # returned more than bought
-        row("TINY", "2025-01", "AMERICAN VODKAS", 100.0),
-    ])
+    return pd.DataFrame(
+        [
+            row("A", "2025-01", "AMERICAN VODKAS", 6000.0),
+            row("A", "2025-02", "IMPORTED VODKAS", 2000.0),
+            row("A", "2025-07", "100% AGAVE TEQUILA", 2000.0),
+            row("B", "2025-01", "WHISKEY LIQUEUR", 9000.0, bottles=600, liters=30.0),
+            row("B", "2025-07", "AMERICAN VODKAS", 1000.0, bottles=100, liters=75.0),
+            row("B", "2025-07", "SCOTCH WHISKIES", -500.0),  # returned more than bought
+            row("TINY", "2025-01", "AMERICAN VODKAS", 100.0),
+        ]
+    )
 
 
 def test_family_shares_by_hand():
     shares = family_shares(purchases())
     assert list(shares.columns) == FAMILY_NAMES
-    assert shares.loc["A", "Vodka"] == pytest.approx(0.8)        # 8,000 of 10,000
+    assert shares.loc["A", "Vodka"] == pytest.approx(0.8)  # 8,000 of 10,000
     assert shares.loc["A", "Tequila"] == pytest.approx(0.2)
     assert shares.loc["B", "Whiskey liqueur"] == pytest.approx(0.9)
-    assert shares.loc["B", "Scotch and Irish"] == 0               # a net return counts as zero
+    assert shares.loc["B", "Scotch and Irish"] == 0  # a net return counts as zero
     assert np.allclose(shares.sum(axis=1), 1.0)
 
 
@@ -42,7 +50,7 @@ def test_family_shares_leaves_out_small_customers():
 
 def test_family_shares_for_part_of_the_year():
     first_half = family_shares(purchases(), months=["2025-01", "2025-02"])
-    assert first_half.loc["A", "Vodka"] == pytest.approx(1.0)     # the tequila came in July
+    assert first_half.loc["A", "Vodka"] == pytest.approx(1.0)  # the tequila came in July
     assert first_half.loc["B", "Whiskey liqueur"] == pytest.approx(1.0)
 
 

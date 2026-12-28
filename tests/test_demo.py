@@ -39,7 +39,7 @@ def client(store):
 def test_the_sample_file_ships_with_the_app():
     # The demonstration needs this file in the repository (and, at deploy, in the app's image).
     assert S.SAMPLE_FILE.is_file()
-    assert S.SAMPLE_FILE.read_bytes().startswith(b"Sold To,Inv Date,Ext Price,Bottles,Zip\n")
+    assert S.SAMPLE_FILE.read_bytes().startswith(b"Sold To,Inv Date,Product Group,Ext Price,Bottles,Zip\n")
 
 
 def test_the_start_page_offers_the_sample(client):
@@ -53,10 +53,16 @@ def test_the_sample_guesses_every_column_right(client):
     assert page.status_code == 200
     assert page.headers["cache-control"] == "no-store"
     assert page.headers["x-robots-tag"] == ROBOTS
-    assert "sample file" in page.text and "10,931 rows" in page.text
-    assert chosen_columns(page.text) == {"customer": "Sold To", "date": "Inv Date", "amount": "Ext Price",
-                                         "product": "", "account_type": "", "zip": "Zip"}
-    assert S.SAMPLE_LICENCE in page.text                      # the CC BY credit is on the page
+    assert "sample file" in page.text and "80,372 rows" in page.text
+    assert chosen_columns(page.text) == {
+        "customer": "Sold To",
+        "date": "Inv Date",
+        "amount": "Ext Price",
+        "product": "Product Group",
+        "account_type": "",
+        "zip": "Zip",
+    }
+    assert S.SAMPLE_LICENCE in page.text  # the CC BY credit is on the page
 
 
 def test_the_sample_check_shows_the_real_figures(client):
@@ -64,11 +70,12 @@ def test_the_sample_check_shows_the_real_figures(client):
     page = client.post("/check", data={"token": token_of(match.text), **chosen_columns(match.text)})
     assert page.status_code == 200
     text = re.sub(r"<[^>]+>", " ", page.text)
-    # The figures from the sample itself (scripts/make_sample_sales.py, checked in Step 30).
-    assert "10,931" in text and "45,678,561.96" in text
+    # The figures from the sample itself (scripts/make_sample_sales.py; rebuilt with product groups 2026-12-27,
+    # Step 37: the same 10,931 store-days and total as before, now one row per store, day and product group).
+    assert "80,372" in text and "45,678,561.96" in text
     assert "<th>Customers</th><td>300</td>" in page.text
-    assert "232 lines have a negative amount" in text
-    assert "<svg" in page.text                                # the month chart
+    assert "263 lines have a negative amount" in text
+    assert "<svg" in page.text  # the month chart
     assert "upload your own file" in text and S.SAMPLE_LICENCE in text
     assert "Close the sample" in text
 
@@ -77,8 +84,8 @@ def test_each_visitor_gets_their_own_token_and_the_sample_is_shared(client, stor
     first = token_of(client.post("/demo", data={"sample": "iowa"}).text)
     second = token_of(client.post("/demo", data={"sample": "iowa"}).text)
     assert first != second
-    assert store.get(first).data is store.get(second).data    # one copy in memory, not one per visitor
-    assert store.held_bytes() == 0                            # and it does not fill the visitors' allowance
+    assert store.get(first).data is store.get(second).data  # one copy in memory, not one per visitor
+    assert store.held_bytes() == 0  # and it does not fill the visitors' allowance
 
 
 def test_the_sample_still_works_when_the_store_is_full(store):

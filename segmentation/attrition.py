@@ -94,9 +94,7 @@ def what_happened_next(store_day, as_of, days=92):
     customer as zero orders.
     """
     as_of = pd.Timestamp(as_of)
-    later = store_day[
-        (store_day["ordered_on"] > as_of) & (store_day["ordered_on"] <= as_of + pd.Timedelta(days=days))
-    ]
+    later = store_day[(store_day["ordered_on"] > as_of) & (store_day["ordered_on"] <= as_of + pd.Timedelta(days=days))]
     return later.groupby("store_no").agg(next_orders=("ordered_on", "size"), next_dollars=("dollars", "sum"))
 
 
@@ -115,9 +113,7 @@ def score_quiet_rule(store_day, as_of, days=92, **rhythm_options):
     return scored
 
 
-def score_spend_rule(
-    store_day, as_of, drop_at=-0.30, window_days=91, min_base=2000.0, still_low=-0.15, customers=None
-):
+def score_spend_rule(store_day, as_of, drop_at=-0.30, window_days=91, min_base=2000.0, still_low=-0.15, customers=None):
     """Raise the buying-less flag as of a past date and score it against what followed.
 
     A customer is flagged when ``change`` is at or below ``drop_at``.  The

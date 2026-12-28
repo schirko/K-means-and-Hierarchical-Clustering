@@ -19,9 +19,7 @@ GRID = "#e3e3e3"
 SERIES = [BLUE, ORANGE, AQUA]
 
 # Negative values red, zero grey, positive values blue.
-DIVERGING = LinearSegmentedColormap.from_list(
-    "red_grey_blue", ["#c9302f", "#efefef", "#1757ac"]
-)
+DIVERGING = LinearSegmentedColormap.from_list("red_grey_blue", ["#c9302f", "#efefef", "#1757ac"])
 
 
 def apply_style():

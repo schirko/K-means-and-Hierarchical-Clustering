@@ -46,16 +46,65 @@ HELP = {
 # Words each role is usually called, strongest first. Matched against the
 # column name lowered, with punctuation turned into spaces.
 NAME_WORDS = {
-    "customer": [("customer", 5), ("cust", 4), ("client", 4), ("sold to", 4), ("ship to", 3), ("bill to", 3),
-                 ("account", 3), ("acct", 3), ("store", 3), ("buyer", 3), ("outlet", 2), ("retailer", 2)],
-    "date": [("invoice date", 6), ("order date", 5), ("inv date", 5), ("ship date", 4), ("date", 4),
-             ("ordered", 3), ("posted", 2), ("day", 1)],
-    "amount": [("extended", 5), ("ext price", 5), ("ext amount", 5), ("amount", 5), ("sales", 4), ("revenue", 4),
-               ("net", 3), ("total", 3), ("dollars", 4), ("value", 2), ("sale", 3), ("price", 1)],
-    "product": [("category", 5), ("product", 5), ("item", 4), ("sku", 4), ("family", 3), ("description", 3),
-                ("class", 1), ("brand", 2)],
-    "account_type": [("account type", 6), ("customer type", 6), ("cust type", 6), ("channel", 5), ("segment", 4),
-                     ("store type", 5), ("trade", 2), ("type", 2), ("class", 2)],
+    "customer": [
+        ("customer", 5),
+        ("cust", 4),
+        ("client", 4),
+        ("sold to", 4),
+        ("ship to", 3),
+        ("bill to", 3),
+        ("account", 3),
+        ("acct", 3),
+        ("store", 3),
+        ("buyer", 3),
+        ("outlet", 2),
+        ("retailer", 2),
+    ],
+    "date": [
+        ("invoice date", 6),
+        ("order date", 5),
+        ("inv date", 5),
+        ("ship date", 4),
+        ("date", 4),
+        ("ordered", 3),
+        ("posted", 2),
+        ("day", 1),
+    ],
+    "amount": [
+        ("extended", 5),
+        ("ext price", 5),
+        ("ext amount", 5),
+        ("amount", 5),
+        ("sales", 4),
+        ("revenue", 4),
+        ("net", 3),
+        ("total", 3),
+        ("dollars", 4),
+        ("value", 2),
+        ("sale", 3),
+        ("price", 1),
+    ],
+    "product": [
+        ("category", 5),
+        ("product", 5),
+        ("item", 4),
+        ("sku", 4),
+        ("family", 3),
+        ("description", 3),
+        ("class", 1),
+        ("brand", 2),
+    ],
+    "account_type": [
+        ("account type", 6),
+        ("customer type", 6),
+        ("cust type", 6),
+        ("channel", 5),
+        ("segment", 4),
+        ("store type", 5),
+        ("trade", 2),
+        ("type", 2),
+        ("class", 2),
+    ],
     "zip": [("zip", 6), ("postal", 5), ("postcode", 5), ("post code", 5)],
 }
 # Words that rule a column out of a role (an "account type" column is not the customer).
@@ -111,14 +160,13 @@ def parse_amounts(values: pd.Series) -> pd.Series:
     negative = text.str.startswith("(") & text.str.endswith(")")
     text = text.str.strip("()").str.replace(_AMOUNT_CLEAN, "", regex=True)
     sample = text[text != ""].head(2000)
-    decimal_comma = (len(sample) > 0
-                     and sample.str.contains(",").mean() > 0.5
-                     and not sample.str.contains(r"\.").any()
-                     and sample.str.contains(r",\d{1,2}$").mean() > 0.5)
-    if decimal_comma:
-        text = text.str.replace(",", ".", regex=False)
-    else:
-        text = text.str.replace(",", "", regex=False)
+    decimal_comma = (
+        len(sample) > 0
+        and sample.str.contains(",").mean() > 0.5
+        and not sample.str.contains(r"\.").any()
+        and sample.str.contains(r",\d{1,2}$").mean() > 0.5
+    )
+    text = text.str.replace(",", "." if decimal_comma else "", regex=False)
     numbers = pd.to_numeric(text, errors="coerce")
     return numbers.where(~negative, -numbers)
 
@@ -140,8 +188,12 @@ def content_fits(values: pd.Series, role: str) -> float:
         numbers = parse_amounts(filled)
         fits = _share(numbers.notna())
         whole_ids = numbers.dropna()
-        if len(whole_ids) and (whole_ids == whole_ids.round()).mean() > 0.99 and whole_ids.nunique() > 0.9 * len(whole_ids):
-            fits *= 0.3                       # unique whole numbers look like invoice numbers, not money
+        if (
+            len(whole_ids)
+            and (whole_ids == whole_ids.round()).mean() > 0.99
+            and whole_ids.nunique() > 0.9 * len(whole_ids)
+        ):
+            fits *= 0.3  # unique whole numbers look like invoice numbers, not money
         return fits
     if role == "zip":
         return _share(filled.astype(str).str.strip().str.match(r"^\d{5}(-\d{4})?$"))
@@ -183,7 +235,7 @@ def guess_roles(table: pd.DataFrame) -> dict[str, Guess]:
     scores.sort(key=lambda s: (-s[0], ROLES.index(s[1])))
     taken_roles: dict[str, Guess] = {}
     taken_columns: set[str] = set()
-    for score, role, column, fits in scores:
+    for _score, role, column, fits in scores:
         if role in taken_roles or column in taken_columns:
             continue
         taken_roles[role] = Guess(role, column, f"from its name, and {fits:.0%} of its values fit")
@@ -195,16 +247,17 @@ def guess_roles(table: pd.DataFrame) -> dict[str, Guess]:
 
 def check_mapping(mapping: dict[str, str | None], columns: list[str]) -> list[str]:
     """Problems with a visitor's choice of columns, in plain words (empty when it is fine)."""
-    problems = []
-    for role in REQUIRED:
-        if not mapping.get(role):
-            problems.append(f"Choose the column that holds the {LABELS[role].lower()}.")
+    problems = [
+        f"Choose the column that holds the {LABELS[role].lower()}." for role in REQUIRED if not mapping.get(role)
+    ]
     chosen = [c for c in mapping.values() if c]
     for column in chosen:
         if column not in columns:
             problems.append("One of the chosen columns is not in the file.")
             break
     duplicates = sorted({c for c in chosen if chosen.count(c) > 1})
-    for column in duplicates:
-        problems.append(f"The column \"{column}\" is chosen for more than one thing. Each column can be used once.")
+    problems.extend(
+        f'The column "{column}" is chosen for more than one thing. Each column can be used once.'
+        for column in duplicates
+    )
     return problems

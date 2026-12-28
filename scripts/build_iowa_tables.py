@@ -92,12 +92,17 @@ def main():
     report += [
         "",
         "Check: does any month look unusual after repeats are removed?",
-        "  PASSED: lines per order day is steady across the months." if not unusual
+        "  PASSED: lines per order day is steady across the months."
+        if not unusual
         else f"  WARNING: {unusual} month(s) marked unusual above. Look before using the tables.",
         "",
         "Check: do the tables add up to the lines kept?",
     ]
-    report += ["  PASSED: every line, dollar and bottle is accounted for."] if not problems else [f"  FAILED: {p}" for p in problems]
+    report += (
+        ["  PASSED: every line, dollar and bottle is accounted for."]
+        if not problems
+        else [f"  FAILED: {p}" for p in problems]
+    )
     (OUT / "iowa-build-report.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
     print("\n" + "\n".join(report))
     if problems:

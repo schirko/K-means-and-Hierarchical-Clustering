@@ -9,10 +9,11 @@ TODAY = pd.Timestamp("2026-06-01")
 
 
 def year_file(customers=40, start="2025-01-01", end="2025-12-31", every=7):
-    rows = []
-    for day in pd.date_range(start, end, freq=f"{every}D"):
-        for c in range(customers):
-            rows.append({"c": f"cust{c}", "d": f"{day:%Y-%m-%d}", "a": f"{10 + c}.00", "n": f"{day:%j}-{c}"})
+    rows = [
+        {"c": f"cust{c}", "d": f"{day:%Y-%m-%d}", "a": f"{10 + c}.00", "n": f"{day:%j}-{c}"}
+        for day in pd.date_range(start, end, freq=f"{every}D")
+        for c in range(customers)
+    ]
     return pd.DataFrame(rows)
 
 

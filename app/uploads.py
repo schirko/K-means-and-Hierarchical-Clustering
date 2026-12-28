@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 from python_multipart.multipart import MultipartParser, parse_options_header
 
-FORM_OVERHEAD = 64 * 1024          # room for multipart headers and boundaries around the file
+FORM_OVERHEAD = 64 * 1024  # room for multipart headers and boundaries around the file
 
 
 class UploadError(Exception):
@@ -43,12 +43,15 @@ def _content_disposition(part: _Part) -> tuple[str | None, str | None]:
     _, params = parse_options_header(raw)
     name = params.get(b"name")
     filename = params.get(b"filename")
-    return (name.decode("utf-8", "replace") if name is not None else None,
-            filename.decode("utf-8", "replace") if filename is not None else None)
+    return (
+        name.decode("utf-8", "replace") if name is not None else None,
+        filename.decode("utf-8", "replace") if filename is not None else None,
+    )
 
 
-async def read_file_field(content_type: str, content_length: str | None, stream, limit: int,
-                          field_name: str = "file") -> tuple[str, bytes]:
+async def read_file_field(
+    content_type: str, content_length: str | None, stream, limit: int, field_name: str = "file"
+) -> tuple[str, bytes]:
     """Read one file field from a multipart request into memory.
 
     Returns the file's name and bytes. Raises UploadError (413) as soon as the
@@ -84,11 +87,16 @@ async def read_file_field(content_type: str, content_length: str | None, stream,
             raise UploadError(_too_big(limit), status=413)
         part.data.write(data[start:end])
 
-    parser = MultipartParser(params[b"boundary"], {
-        "on_part_begin": on_part_begin, "on_header_field": on_header_field,
-        "on_header_value": on_header_value, "on_header_end": on_header_end,
-        "on_part_data": on_part_data,
-    })
+    parser = MultipartParser(
+        params[b"boundary"],
+        {
+            "on_part_begin": on_part_begin,
+            "on_header_field": on_header_field,
+            "on_header_value": on_header_value,
+            "on_header_end": on_header_end,
+            "on_part_data": on_part_data,
+        },
+    )
     received = 0
     try:
         async for chunk in stream:
@@ -99,8 +107,8 @@ async def read_file_field(content_type: str, content_length: str | None, stream,
         parser.finalize()
     except UploadError:
         raise
-    except Exception:
-        raise UploadError("The upload could not be read. Please try again with the upload form.")
+    except Exception:  # noqa: BLE001 - any failure reading a visitor's upload becomes one plain message
+        raise UploadError("The upload could not be read. Please try again with the upload form.") from None
 
     for part in parts:
         name, filename = _content_disposition(part)
@@ -112,8 +120,10 @@ async def read_file_field(content_type: str, content_length: str | None, stream,
 
 
 def _too_big(limit: int) -> str:
-    return f"The file is larger than {limit / (1024 * 1024):.0f} MB, the most this tool accepts. " \
-           f"Try exporting a shorter date range."
+    return (
+        f"The file is larger than {limit / (1024 * 1024):.0f} MB, the most this tool accepts. "
+        f"Try exporting a shorter date range."
+    )
 
 
 @dataclass
@@ -122,7 +132,7 @@ class TableSummary:
     columns: list[str]
     delimiter: str
     encoding: str
-    table: pd.DataFrame | None = None       # every cell as text; held only while a page is being made
+    table: pd.DataFrame | None = None  # every cell as text; held only while a page is being made
 
 
 _DELIMITERS = {",": "comma", ";": "semicolon", "\t": "tab", "|": "vertical bar"}
@@ -131,8 +141,10 @@ _DELIMITERS = {",": "comma", ";": "semicolon", "\t": "tab", "|": "vertical bar"}
 def read_table(data: bytes, max_rows: int) -> TableSummary:
     """Read an uploaded CSV in memory and describe it. Never echoes cell values in an error."""
     if data[:4] == b"PK\x03\x04" or data[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
-        raise UploadError("This looks like an Excel file. For now the tool reads CSV files: in Excel, "
-                          "choose File, Save As, and pick CSV.")
+        raise UploadError(
+            "This looks like an Excel file. For now the tool reads CSV files: in Excel, "
+            "choose File, Save As, and pick CSV."
+        )
     if b"\x00" in data[:65536]:
         raise UploadError("This does not look like a text (CSV) file.")
 
@@ -142,7 +154,7 @@ def read_table(data: bytes, max_rows: int) -> TableSummary:
             break
         except UnicodeDecodeError:
             continue
-    else:                                          # pragma: no cover - cp1252 decodes almost anything
+    else:  # pragma: no cover - cp1252 decodes almost anything
         raise UploadError("The file's text could not be read.")
 
     sample = text[:65536]
@@ -151,21 +163,30 @@ def read_table(data: bytes, max_rows: int) -> TableSummary:
     except csv.Error:
         delimiter = ","
     try:
-        table = pd.read_csv(io.StringIO(text), sep=delimiter, dtype=str, keep_default_na=False,
-                            nrows=max_rows + 1, on_bad_lines="error")
-    except Exception:
-        raise UploadError("The file could not be read as a table. Check that it is a CSV file with "
-                          "one header row.")
+        table = pd.read_csv(
+            io.StringIO(text), sep=delimiter, dtype=str, keep_default_na=False, nrows=max_rows + 1, on_bad_lines="error"
+        )
+    except Exception:  # noqa: BLE001 - pandas raises many kinds of error for a malformed file; each becomes one message
+        raise UploadError(
+            "The file could not be read as a table. Check that it is a CSV file with one header row."
+        ) from None
     if len(table) > max_rows:
-        raise UploadError(f"The file has more than {max_rows:,} rows, the most this tool accepts. "
-                          f"Try exporting a shorter date range.", status=413)
+        raise UploadError(
+            f"The file has more than {max_rows:,} rows, the most this tool accepts. "
+            f"Try exporting a shorter date range.",
+            status=413,
+        )
     if len(table.columns) < 2 or len(table) == 0:
         raise UploadError("The file needs a header row and at least one row of data in two or more columns.")
     header = next(csv.reader(io.StringIO(sample), delimiter=delimiter), [])
     names = [h.strip() for h in header]
-    if len(set(names)) < len(names):            # pandas would quietly rename the second one "name.1"
+    if len(set(names)) < len(names):  # pandas would quietly rename the second one "name.1"
         raise UploadError("Two or more columns have the same name. Give each column its own name and upload again.")
     table.columns = [str(c).strip() for c in table.columns]
-    return TableSummary(rows=len(table), columns=list(table.columns),
-                        delimiter=_DELIMITERS.get(delimiter, delimiter),
-                        encoding="UTF-8" if encoding == "utf-8-sig" else "Windows (cp1252)", table=table)
+    return TableSummary(
+        rows=len(table),
+        columns=list(table.columns),
+        delimiter=_DELIMITERS.get(delimiter, delimiter),
+        encoding="UTF-8" if encoding == "utf-8-sig" else "Windows (cp1252)",
+        table=table,
+    )

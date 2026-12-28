@@ -6,7 +6,12 @@ import pandas as pd
 import pytest
 
 from segmentation.iowa_groups import (
-    BROAD_RANGE, GROUP_ORDER, TEQUILA_BRANDY, WHISKEY_LIQUEUR, build_groups, name_groups,
+    BROAD_RANGE,
+    GROUP_ORDER,
+    TEQUILA_BRANDY,
+    WHISKEY_LIQUEUR,
+    build_groups,
+    name_groups,
 )
 from segmentation.labels import FAMILY_NAMES
 
@@ -25,8 +30,9 @@ def test_name_groups_uses_what_each_group_buys():
 @pytest.mark.skipif(not (PROCESSED / "iowa-stores.csv").exists(), reason="Iowa tables not built")
 def test_build_groups_reproduces_notebook_4():
     store_category = pd.read_csv(PROCESSED / "iowa-store-category.csv.gz", dtype={"store_no": str})
-    stores = pd.read_csv(PROCESSED / "iowa-stores.csv", dtype={"store_no": str, "store_zip_code": str},
-                         keep_default_na=False).set_index("store_no")
+    stores = pd.read_csv(
+        PROCESSED / "iowa-stores.csv", dtype={"store_no": str, "store_zip_code": str}, keep_default_na=False
+    ).set_index("store_no")
     built = build_groups(store_category, stores)
     sizes = built["table"]["group"].value_counts().reindex(GROUP_ORDER)
     assert list(sizes) == [1075, 793, 217]

@@ -38,17 +38,20 @@ def load_zip_centres(path) -> pd.DataFrame:
     else:
         raw = path.read_bytes()
     first_line = raw.split(b"\n", 1)[0]
-    separator = "|" if b"|" in first_line else "\t"   # the Census changed from tabs to bars in 2025
+    separator = "|" if b"|" in first_line else "\t"  # the Census changed from tabs to bars in 2025
     table = pd.read_csv(io.BytesIO(raw), sep=separator, dtype=str)
     table.columns = [c.strip() for c in table.columns]
     needed = {"GEOID", "INTPTLAT", "INTPTLONG", "ALAND_SQMI"}
     if not needed <= set(table.columns):
         raise ValueError(f"gazetteer file is missing columns: {sorted(needed - set(table.columns))}")
-    centres = pd.DataFrame({
-        "lat": table["INTPTLAT"].astype(float).to_numpy(),
-        "lon": table["INTPTLONG"].astype(float).to_numpy(),
-        "land_sq_miles": table["ALAND_SQMI"].astype(float).to_numpy(),
-    }, index=table["GEOID"].str.strip().rename("zip_code"))
+    centres = pd.DataFrame(
+        {
+            "lat": table["INTPTLAT"].astype(float).to_numpy(),
+            "lon": table["INTPTLONG"].astype(float).to_numpy(),
+            "land_sq_miles": table["ALAND_SQMI"].astype(float).to_numpy(),
+        },
+        index=table["GEOID"].str.strip().rename("zip_code"),
+    )
     if not centres.index.is_unique:
         raise ValueError("gazetteer file lists a zip code more than once")
     if not (centres["lat"].between(-90, 90).all() and centres["lon"].between(-180, 180).all()):
@@ -118,8 +121,9 @@ def _same_share(mask: np.ndarray, labels: np.ndarray, names) -> pd.Series:
     return pd.Series(shares)
 
 
-def clustering_test(lat, lon, group, within=None, miles: float = 10.0,
-                    shuffles: int = 999, seed: int = 0) -> pd.DataFrame:
+def clustering_test(
+    lat, lon, group, within=None, miles: float = 10.0, shuffles: int = 999, seed: int = 0
+) -> pd.DataFrame:
     """Is each group gathered in places more than chance would produce?
 
     The group labels are shuffled many times and the same-group-nearby share
@@ -151,8 +155,10 @@ def clustering_test(lat, lon, group, within=None, miles: float = 10.0,
             shuffled[block] = labels[rng.permutation(block)]
         results[i] = _same_share(mask, shuffled, names).to_numpy()
     at_least = (results >= observed.to_numpy() - 1e-12).sum(axis=0)
-    return pd.DataFrame({
-        "observed": observed,
-        "by_chance": results.mean(axis=0),
-        "p": (at_least + 1) / (shuffles + 1),
-    })
+    return pd.DataFrame(
+        {
+            "observed": observed,
+            "by_chance": results.mean(axis=0),
+            "p": (at_least + 1) / (shuffles + 1),
+        }
+    )

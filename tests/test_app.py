@@ -30,10 +30,21 @@ def upload(client, data, name="sales.csv"):
 
 # ---------- headers on every response ----------
 
-@pytest.mark.parametrize("method,path", [
-    ("get", "/"), ("get", "/robots.txt"), ("get", "/health"), ("get", "/static/app.css"),
-    ("get", "/no-such-page"), ("post", "/upload"), ("post", "/check"), ("post", "/forget"), ("get", "/docs"),
-])
+
+@pytest.mark.parametrize(
+    "method,path",
+    [
+        ("get", "/"),
+        ("get", "/robots.txt"),
+        ("get", "/health"),
+        ("get", "/static/app.css"),
+        ("get", "/no-such-page"),
+        ("post", "/upload"),
+        ("post", "/check"),
+        ("post", "/forget"),
+        ("get", "/docs"),
+    ],
+)
 def test_every_response_carries_the_privacy_and_security_headers(client, method, path):
     response = getattr(client, method)(path)
     assert response.headers["x-robots-tag"] == ROBOTS
@@ -55,9 +66,14 @@ def test_only_one_robots_header_even_if_a_route_sets_its_own(client):
 
 # ---------- pages ----------
 
+
 def test_pages_have_the_robots_tag_footer_and_no_outside_resources(client):
-    pages = [client.get("/"), upload(client, csv_bytes()), client.get("/no-such-page"),
-             client.post("/demo", data={"sample": "iowa"})]
+    pages = [
+        client.get("/"),
+        upload(client, csv_bytes()),
+        client.get("/no-such-page"),
+        client.post("/demo", data={"sample": "iowa"}),
+    ]
     # Plain links (never loaded resources) to the sample's source and licence are allowed:
     # CC BY asks for both, and Referrer-Policy no-referrer means following one sends nothing about this site.
     allowed = ("/", "#", S.PROJECT_PAGE, S.CODE_URL, S.SAMPLE_SOURCE_URL, S.SAMPLE_LICENCE_URL)
@@ -99,6 +115,7 @@ def test_unknown_page_is_a_friendly_404(client):
 
 # ---------- the upload ----------
 
+
 def test_a_good_csv_goes_to_the_matching_page(client):
     response = upload(client, csv_bytes(rows=25))
     assert response.status_code == 200
@@ -119,9 +136,10 @@ def test_semicolon_files_and_windows_text_are_read(client):
 def test_the_upload_never_touches_the_disk(client, monkeypatch):
     def refuse(*args, **kwargs):
         raise AssertionError("an upload tried to create a temporary file")
+
     for name in ("TemporaryFile", "NamedTemporaryFile", "SpooledTemporaryFile", "mkstemp", "mkdtemp"):
         monkeypatch.setattr(tempfile, name, refuse)
-    big = csv_bytes(rows=60_000)[: 1_900_000]                 # about 1.9 MB: Starlette's own parser would spill this to disk
+    big = csv_bytes(rows=60_000)[:1_900_000]  # about 1.9 MB: Starlette's own parser would spill this to disk
     big = big[: big.rfind(b"\n") + 1]
     app_client = TestClient(create_app(S.Settings(max_upload_mb=2, max_rows=100_000)))
     response = upload(app_client, big)
@@ -138,15 +156,18 @@ def test_nothing_from_the_file_reaches_the_logs(client, caplog):
 
 
 def test_a_file_over_the_size_limit_is_refused(client):
-    too_big = b"a,b\n" + b"1,2\n" * 700_000                   # about 2.8 MB against a 2 MB limit
+    too_big = b"a,b\n" + b"1,2\n" * 700_000  # about 2.8 MB against a 2 MB limit
     response = upload(client, too_big)
     assert response.status_code == 413
     assert "larger than 2 MB" in response.text
 
 
 def test_a_declared_size_over_the_limit_is_refused_before_reading(client):
-    response = client.post("/upload", content=b"x", headers={
-        "content-type": "multipart/form-data; boundary=abc", "content-length": str(10 * 1024 * 1024)})
+    response = client.post(
+        "/upload",
+        content=b"x",
+        headers={"content-type": "multipart/form-data; boundary=abc", "content-length": str(10 * 1024 * 1024)},
+    )
     assert response.status_code == 413
 
 
@@ -156,13 +177,16 @@ def test_too_many_rows_is_refused(client):
     assert "more than 1,000 rows" in response.text
 
 
-@pytest.mark.parametrize("data,expected", [
-    (b"", "The file is empty"),
-    (b"PK\x03\x04rest-of-a-zip", "looks like an Excel file"),
-    (b"\x00\x01\x02binary", "does not look like a text"),
-    (b"just one column\nvalue\n", "two or more columns"),
-    (b"a,b\n", "at least one row"),
-])
+@pytest.mark.parametrize(
+    "data,expected",
+    [
+        (b"", "The file is empty"),
+        (b"PK\x03\x04rest-of-a-zip", "looks like an Excel file"),
+        (b"\x00\x01\x02binary", "does not look like a text"),
+        (b"just one column\nvalue\n", "two or more columns"),
+        (b"a,b\n", "at least one row"),
+    ],
+)
 def test_bad_files_get_a_plain_message(client, data, expected):
     response = upload(client, data)
     assert response.status_code == 400
@@ -182,7 +206,7 @@ def test_a_request_that_is_not_an_upload_is_refused(client):
 
 
 def test_column_names_and_file_names_are_escaped(client):
-    data = b'<script>alert(1)</script>,b\n<b onmouseover=x>cell</b>,2\n'
+    data = b"<script>alert(1)</script>,b\n<b onmouseover=x>cell</b>,2\n"
     response = upload(client, data, name="<img src=x onerror=alert(1)>.csv")
     assert response.status_code == 200
     assert "<script>alert(1)</script>" not in response.text
@@ -209,8 +233,10 @@ def test_two_columns_with_the_same_name_are_refused(client):
 
 def test_a_crash_shows_a_plain_page_with_the_headers(monkeypatch):
     import app.main as main
+
     def explode(*args, **kwargs):
         raise RuntimeError("secret internal detail /srv/app/uploads.py")
+
     monkeypatch.setattr(main, "read_table", explode)
     crashing = TestClient(create_app(S.Settings()), raise_server_exceptions=False)
     response = crashing.post("/upload", files={"file": ("s.csv", b"a,b\n1,2\n", "text/csv")})
@@ -224,6 +250,7 @@ def test_a_crash_shows_a_plain_page_with_the_headers(monkeypatch):
 def test_no_cross_origin_access_is_granted(client):
     response = client.get("/", headers={"Origin": "https://example.com"})
     assert "access-control-allow-origin" not in response.headers
-    preflight = client.options("/upload", headers={"Origin": "https://example.com",
-                                                   "Access-Control-Request-Method": "POST"})
+    preflight = client.options(
+        "/upload", headers={"Origin": "https://example.com", "Access-Control-Request-Method": "POST"}
+    )
     assert "access-control-allow-origin" not in preflight.headers

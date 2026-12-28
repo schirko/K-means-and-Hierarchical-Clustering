@@ -46,25 +46,50 @@ REPO = "https://github.com/schirko/K-means-and-Hierarchical-Clustering"
 FOOTER_OWNER = "an IntelliDec LLC project"
 
 NOTEBOOKS = [
-    ("01-explore-and-prepare", "Explore and prepare",
-     "Phase 1: 440 wholesale customers, why spending needs a log step, and how k-means and hierarchical clustering work"),
-    ("02-cluster-the-customers", "Cluster the customers",
-     "Four kinds of evidence on the number of groups, two methods compared, and two groups described in money"),
-    ("03-customers-slipping-away", "Customers slipping away",
-     "Each store's own ordering rhythm as a warning sign, backtested: 91% to 95% of 'gone quiet' stores did not order again"),
-    ("04-customers-who-buy-alike", "Customers who buy alike",
-     "2,085 Iowa stores in three buying groups, checked against a second method, the calendar and unusual stores"),
-    ("05-customers-who-do-not-fit-their-label", "Customers who don't fit their label",
-     "A tested confidence margin for every store, and 132 stores whose kind of business and buying disagree"),
-    ("06-where-each-group-is", "Where each group is",
-     "Stores placed by zip code and a shuffle test for gathering: one group sits in six cities, slipping away is everywhere"),
+    (
+        "01-explore-and-prepare",
+        "Explore and prepare",
+        "Phase 1: 440 wholesale customers, why spending needs a log step, and how k-means and hierarchical clustering work",
+    ),
+    (
+        "02-cluster-the-customers",
+        "Cluster the customers",
+        "Four kinds of evidence on the number of groups, two methods compared, and two groups described in money",
+    ),
+    (
+        "03-customers-slipping-away",
+        "Customers slipping away",
+        "Each store's own ordering rhythm as a warning sign, backtested: 91% to 95% of 'gone quiet' stores did not order again",
+    ),
+    (
+        "04-customers-who-buy-alike",
+        "Customers who buy alike",
+        "2,085 Iowa stores in three buying groups, checked against a second method, the calendar and unusual stores",
+    ),
+    (
+        "05-customers-who-do-not-fit-their-label",
+        "Customers who don't fit their label",
+        "A tested confidence margin for every store, and 132 stores whose kind of business and buying disagree",
+    ),
+    (
+        "06-where-each-group-is",
+        "Where each group is",
+        "Stores placed by zip code and a shuffle test for gathering: one group sits in six cities, slipping away is everywhere",
+    ),
 ]
 
 DOCS = [
     ("Project-Brief", "Project Brief", "Why the tool is built, for whom, what is in and out of scope"),
-    ("Beginning-End-Development-Guide", "Development Guide",
-     "Every step, what was built, why and how it was checked; tools, decisions and the change log"),
-    ("Learning-Guide", "Learning Guide", "Plain-language explanation of the methods, what each notebook showed and why decisions were made"),
+    (
+        "Beginning-End-Development-Guide",
+        "Development Guide",
+        "Every step, what was built, why and how it was checked; tools, decisions and the change log",
+    ),
+    (
+        "Learning-Guide",
+        "Learning Guide",
+        "Plain-language explanation of the methods, what each notebook showed and why decisions were made",
+    ),
     ("Tool-Design", "Tool Design", "The four questions, the design decisions and the plan for the tool's pages"),
     ("Market-Research", "Market Research", "What already exists and why small wholesale distributors were chosen"),
 ]
@@ -80,12 +105,16 @@ CHARTS = [
     ("06-where-each-group-is", 2, "tequila-brandy-buyers-share-by-iowa-city.png"),
 ]
 
-BACKBAR_SVG = ('<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
-               'stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>')
-BACKBAR = (f'<div class="sx-backbar"><a class="sx-back" href="/scott/">{BACKBAR_SVG} Portfolio</a>'
-           f'<span class="sx-crumb">{TITLE}</span><span class="sx-links">'
-           f'<a href="{BASE}">Overview</a><a href="{BASE}notebooks/">Notebooks</a><a href="{BASE}milestones/">Milestones</a>'
-           f'<a href="{BASE}docs/">Docs</a></span></div>')
+BACKBAR_SVG = (
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+    'stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>'
+)
+BACKBAR = (
+    f'<div class="sx-backbar"><a class="sx-back" href="/scott/">{BACKBAR_SVG} Portfolio</a>'
+    f'<span class="sx-crumb">{TITLE}</span><span class="sx-links">'
+    f'<a href="{BASE}">Overview</a><a href="{BASE}notebooks/">Notebooks</a><a href="{BASE}milestones/">Milestones</a>'
+    f'<a href="{BASE}docs/">Docs</a></span></div>'
+)
 HEAD_LINKS = """<meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="/scott/backbar.css">
 <link rel="icon" href="/scott/favicon.ico" sizes="32x32">
@@ -96,6 +125,7 @@ GENERATED = "<!-- Generated by K-means-and-Hierarchical-Clustering/scripts/build
 
 
 # ---------- where to write ----------
+
 
 def site_dir_from_env(project: Path = PROJECT) -> str | None:
     if os.environ.get("SITE_DIR"):
@@ -119,6 +149,7 @@ def check_out_dir(out: Path) -> Path:
 
 
 # ---------- page pieces ----------
+
 
 def page(title: str, description: str, body: str, css: str, built: str) -> str:
     return f"""<!doctype html>
@@ -150,12 +181,15 @@ def list_items(entries, folder: str) -> str:
     rows = []
     for i, (stem, title, blurb) in enumerate(entries, start=1):
         num = f'<span class="num">{i:02d}</span>' if folder == "notebooks" else ""
-        rows.append(f'  <li><a href="{BASE}{folder}/{stem}.html">{num}<span class="nbtitle">{html.escape(title)}</span></a>'
-                    f'<span class="blurb">{html.escape(blurb)}</span></li>')
+        rows.append(
+            f'  <li><a href="{BASE}{folder}/{stem}.html">{num}<span class="nbtitle">{html.escape(title)}</span></a>'
+            f'<span class="blurb">{html.escape(blurb)}</span></li>'
+        )
     return "\n".join(rows)
 
 
 # ---------- milestones ----------
+
 
 def read_milestones(path: Path) -> list[dict]:
     """The table in Site-Milestones.md (# | Milestone | Status | Target date | Done date), in its own order.
@@ -174,12 +208,14 @@ def read_milestones(path: Path) -> list[dict]:
         if set("".join(cells)) <= set("-: "):
             continue
         number, name, status, _target, done = cells[:5]
-        rows.append({
-            "number": number,
-            "name": re.sub(r"\s*\[[^\]]*\]", "", name).strip(),
-            "status": status,
-            "done": "" if done in ("", "-", "—", "–") else done,
-        })
+        rows.append(
+            {
+                "number": number,
+                "name": re.sub(r"\s*\[[^\]]*\]", "", name).strip(),
+                "status": status,
+                "done": "" if done in ("", "-", "—", "–") else done,
+            }
+        )
     return rows
 
 
@@ -211,15 +247,21 @@ def milestone_table(rows: list[dict]) -> str:
     body = []
     for r in rows:
         cls = "done" if r["status"].lower() == "done" else ("now" if r["status"].lower() == "in progress" else "")
-        body.append(f'  <tr><td>{html.escape(r["number"])}</td><td>{html.escape(r["name"])}</td>'
-                    f'<td><span class="ms-status {cls}">{html.escape(r["status"])}</span></td>'
-                    f'<td>{html.escape(r["done"]) or "&ndash;"}</td></tr>')
-    return ('<div class="ms-wrap"><table class="ms-table">\n'
-            '  <thead><tr><th>#</th><th>Milestone</th><th>Status</th><th>Done</th></tr></thead>\n<tbody>\n'
-            + "\n".join(body) + "\n</tbody></table></div>")
+        body.append(
+            f"  <tr><td>{html.escape(r['number'])}</td><td>{html.escape(r['name'])}</td>"
+            f'<td><span class="ms-status {cls}">{html.escape(r["status"])}</span></td>'
+            f"<td>{html.escape(r['done']) or '&ndash;'}</td></tr>"
+        )
+    return (
+        '<div class="ms-wrap"><table class="ms-table">\n'
+        "  <thead><tr><th>#</th><th>Milestone</th><th>Status</th><th>Done</th></tr></thead>\n<tbody>\n"
+        + "\n".join(body)
+        + "\n</tbody></table></div>"
+    )
 
 
 # ---------- charts ----------
+
 
 def notebook_charts(path: Path) -> list[bytes]:
     nb = nbformat.read(path, as_version=4)
@@ -242,47 +284,56 @@ _SCRIPT_SRC = re.compile(r'<script[^>]*\bsrc="https?://[^"]*"[^>]*>\s*</script>\
 def notebook_page(path: Path, title: str, built: str) -> str:
     exporter = HTMLExporter(template_name="lab")
     body, _ = exporter.from_filename(str(path))
-    body = _SCRIPT_SRC.sub("", body)                     # require.js and MathJax from CDNs: the notebooks need neither
+    body = _SCRIPT_SRC.sub("", body)  # require.js and MathJax from CDNs: the notebooks need neither
     body = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)} · {TITLE}</title>", body, count=1, flags=re.S)
     body = body.replace("<head>", f"<head>\n{HEAD_LINKS}", 1)
     body = re.sub(r"(<body[^>]*>)", r"\1\n" + BACKBAR.replace("\\", "\\\\"), body, count=1)
-    note = (f'<p style="max-width:1100px;margin:12px auto;padding:0 20px;font:14px/1.5 system-ui,sans-serif;color:#4a524d">'
-            f'Notebook from <a href="{REPO}/blob/main/notebooks/{path.name}">{path.name}</a>, exported {built}. '
-            f'{FOOTER_OWNER[0].upper() + FOOTER_OWNER[1:]}.</p>')
+    note = (
+        f'<p style="max-width:1100px;margin:12px auto;padding:0 20px;font:14px/1.5 system-ui,sans-serif;color:#4a524d">'
+        f'Notebook from <a href="{REPO}/blob/main/notebooks/{path.name}">{path.name}</a>, exported {built}. '
+        f"{FOOTER_OWNER[0].upper() + FOOTER_OWNER[1:]}.</p>"
+    )
     body = body.replace("</body>", note + "\n</body>", 1)
     return GENERATED + "\n" + body
 
 
 # ---------- documents ----------
 
+
 def rewrite_links(md_text: str, published: set[str], source_folder: str) -> str:
     """Point links at published pages, or at the file on GitHub."""
+
     def fix(match):
         text, target = match.group(1), match.group(2)
-        if re.match(r"^[a-z]+:", target) or target.startswith("#") or target.startswith("/"):
+        if re.match(r"^[a-z]+:", target) or target.startswith(("#", "/")):
             return match.group(0)
         file, _, anchor = target.partition("#")
         anchor = f"#{anchor}" if anchor else ""
-        name = Path(file).name
         stem = Path(file).stem
         if file.endswith(".md") and stem in published:
             return f"[{text}]({BASE}docs/{stem}.html{anchor})"
         repo_path = (Path(source_folder) / file).as_posix()
         return f"[{text}]({REPO}/blob/main/{repo_path}{anchor})"
+
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", fix, md_text)
 
 
-def doc_page(md_path: Path, title: str, blurb: str, published: set[str], source_folder: str, css: str, built: str) -> str:
+def doc_page(
+    md_path: Path, title: str, blurb: str, published: set[str], source_folder: str, css: str, built: str
+) -> str:
     text = md_path.read_text(encoding="utf-8")
-    text = re.sub(r"\n---\s*\nIntelliDec LLC\s*$", "\n", text)   # the page has its own footer
+    text = re.sub(r"\n---\s*\nIntelliDec LLC\s*$", "\n", text)  # the page has its own footer
     text = rewrite_links(text, published, source_folder)
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "toc", "sane_lists"])
-    note = (f'<p class="note">Rendered from <a href="{REPO}/blob/main/{source_folder}/{md_path.name}">'
-            f'{source_folder}/{md_path.name}</a> on {built}. The project folder\'s copy is the source of truth.</p>')
+    note = (
+        f'<p class="note">Rendered from <a href="{REPO}/blob/main/{source_folder}/{md_path.name}">'
+        f"{source_folder}/{md_path.name}</a> on {built}. The project folder's copy is the source of truth.</p>"
+    )
     return page(f"{title} · {TITLE}", blurb, f'<div class="doc">{note}\n{body}</div>', css, built)
 
 
 # ---------- the build ----------
+
 
 def build(out: Path, project: Path = PROJECT, today: dt.date | None = None) -> dict:
     out = check_out_dir(out)
@@ -291,7 +342,7 @@ def build(out: Path, project: Path = PROJECT, today: dt.date | None = None) -> d
     css = (project / "site" / "page.css").read_text(encoding="utf-8")
 
     if out.exists():
-        shutil.rmtree(out)                                # the folder is ours alone; each build starts clean
+        shutil.rmtree(out)  # the folder is ours alone; each build starts clean
     for sub in ("images", "notebooks", "docs", "milestones"):
         (out / sub).mkdir(parents=True)
 
@@ -306,51 +357,77 @@ def build(out: Path, project: Path = PROJECT, today: dt.date | None = None) -> d
     milestones = read_milestones(project / "docs" / "Site-Milestones.md")
     line = milestone_line(milestones)
     body = (project / "site" / "index.html").read_text(encoding="utf-8")
-    body = (body.replace("{{MILESTONE_LINE}}", html.escape(line)).replace("{{TITLE}}", TITLE).replace("{{BASE}}", BASE).replace("{{REPO}}", REPO)
-                .replace("{{NOTEBOOK_LIST}}", list_items(NOTEBOOKS, "notebooks"))
-                .replace("{{DOC_LIST}}", list_items(DOCS + [DATA_DOC], "docs")))
+    body = (
+        body.replace("{{MILESTONE_LINE}}", html.escape(line))
+        .replace("{{TITLE}}", TITLE)
+        .replace("{{BASE}}", BASE)
+        .replace("{{REPO}}", REPO)
+        .replace("{{NOTEBOOK_LIST}}", list_items(NOTEBOOKS, "notebooks"))
+        .replace("{{DOC_LIST}}", list_items(DOCS + [DATA_DOC], "docs"))
+    )
     if "{{" in body:
         raise SystemExit("site/index.html has a placeholder the build does not fill")
-    description = ("Customer segmentation for small wholesale distributors: which customers buy alike, which are "
-                   "slipping away, which don't fit their label and where each group is, tested on 2.49 million "
-                   "Iowa invoice lines.")
+    description = (
+        "Customer segmentation for small wholesale distributors: which customers buy alike, which are "
+        "slipping away, which don't fit their label and where each group is, tested on 2.49 million "
+        "Iowa invoice lines."
+    )
     (out / "index.html").write_text(page(TITLE, description, body, css, built), encoding="utf-8")
 
     # notebooks
     for stem, title, _ in NOTEBOOKS:
         (out / "notebooks" / f"{stem}.html").write_text(
-            notebook_page(project / "notebooks" / f"{stem}.ipynb", title, built), encoding="utf-8")
-    nb_body = (f'<header><div class="kicker">{TITLE}</div><h1>The notebooks</h1>'
-               f'<p class="lede">Each step as code, its result, and a plain-language reading of it.</p></header>\n'
-               f'<ul class="nbs">\n{list_items(NOTEBOOKS, "notebooks")}\n</ul>')
+            notebook_page(project / "notebooks" / f"{stem}.ipynb", title, built), encoding="utf-8"
+        )
+    nb_body = (
+        f'<header><div class="kicker">{TITLE}</div><h1>The notebooks</h1>'
+        f'<p class="lede">Each step as code, its result, and a plain-language reading of it.</p></header>\n'
+        f'<ul class="nbs">\n{list_items(NOTEBOOKS, "notebooks")}\n</ul>'
+    )
     (out / "notebooks" / "index.html").write_text(
-        page(f"Notebooks · {TITLE}", "The project's six analysis notebooks.", nb_body, css, built), encoding="utf-8")
+        page(f"Notebooks · {TITLE}", "The project's six analysis notebooks.", nb_body, css, built), encoding="utf-8"
+    )
 
     # milestones
     done = sum(r["status"].lower() == "done" for r in milestones)
-    ms_body = (f'<header><div class="kicker">{TITLE}</div><h1>Milestones</h1>'
-               f'<p class="lede">The project runs on a written plan. This list is read from the plan each time the page is '
-               f'built: {done} of {len(milestones)} milestones are done.</p>'
-               f'<p class="milestone">{html.escape(line)}</p></header>\n'
-               f'{milestone_table(milestones)}\n'
-               f'<p class="ms-note">Dates are when each milestone was finished. The full plan, with notes, is '
-               f'<a href="{REPO}/blob/main/docs/Site-Milestones.md">Site-Milestones.md</a> in the repository.</p>')
+    ms_body = (
+        f'<header><div class="kicker">{TITLE}</div><h1>Milestones</h1>'
+        f'<p class="lede">The project runs on a written plan. This list is read from the plan each time the page is '
+        f"built: {done} of {len(milestones)} milestones are done.</p>"
+        f'<p class="milestone">{html.escape(line)}</p></header>\n'
+        f"{milestone_table(milestones)}\n"
+        f'<p class="ms-note">Dates are when each milestone was finished. The full plan, with notes, is '
+        f'<a href="{REPO}/blob/main/docs/Site-Milestones.md">Site-Milestones.md</a> in the repository.</p>'
+    )
     (out / "milestones" / "index.html").write_text(
-        page(f"Milestones · {TITLE}", "The project's plan: each milestone, its status and the date it was done.",
-             ms_body, css, built), encoding="utf-8")
+        page(
+            f"Milestones · {TITLE}",
+            "The project's plan: each milestone, its status and the date it was done.",
+            ms_body,
+            css,
+            built,
+        ),
+        encoding="utf-8",
+    )
 
     # documents
     published = {stem for stem, _, _ in DOCS}
     for stem, title, blurb in DOCS:
         (out / "docs" / f"{stem}.html").write_text(
-            doc_page(project / "docs" / f"{stem}.md", title, blurb, published, "docs", css, built), encoding="utf-8")
+            doc_page(project / "docs" / f"{stem}.md", title, blurb, published, "docs", css, built), encoding="utf-8"
+        )
     (out / "docs" / f"{DATA_DOC[0]}.html").write_text(
-        doc_page(project / "data" / "README.md", DATA_DOC[1], DATA_DOC[2], published, "data", css, built), encoding="utf-8")
-    doc_body = (f'<header><div class="kicker">{TITLE}</div><h1>Documents</h1>'
-                f'<p class="lede">The project\'s records, rendered from the documents in its repository.</p></header>\n'
-                f'<ul class="nbs">\n{list_items(DOCS + [DATA_DOC], "docs")}\n</ul>')
+        doc_page(project / "data" / "README.md", DATA_DOC[1], DATA_DOC[2], published, "data", css, built),
+        encoding="utf-8",
+    )
+    doc_body = (
+        f'<header><div class="kicker">{TITLE}</div><h1>Documents</h1>'
+        f'<p class="lede">The project\'s records, rendered from the documents in its repository.</p></header>\n'
+        f'<ul class="nbs">\n{list_items(DOCS + [DATA_DOC], "docs")}\n</ul>'
+    )
     (out / "docs" / "index.html").write_text(
-        page(f"Documents · {TITLE}", "The project's documents.", doc_body, css, built), encoding="utf-8")
+        page(f"Documents · {TITLE}", "The project's documents.", doc_body, css, built), encoding="utf-8"
+    )
 
     # screenshot for the portfolio card (owned by this project)
     shot = project / "site" / f"{SLUG}.png"

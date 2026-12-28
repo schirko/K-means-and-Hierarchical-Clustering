@@ -5,6 +5,8 @@ Every function here expects data that has already been through
 ``segmentation.prep.prepare_features``.
 """
 
+from itertools import pairwise
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import linear_sum_assignment
@@ -105,9 +107,7 @@ def gap_statistic(X, ks=range(1, 9), n_refs=50, random_state=0):
         for b in range(n_refs):
             fake = rng.uniform(low, high, size=rotated.shape) @ directions + centre
             refs[b] = log_spread(fake, k, b, 5)
-        rows.append(
-            {"k": k, "gap": refs.mean() - real, "se": refs.std() * np.sqrt(1 + 1 / n_refs)}
-        )
+        rows.append({"k": k, "gap": refs.mean() - real, "se": refs.std() * np.sqrt(1 + 1 / n_refs)})
     return pd.DataFrame(rows).set_index("k")
 
 
@@ -118,7 +118,7 @@ def choose_k_from_gap(gap_table):
     unless adding one clearly helps.  Returns None if no k qualifies.
     """
     ks = list(gap_table.index)
-    for this_k, next_k in zip(ks, ks[1:]):
+    for this_k, next_k in pairwise(ks):
         if next_k != this_k + 1:
             raise ValueError("gap table must cover consecutive values of k")
         if gap_table.loc[this_k, "gap"] >= gap_table.loc[next_k, "gap"] - gap_table.loc[next_k, "se"]:
@@ -158,7 +158,7 @@ def agreement(labels_a, labels_b):
     table = pd.crosstab(pd.Series(labels_a, name="a"), pd.Series(labels_b, name="b"))
     rows, cols = linear_sum_assignment(-table.to_numpy())
     matched = table.to_numpy()[rows, cols].sum()
-    mapping = {table.columns[c]: table.index[r] for r, c in zip(rows, cols)}
+    mapping = {table.columns[c]: table.index[r] for r, c in zip(rows, cols, strict=True)}
     return matched / len(labels_a), mapping
 
 

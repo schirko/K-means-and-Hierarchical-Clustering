@@ -23,7 +23,7 @@ OK, NOTE, WARNING = "ok", "note", "warning"
 
 @dataclass
 class Finding:
-    level: str          # ok, note or warning
+    level: str  # ok, note or warning
     title: str
     detail: str
 
@@ -38,7 +38,7 @@ class FileCheck:
     months: int
     total: float
     date_format: str | None
-    monthly: pd.DataFrame                   # month, lines, amount
+    monthly: pd.DataFrame  # month, lines, amount
     findings: list[Finding] = field(default_factory=list)
 
     @property
@@ -68,13 +68,23 @@ def check_file(table: pd.DataFrame, mapping: dict[str, str | None], today: pd.Ti
             top = by_month.idxmax()
             where = f" Most are in {top.strftime('%B %Y')} ({by_month.max():,})."
         level = WARNING if repeated / rows >= 0.01 else NOTE
-        findings.append(Finding(level, f"{repeated:,} lines are exact repeats of another line ({_pct(repeated, rows)})",
-                                "Every column is the same as an earlier line. Sometimes that is real (two identical "
-                                "orders on one day); often it is an export that ran twice. The answers count every "
-                                "line as it is, so remove repeats that shouldn't be there and upload again." + where))
+        findings.append(
+            Finding(
+                level,
+                f"{repeated:,} lines are exact repeats of another line ({_pct(repeated, rows)})",
+                "Every column is the same as an earlier line. Sometimes that is real (two identical "
+                "orders on one day); often it is an export that ran twice. The answers count every "
+                "line as it is, so remove repeats that shouldn't be there and upload again." + where,
+            )
+        )
     else:
-        findings.append(Finding(OK, "No line is an exact repeat of another", "The check that caught a fault in the "
-                                "state of Iowa's published sales file found nothing here."))
+        findings.append(
+            Finding(
+                OK,
+                "No line is an exact repeat of another",
+                "The check that caught a fault in the state of Iowa's published sales file found nothing here.",
+            )
+        )
 
     # 2. Values that could not be read.
     blank_customer = int((customer == "").sum())
@@ -82,8 +92,16 @@ def check_file(table: pd.DataFrame, mapping: dict[str, str | None], today: pd.Ti
     bad_amounts = int(amounts.isna().sum())
     for count, what, hint in [
         (blank_customer, "have no customer", "They are left out of every answer."),
-        (bad_dates, "have a date the tool could not read", "They are left out. Dates like 2025-03-31 or 03/31/2025 read best."),
-        (bad_amounts, "have an amount the tool could not read", "They are left out. Plain numbers like 1234.50 read best."),
+        (
+            bad_dates,
+            "have a date the tool could not read",
+            "They are left out. Dates like 2025-03-31 or 03/31/2025 read best.",
+        ),
+        (
+            bad_amounts,
+            "have an amount the tool could not read",
+            "They are left out. Plain numbers like 1234.50 read best.",
+        ),
     ]:
         if count:
             level = WARNING if count / rows >= 0.02 else NOTE
@@ -91,64 +109,117 @@ def check_file(table: pd.DataFrame, mapping: dict[str, str | None], today: pd.Ti
     usable = (customer != "") & dates.notna() & amounts.notna()
     rows_used = int(usable.sum())
     if rows_used == 0:
-        findings.append(Finding(WARNING, "No line has a readable customer, date and amount",
-                                "Check that the right columns were chosen on the previous page."))
-        return FileCheck(rows, 0, 0, None, None, 0, 0.0, date_format,
-                         pd.DataFrame(columns=["month", "lines", "amount"]), findings)
+        findings.append(
+            Finding(
+                WARNING,
+                "No line has a readable customer, date and amount",
+                "Check that the right columns were chosen on the previous page.",
+            )
+        )
+        return FileCheck(
+            rows, 0, 0, None, None, 0, 0.0, date_format, pd.DataFrame(columns=["month", "lines", "amount"]), findings
+        )
 
     customer, dates, amounts = customer[usable], dates[usable], amounts[usable]
 
     # 3. Credits and returns.
     negatives = int((amounts < 0).sum())
     if negatives:
-        findings.append(Finding(NOTE, f"{negatives:,} lines have a negative amount ({_pct(negatives, rows_used)})",
-                                "Usually credits or returns. They are kept, so a customer's total is net of them."))
+        findings.append(
+            Finding(
+                NOTE,
+                f"{negatives:,} lines have a negative amount ({_pct(negatives, rows_used)})",
+                "Usually credits or returns. They are kept, so a customer's total is net of them.",
+            )
+        )
 
     # 4. Dates in the future.
     future = int((dates > today).sum())
     if future:
-        findings.append(Finding(WARNING, f"{future:,} lines are dated after today",
-                                "Check the date column and its format. They are kept for now."))
+        findings.append(
+            Finding(
+                WARNING,
+                f"{future:,} lines are dated after today",
+                "Check the date column and its format. They are kept for now.",
+            )
+        )
 
     # 5. Months that look wrong.
     months = dates.dt.to_period("M")
-    monthly = pd.DataFrame({"month": months, "amount": amounts}).groupby("month").agg(
-        lines=("amount", "size"), amount=("amount", "sum")).reset_index()
+    monthly = (
+        pd.DataFrame({"month": months, "amount": amounts})
+        .groupby("month")
+        .agg(lines=("amount", "size"), amount=("amount", "sum"))
+        .reset_index()
+    )
     full = monthly.iloc[1:-1] if len(monthly) > 2 else monthly.iloc[0:0]
     if len(full) >= 3:
         median_lines = full["lines"].median()
         odd = full[(full["lines"] >= 1.75 * median_lines) | (full["lines"] <= 0.5 * median_lines)]
         if len(odd):
             names = ", ".join(m.strftime("%B %Y") for m in odd["month"].head(4))
-            findings.append(Finding(WARNING, f"{len(odd)} month{'s' if len(odd) > 1 else ''} with far more or far fewer lines than usual: {names}",
-                                    f"A usual month has about {median_lines:,.0f} lines. A month with three-quarters more, or half as many, "
-                                    "can be a real event, but it is also what a repeated or partial export looks like."))
+            findings.append(
+                Finding(
+                    WARNING,
+                    f"{len(odd)} month{'s' if len(odd) > 1 else ''} with far more or far fewer lines than usual: {names}",
+                    f"A usual month has about {median_lines:,.0f} lines. A month with three-quarters more, or half as many, "
+                    "can be a real event, but it is also what a repeated or partial export looks like.",
+                )
+            )
     gaps = pd.period_range(months.min(), months.max(), freq="M").difference(pd.PeriodIndex(monthly["month"]))
     if len(gaps):
-        findings.append(Finding(WARNING, f"{len(gaps)} month{'s' if len(gaps) > 1 else ''} with no lines at all: "
-                                + ", ".join(m.strftime("%B %Y") for m in gaps[:4]),
-                                "Check that the export covered the whole period."))
+        findings.append(
+            Finding(
+                WARNING,
+                f"{len(gaps)} month{'s' if len(gaps) > 1 else ''} with no lines at all: "
+                + ", ".join(m.strftime("%B %Y") for m in gaps[:4]),
+                "Check that the export covered the whole period.",
+            )
+        )
     if len(monthly) >= 2:
         first, last = dates.min(), dates.max()
         if first.day > 7 or last.day < (last + pd.offsets.MonthEnd(0)).day - 7:
-            findings.append(Finding(NOTE, "The first or last month is only partly covered",
-                                    f"The file runs from {first:%d %B %Y} to {last:%d %B %Y}. Partial months look low on the chart."))
+            findings.append(
+                Finding(
+                    NOTE,
+                    "The first or last month is only partly covered",
+                    f"The file runs from {first:%d %B %Y} to {last:%d %B %Y}. Partial months look low on the chart.",
+                )
+            )
 
     # 6. Enough history and enough customers for the answers.
     span_days = (dates.max() - dates.min()).days
     if span_days < 330:
-        findings.append(Finding(WARNING, f"The file covers {span_days + 1} days, under a year",
-                                "The slipping-away answer judges each customer against their own usual rhythm, which "
-                                "needs about a year of history to be fair."))
+        findings.append(
+            Finding(
+                WARNING,
+                f"The file covers {span_days + 1} days, under a year",
+                "The slipping-away answer judges each customer against their own usual rhythm, which "
+                "needs about a year of history to be fair.",
+            )
+        )
     n_customers = int(customer.nunique())
     if n_customers < 30:
-        findings.append(Finding(WARNING, f"Only {n_customers} customers",
-                                "Grouping customers needs a few dozen at least; with fewer, the groups mean little."))
+        findings.append(
+            Finding(
+                WARNING,
+                f"Only {n_customers} customers",
+                "Grouping customers needs a few dozen at least; with fewer, the groups mean little.",
+            )
+        )
 
     return FileCheck(
-        rows=rows, rows_used=rows_used, customers=n_customers, first_date=dates.min(), last_date=dates.max(),
-        months=len(monthly), total=float(amounts.sum()), date_format=date_format,
-        monthly=monthly, findings=findings)
+        rows=rows,
+        rows_used=rows_used,
+        customers=n_customers,
+        first_date=dates.min(),
+        last_date=dates.max(),
+        months=len(monthly),
+        total=float(amounts.sum()),
+        date_format=date_format,
+        monthly=monthly,
+        findings=findings,
+    )
 
 
 def month_bars_svg(monthly: pd.DataFrame, width: int = 760, height: int = 220) -> str:
@@ -170,10 +241,14 @@ def month_bars_svg(monthly: pd.DataFrame, width: int = 760, height: int = 220) -
     for i, row in enumerate(monthly.itertuples(index=False)):
         h = plot_h * row.lines / peak
         x = left + i * step + 1
-        parts.append(f'<rect x="{x:.1f}" y="{top + plot_h - h:.1f}" width="{bar:.1f}" height="{h:.1f}" class="bar">'
-                     f'<title>{row.month.strftime("%B %Y")}: {row.lines:,} lines</title></rect>')
+        parts.append(
+            f'<rect x="{x:.1f}" y="{top + plot_h - h:.1f}" width="{bar:.1f}" height="{h:.1f}" class="bar">'
+            f"<title>{row.month.strftime('%B %Y')}: {row.lines:,} lines</title></rect>"
+        )
         if i % label_every == 0:
-            parts.append(f'<text x="{x + bar / 2:.1f}" y="{height - 8}" text-anchor="middle" class="axis">'
-                         f'{row.month.strftime("%b %y")}</text>')
+            parts.append(
+                f'<text x="{x + bar / 2:.1f}" y="{height - 8}" text-anchor="middle" class="axis">'
+                f"{row.month.strftime('%b %y')}</text>"
+            )
     parts.append("</svg>")
     return "".join(parts)

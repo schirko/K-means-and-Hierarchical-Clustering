@@ -58,7 +58,7 @@ def summarize(tables):
     distinct = {}
     capped = set()
     first_rows = None
-    smallest, largest = {}, {}          # compared as text
+    smallest, largest = {}, {}  # compared as text
     number_ok, number_min, number_max, number_sum = {}, {}, {}, {}
 
     for name, opener in tables:
@@ -70,7 +70,7 @@ def summarize(tables):
                     first_rows = chunk.head(3)
                     filled = pd.Series(0, index=columns)
                     distinct = {c: set() for c in columns}
-                    number_ok = {c: 0 for c in columns}
+                    number_ok = dict.fromkeys(columns, 0)
                 elif list(chunk.columns) != columns:
                     sys.exit(f"{name} has different columns from the first file.")
 
@@ -113,9 +113,7 @@ def summarize(tables):
     lines += ["", "Columns that hold numbers (smallest, largest, total):"]
     for col in columns:
         if filled[col] and number_ok[col] == filled[col]:
-            lines.append(
-                f"  {col[:23]:<24}{number_min[col]:>16,.2f}{number_max[col]:>16,.2f}{number_sum[col]:>22,.2f}"
-            )
+            lines.append(f"  {col[:23]:<24}{number_min[col]:>16,.2f}{number_max[col]:>16,.2f}{number_sum[col]:>22,.2f}")
 
     lines += ["", "Other columns (first and last value in alphabetical order):"]
     for col in columns:
