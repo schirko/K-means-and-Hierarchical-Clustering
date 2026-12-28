@@ -2,7 +2,7 @@
 
 Checks to finish before the live tool goes public at segments.schirko.com (Milestone 11), and again before each big release. Expanded to the IntelliDec documents standard's list on 2026-12-18.
 
-**What counts as launch here.** The standard defines an app's launch as its first paying customer. This project's first version is free, so launch is taken as the first public release of the tool. A suggestion to the standard is open (item 67).
+**What counts as launch here.** The first public release of the tool. Since docs standard 12 the standard says so itself: for a free app or a portfolio piece, launch is the first public release (this project's suggestion, item 67, closed 2026-12-27).
 
 | # | Check | How to check it | Date passed |
 |---|---|---|---|

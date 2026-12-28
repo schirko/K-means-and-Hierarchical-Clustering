@@ -53,13 +53,22 @@ Added 2026-12-18 when the project adopted the documents standard, version 9.
 |---|---|---|
 | Language | Python 3.14 on the project PC; Python 3.13 in Claude's build workspace | Both run the full test suite |
 | Analysis packages | numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, scipy 1.18.1, matplotlib 3.11.2, seaborn 0.13.2 | Pinned exactly in `requirements.txt` |
-| Notebooks and tests | jupyter 1.1.1 (run in PyCharm), pytest 9.2.0 | |
+| Notebooks and tests | jupyter 1.1.1 (run in PyCharm), pytest 9.2.0, httpx2 2.18.1, nbformat 5.11.1, nbclient 0.11.0, ipykernel 7.4.0 | In `requirements-dev.txt` since 2026-12-27, so the deployed app never installs them |
+| Coding baseline tools | Ruff 0.17.8, pre-commit 4.7.0, pip-audit 2.10.1 (in `requirements-dev.txt`); gitleaks 8.30.1 or later, installed on the PC as a program | Adopted 2026-12-27 (Step 37); Technical-Design.md section 7 |
 | Tool framework | FastAPI 0.168.4 (0.168.3 until 2026-12-22) (with Starlette 1.11.2 and Pydantic 2.14.4), uvicorn 0.58.0, Jinja2 3.1.6, python-multipart 0.0.37; tests use httpx2 2.18.1 | Pinned 2026-12-19; Pydantic's compiled part has a Windows wheel for Python 3.14, checked before pinning |
 | Code hosting | GitHub, public repository | See Disaster-Recovery.md |
 | Project page (planned) | The portfolio at schirko.com/scott/customer-segmentation, static files served by the Schirko site | Rules in Tool-Design.md |
 | Live tool hosting (planned) | Its own Coolify app on the owner's VPS at segments.schirko.com | Decided 2026-12-18; recorded in Disaster-Recovery.md when created |
 
 **Outside services and data.** No outside service is called while anything runs. The data comes from three downloads (UCI wholesale customers, Iowa Liquor Sales 2025, the Census 2025 zip code file), listed with their licences in `data\README.md` and Disaster-Recovery.md. No keys or accounts are needed beyond GitHub.
+
+**Data sources.** Added 2026-12-27 (docs standard 12, 3.3). Full details, and how each was checked, in `data\README.md`.
+
+| Dataset | Source | Terms or licence | Downloaded | Used for |
+|---|---|---|---|---|
+| Wholesale customers (440 customers) | [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/292/wholesale+customers), via the `datasetsICR` package on CRAN | CC BY 4.0 | 2026-12-12 | Phase 1: notebooks 01 and 02 |
+| Iowa Liquor Sales 2025 (3,044,689 lines) | [Iowa Data Hub, Iowa Department of Revenue](https://data.iowa.gov/catalog/dataset/1262) | CC BY 4.0 | 2026-12-12 | Phase 2: the processed tables, notebooks 03 to 06, the tool's sample |
+| 2025 Gazetteer, zip code areas (33,791) | [U.S. Census Bureau](https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/) | Public domain (US government work) | 2026-12-14 | Notebook 06: placing stores by zip code |
 
 **Local AI models.** None used. Reviewed 2026-12-16: an embedding model for grouping product names and a language model for sorting store names into kinds of business were proposed as optional notebooks and not yet started. Any model used later is recorded here: which one, why, and how it was tested.
 
@@ -1160,6 +1169,81 @@ Against the notebook's groups: 99.6% of the 2,083 stores in common are placed th
 - **Looked at** in a headless Chrome at 1200 and 390 pixels. Two fixes came from it: the group lines now show the biggest shares (see above), and "0 on a border" became "None on a border". On a phone the wide tables scroll sideways inside their frames, as on the other pages.
 - **Waiting on item 98:** the sample has no product column, so "Try the sample" cannot show this page yet. When the sample is rebuilt, its row count, the file check's figures and the slipping-away figures are re-checked, the sample's tests updated, and this page checked on it.
 
+### Step 37 — Docs standards 12 to 14, instructions 16 and 17, and the coding baseline (2026-12-27)
+
+**Why.** IntelliDec Desk sent three letters (instructions 16 and 17, and a request to copy the Claude project's files). Together they move the project from docs standard 11 to 14. Standards 12 to 14 also carry three of this project's own suggestions (items 67, 69, 86).
+
+**The Claude project's files.** Checked with the Projects tool on 2026-12-27: the Claude project holds no documents and no uploads (knowledge size 0). Nothing was copied, and no `claude-project-files\` folder was made.
+
+**What each version meant here.**
+
+| Version | Change | What was done |
+|---|---|---|
+| Standard 12 | Every change gets a new version | Item 86 (the Case Study changed without a new version) closed |
+| Standard 12 | 3.3: a Data sources table | Added to section 4 (three datasets, with source, licence and download date) |
+| Standard 12 | 3.9: launch for a free app or portfolio piece is its first public release | Item 67 closed; Pre-Launch-Checklist.md already treats the first public release of the tool as the launch |
+| Standard 12 | 3.14: a notebook's first code cell prints the computer, Python version and date | Added to all six notebooks; item 69 closed |
+| Standard 12 and 13 | `Technical-Design.md` for every project with code | Written from template version 4: architecture with one diagram, data model, every route and command, 25 business rules each with the test that proves it, design decisions pointing to section 5, quality, gaps and the (empty) code review log |
+| Standard 14 | The coding baseline (3.20) | Adopted, below |
+| Instructions 16 | Agents and skills: propose where a task repeats | Reviewed; one proposal, for every project (item 103, "Desk:"). Nothing in this project repeats on its own often enough to earn an agent; the answers are computed, and no language task recurs |
+| Instructions 16 | Secrets in Coolify or a git-ignored `.env`; default admin paths count; live data stays on the server | Nothing to change: the tool has no secrets, no admin path and keeps no data. `.env` holds only `SITE_DIR`, a local path, and is git-ignored |
+| Instructions 17 | Code reviews by Local-LLM-Lab, saved in `docs\code-reviews\` | Technical-Design.md section 8 is ready; none has arrived yet |
+| Instructions 17 | Four status bullets, adding "where we left off" | In use from this reply |
+
+**The coding baseline, step by step.**
+
+1. **Files added:**
+   - `.pre-commit-config.yaml`;
+   - `baseline\run_tests.py`, `baseline\check_notebooks_ran.py` and `baseline\rerun_notebooks.py`, copied exactly from IntelliDec Desk's `Coding-Baseline.md`;
+   - `pyproject.toml`, new: the Ruff section with `target-version = "py314"` for the owner's PC, and an empty `no_rerun` list;
+   - `requirements-dev.txt`, with the versions current on 2026-12-27.
+2. **`requirements.txt` split:** pytest, httpx2 and jupyter moved to `requirements-dev.txt`, so the deployed app (item 80) never installs them.
+3. **Ruff over everything:** 61 findings.
+   - `ruff check --fix` fixed 29 safe ones (13 unused imports, 12 import orders, and four older forms), and `ruff format` reformatted 41 files.
+   - **The other 32 were fixed by hand,** not left as a task as the baseline suggests. The ruff-check hook refuses a commit that contains a file with any finding left, and the formatting commit touches exactly those files (item 104, a "Desk:" suggestion).
+     - `zip()` calls got `strict=True` where the lengths must match (12, eight of them in notebooks); two more became `itertools.pairwise` and `dict.fromkeys`.
+     - The two catch-alls in `app/uploads.py` are kept, marked `# noqa: BLE001` with the reason, and raise `from None`, because any failure reading a visitor's file must become one plain message.
+     - `with_security_headers` no longer returns a value from one branch.
+     - Lists are built directly; one unused variable and one percent-format went.
+   - Ruff's "unsafe" fix for the notebooks would have written `strict=False`. It was changed to `strict=True`, and the notebook re-run proved no lengths differ.
+   - Ruff now reports nothing (task 101, closed).
+4. **Tests:** 253 passed before and after the formatting, in Claude's workspace.
+5. **Notebooks:**
+   - **Order:** the commit check showed notebooks 02 and 04 had been saved with cells run out of order (14, 15, 16 ...).
+   - **Stamp:** each notebook got its run-stamp cell, and notebook 01's note that its results came from Claude's workspace was removed.
+   - **Re-run test:** `baseline\rerun_notebooks.py` re-ran all six from scratch in Claude's workspace in 1 minute 53 seconds, with none failing, so none is listed under `no_rerun`.
+   - **Saved results:** these will come from the owner's PC. The owner re-runs all six in PyCharm with a restarted kernel before committing them (item 102), and the commit check refuses them until then.
+6. **Hook config:** `pre-commit validate-config` passed (pre-commit 4.7.0). The baseline scripts pass Ruff.
+7. **Found along the way:** a Windows shortcut, `Python - Shortcut.lnk`, committed on 2026-12-22. It held the PC's network name and folder paths. It is untracked in the owner's commit, and `*.lnk` is added to `.gitignore` (Security.md).
+
+**How it was checked.**
+- The full suite before the formatting, after it, and after the hand fixes: 253 passed each time.
+- `ruff check .` reports nothing; `ruff format --check .` reports every file formatted; gitleaks found no secrets in the working copy.
+- The six notebooks re-run from scratch with no failures; the commit check run on them, flagging exactly the six until they are re-run.
+- The hook config validated.
+- Every test and function named in Technical-Design.md's business rules checked to exist, by script. Every figure in its data model checked against the files: 33,791 zip codes, 2,243 stores, 10,931 sample rows for 300 stores, 0.76 MB.
+- The task list tables checked for the right number of columns.
+
+**The rebuilt sample (item 98) and the buy-alike page on it (item 95).**
+- **The rebuilt sample:** the owner ran `scripts\make_sample_sales.py` on the PC on 2026-12-24 and did not commit the result. It was found while checking the folder before writing (6.2 MB, against 0.76 MB on GitHub). It was checked against the first sample:
+  - 80,372 rows for the same 300 stores and 12 product groups;
+  - all 10,931 store-days and the 45,678,561.96 total match to the cent;
+  - 263 negative lines, against 232 (credits now sit on single product groups, not netted within a day).
+- **Tests:** four tests described the old file (its header, 10,931 rows, 232 credits, no product column), and these were updated. The slipping-away tests passed unchanged, as they should, since every store-day is the same.
+- **A tiny group on the sample:** "Who buys alike" on the sample first chose 5 groups, one of them a single store. No grouping of 300 stores survived resampling, and the fallback, "the most stable", happened to be 5. A new rule leaves out any grouping with a group under 2% of the customers (never under 5) before choosing (Learning Guide, "A group of one isn't a group"). The page now shows each grouping's smallest group in the evidence table.
+  - **The sample** gives 3 groups: Leans to Whiskey liqueur 133, Leans to American whiskey 103, Leans to Tequila and Brandy 42. 278 stores are grouped, with a floor of 5,376. Worked out again with plain pandas and scikit-learn, the result was the same: 278, 5,376, and groups of 133, 103 and 42.
+  - **Iowa** is unchanged: the test pinning notebook 04's groups still passes.
+- **Two new tests:** `test_a_grouping_with_a_tiny_group_is_not_chosen` and `test_the_sample_page_shows_the_independently_checked_groups`. Full suite: 255 passed.
+- **Looked at:** the page on the sample was opened in a headless Chrome at 1200 pixels: the groups table, the mix table with leans in bold, the lists and the evidence table display correctly.
+- **Smaller changes:**
+  - The sample's wording on the match page and in its credit now says "one row per store, order day and product group".
+  - `SAMPLE_MAX_ROWS` was raised to 200,000.
+  - The Training Guide says what to do when port 8000 is taken.
+
+**How the owner commits it, in two commits:**
+1. Ruff's fixes and formatting of the existing Python files alone (the `.py` files), so they can be read apart from the rest.
+2. Everything else, after re-running the six notebooks.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1210,6 +1294,9 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-24 | MFA confirmed by the owner on all project accounts; Security.md S4 Done; item 77 closed |
 | 2026-12-24 | Tool step 4: the slipping-away answer page (Step 35); 12 tests; item 91 closed; items 92 to 97 added |
 | 2026-12-24 | Tool step 5: the buy-alike answer page (Step 36); 12 tests; sample builder now reads the raw file (item 98); items 98 to 100 added |
+| 2026-12-27 | Coding baseline: Ruff's fixes and formatter over the existing Python files, and the 32 findings Ruff couldn't fix, fixed by hand (Step 37, first commit) | 253 tests passed before and after; Ruff reports nothing |
+| 2026-12-27 | Docs standards 12 to 14 and instructions 16 and 17 adopted (Step 37): Technical-Design.md, coding baseline files, run-stamp cells in the notebooks, Data sources table, items 67, 69, 86 and 101 closed, items 102 to 105 added; Claude project files checked (none) | Tests, hook config, notebook re-run, Technical-Design.md references checked by script |
+| 2026-12-27 | The rebuilt sample with product groups committed (item 98) and the buy-alike page checked on it (item 95); the smallest-group rule (Step 37) | 255 tests; the sample matched to the cent; the groups recomputed independently; the page looked at |
 
 ---
 IntelliDec LLC

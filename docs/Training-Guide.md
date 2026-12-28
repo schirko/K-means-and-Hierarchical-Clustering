@@ -27,10 +27,26 @@ In PyCharm's Terminal, from the project folder:
 ```powershell
 .venv\Scripts\activate
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pre_commit install
 ```
 
-This takes a few minutes the first time. It installs the exact versions listed in `requirements.txt`.
+This takes a few minutes the first time. `requirements.txt` holds what the tool and notebooks need; `requirements-dev.txt` holds the development tools (tests, Ruff, pre-commit, pip-audit, Jupyter). The last line switches on the coding baseline's automatic checks for this folder (below).
+
+## The automatic checks (coding baseline)
+
+Since 2026-12-27 the project follows IntelliDec's coding baseline (Technical-Design.md, section 7). Git runs these checks by itself, from the terminal and from PyCharm's commit window alike:
+
+| When | Check | If it stops the commit or push |
+|---|---|---|
+| Every commit | Ruff fixes and formats the changed Python files and notebooks | It has changed the files: look at the changes, `git add` them again, and commit again |
+| Every commit | gitleaks looks for secrets in what is being committed | Remove the secret from the file; it belongs in an environment variable (Security.md) |
+| Every commit, for notebooks | Each changed notebook was run top to bottom in a fresh kernel, without errors | Re-run it in PyCharm with a restarted kernel (see "Run a notebook in PyCharm") and save |
+| Every push | The full test suite | Fix the failing test before pushing |
+
+**gitleaks is a separate program**, installed once on the PC: `winget install Gitleaks.Gitleaks`, then check that `gitleaks version` works in a new terminal (8.30.1 or later). Without it, every commit stops with "gitleaks not found".
+
+`git commit --no-verify` skips the checks; keep it for emergencies, because the code review notes any commit that skipped them.
 
 ## Run the tests
 
@@ -69,9 +85,9 @@ cd B:\Development\Python\K-means-and-Hierarchical-Clustering
 uvicorn app.main:app --reload
 ```
 
-Then open http://127.0.0.1:8000 in a browser. `--reload` restarts the app whenever a file in `app\` changes. Press Ctrl+C in the terminal to stop it.
+Then open http://127.0.0.1:8000 in a browser. If port 8000 is already taken by another program on the PC, add `--port 8010` to the command and open http://127.0.0.1:8010 instead. `--reload` restarts the app whenever a file in `app\` changes. Press Ctrl+C in the terminal to stop it.
 
-How to tell it works: the start page shows "Know your customers from your sales file" and a **Try the sample** button. Press it, or upload `data\sample\iowa-sample-sales.csv`. The next page, *Match the columns*, shows 10,931 rows and 5 columns with its guesses filled in: **Sold To** as the customer, **Inv Date** as the date, **Ext Price** as the amount and **Zip** as the zip code. Press **Check the file**: it reports 300 customers, 1 January to 31 December 2025, a total of 45,678,561.96, no repeated lines, and a note that 232 lines have a negative amount. Either way you get the same pages; the sample's pages say "sample file", carry its CC BY credit and end with **Close the sample**. The sample is rebuilt with `python scripts\make_sample_sales.py`. Since 2026-12-24 it reads the raw Iowa download in `data\raw` (see `data\README.md` for where to get it), because the sample carries a product group per line; it takes a few minutes and stops if any store-day fails to match `data\processed\iowa-store-day.csv.gz`.
+How to tell it works: the start page shows "Know your customers from your sales file" and a **Try the sample** button. Press it, or upload `data\sample\iowa-sample-sales.csv`. The next page, *Match the columns*, shows 80,372 rows and 6 columns with its guesses filled in: **Sold To** as the customer, **Inv Date** as the date, **Ext Price** as the amount, **Product Group** as the product and **Zip** as the zip code. Press **Check the file**: it reports 300 customers, 1 January to 31 December 2025, a total of 45,678,561.96, no repeated lines, and a note that 263 lines have a negative amount. **Who is slipping away?** shows 260 on rhythm, 2 overdue, 16 gone quiet, 22 too new and 24 buying less; **Who buys alike?** shows three groups of 133, 103 and 42 stores. Either way you get the same pages; the sample's pages say "sample file", carry its CC BY credit and end with **Close the sample**. The sample is rebuilt with `python scripts\make_sample_sales.py`. Since 2026-12-24 it reads the raw Iowa download in `data\raw` (see `data\README.md` for where to get it), because the sample carries a product group per line; it takes a few minutes and stops if any store-day fails to match `data\processed\iowa-store-day.csv.gz`.
 
 **The sample ships with the app.** The **Try the sample** button reads `data\sample\iowa-sample-sales.csv` once at start-up. If that file is missing the button is hidden; so the deploy must include it (item 80).
 
@@ -148,11 +164,12 @@ git push
 
 1. In the Project panel on the left, open the `notebooks` folder and double-click a notebook. Run them in order: `01-explore-and-prepare.ipynb`, `02-cluster-the-customers.ipynb`, `03-customers-slipping-away.ipynb`, `04-customers-who-buy-alike.ipynb`, `05-customers-who-do-not-fit-their-label.ipynb`, then `06-where-each-group-is.ipynb`. Notebooks 3 to 6 need the Iowa tables in `data\processed`, and notebook 6 also needs the Census zip code file in `data\raw`. All of these are in the repository.
 2. If PyCharm asks which interpreter or Jupyter server to use, choose the project's `.venv` (the managed server is fine).
-3. Click **Run All** in the notebook toolbar (the double green arrow). The first run takes a little longer while the Jupyter server starts.
+3. Click **Restart Kernel** in the notebook toolbar, then **Run All** (the double green arrow). Restarting first matters: the commit check only accepts a notebook whose cells ran 1, 2, 3 ... in a fresh kernel. The first run takes a little longer while the Jupyter server starts. All six together take about two minutes.
 4. Scroll down as it runs. Each code cell shows its result underneath, followed by the explanation.
 
 How to tell it worked:
 - No cell shows a red error.
+- The first code cell prints `Ran on <this PC's name> with Python 3.14... on <today>`: the saved results now show where they came from.
 - Notebook 1: Step 1 prints `Check against UCI's published figures: PASSED`, and six charts appear (two explaining the methods on made-up shops, then two sets of six histograms, a bar chart and a correlation grid).
 - Notebook 2: Step 1 prints `Number of groups the gap statistic rule picks: 2`, Step 2 lists 252 and 188 customers, and four charts appear (a panel of four, a scatter of dots, a tree and a stacked bar chart). Step 1 takes the longest, up to a minute, because it clusters the data several hundred times.
 - Notebook 3: Step 0 prints `Stores: 2,243` and `Dollars: 424,814,286`, three charts appear (monthly sales, how often stores order, and what each group did next), and several tables follow. It runs in a few seconds.
@@ -170,8 +187,9 @@ Recurring jobs. Each one done is logged in the Development Guide's change log.
 
 | How often | Job | How |
 |---|---|---|
+| Monthly | The coding baseline's routine: the vulnerability scan and the notebook re-run | `python -m pip_audit -r requirements.txt`, then `python baseline\rerun_notebooks.py` (about two minutes; the committed notebooks are not changed). Each problem becomes a task |
 | Monthly | Check for package updates and security fixes | `pip list --outdated`; update one package at a time in `requirements.txt`, run the full test suite, and re-run the notebooks if a numerical package changed |
-| Monthly | Scan the pinned packages for known vulnerabilities | `pip install pip-audit` once, then `pip-audit -r requirements.txt`; fix, or record the reason in Security.md (S21) |
+| Monthly | Act on what the vulnerability scan found | Fix, or record the reason in Security.md (S21) |
 | Monthly | Confirm the repository still restores | Clone it into an empty folder and run the tests (Disaster-Recovery.md, Restore tests) |
 | Quarterly | Check the three data downloads still exist at their addresses | Open each address in `data\README.md` |
 | Yearly, and after any suspected leak | Scan the git history for secrets | gitleaks (`gitleaks git .` in the project folder); record the date and result in Security.md (S35) |

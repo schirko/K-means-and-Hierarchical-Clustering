@@ -1,6 +1,6 @@
 # K-means and Hierarchical Clustering - Python packages
 # Exact versions, so the environment can be rebuilt the same way later.
-# Install with:  pip install -r requirements.txt
+# Install with:  pip install -r requirements.txt   (and, on a development PC, -r requirements-dev.txt)
 
 # Data handling
 numpy==2.5.5
@@ -14,9 +14,6 @@ scipy==1.18.1
 matplotlib==3.11.2
 seaborn==0.13.2
 
-# Notebooks (PyCharm uses this to run .ipynb files)
-jupyter==1.1.1
-
 # The web tool (app/)
 fastapi==0.168.4
 uvicorn==0.58.0
@@ -26,6 +23,4 @@ python-multipart==0.0.37
 # Portfolio page build (scripts/build_site.py): documents from Markdown to HTML
 markdown==3.11.4
 
-# Tests (httpx2 is what FastAPI's test client uses)
-pytest==9.2.0
-httpx2==2.18.1
+# Test and notebook tools are in requirements-dev.txt (coding baseline), so the deployed app never installs them.

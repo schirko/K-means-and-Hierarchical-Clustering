@@ -18,11 +18,13 @@ python -m venv .venv
 
 ```powershell
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pre_commit install
 python -m pytest
 ```
 
-4. Open the folder in PyCharm and select the `.venv` interpreter.
+4. Install gitleaks once on the PC (`winget install Gitleaks.Gitleaks`), which the commit check needs (Training-Guide.md, "The automatic checks").
+5. Open the folder in PyCharm and select the `.venv` interpreter.
 
 ## Things that are not in the repository
 

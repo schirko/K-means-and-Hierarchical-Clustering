@@ -20,9 +20,10 @@ __pycache__/
 .env
 .env.*
 
-# OS clutter
+# OS clutter (and Windows shortcuts, which hold local paths and the computer name)
 Thumbs.db
 .DS_Store
+*.lnk
 
 # College R original (kept locally for reference; lives in the old repo)
 r-original/

@@ -153,7 +153,7 @@ The tool lives in `app\`. The first piece is a start page and a file check, buil
 ## The web tool's third piece: a demonstration with no upload
 
 - **Why it exists.** An employer or a distributor looking at the tool should not have to hand over a sales file to see what it does. "Try the sample" loads a ready-made file and runs the real pages on it.
-- **The sample is the same file the tests use.** `data\sample\iowa-sample-sales.csv` was built from the project's Iowa tables (one row per store per order day, 300 stores, a fixed seed), with column names and formats a real export might have ("Sold To", "Inv Date" as MM/DD/YYYY, "Ext Price" with $ and commas). So the demonstration also shows the column guessing working on messy-looking names.
+- **The sample is the same file the tests use.** `data\sample\iowa-sample-sales.csv` was built from the Iowa download (one row per store, order day and product group, 300 stores, a fixed seed; first without product groups, rebuilt with them on 2026-12-24), with column names and formats a real export might have ("Sold To", "Inv Date" as MM/DD/YYYY, "Ext Price" with $ and commas). So the demonstration also shows the column guessing working on messy-looking names.
 - **One copy, shared.** The file is read once when the app starts. Every visitor who tries it gets their own token, but all the tokens point to the same bytes, so a hundred visitors trying the sample use no more memory than one. That is also why the sample does not count against the cap on visitors' files: it can't fill it.
 - **It is not held to the visitors' limits.** The row limit protects the server from visitors' files; the sample is our own fixed file, so a lower limit set on the server cannot break the demonstration. A test sets a 1,000-row limit to prove it.
 - **The licence asks for credit.** CC BY 4.0 lets anyone reuse the data if they name the source and the licence, so every sample page links both.
@@ -178,8 +178,24 @@ The tool lives in `app\`. The first piece is a start page and a file check, buil
   - *Names:* a group "leans to" a product group when its share is both 1.3 times the average customer's **and** 5 points above it. The first try used only the 1.3 times test, and Iowa's broad-range group came out as "Leans to Gin" because gin went from 1% to 2%. A lean has to be material as well as relative.
 - **The result on Iowa:** 1,067 / 799 / 217 stores against the notebook's 1,075 / 793 / 217; 99.6% placed the same; the same 242 border stores as notebook 05.
 - **The names compare with the average customer, not an even split.** In a made-up test, customers with an even mix of four products were named "Leans to Cheese and Dates", because the other groups pulled the average down to 15% for those two. That is the rule working: compared with the average customer, they do buy more of them.
+- **A group of one isn't a group (added 2026-12-27).** On the rebuilt 300-store sample no grouping survived resampling, so the rule fell back to the most stable, and that was 5 groups, one of them a single store. A distributor shown a "group" of one customer would stop trusting the page. The rule now leaves out any grouping with a group under 2% of the customers (never under 5), then chooses as before. The sample now gives three groups that mirror Iowa's (whiskey liqueur, American whiskey, tequila and brandy), and the page still says the grouping isn't stable, because 300 stores are too few to be sure. Iowa's answer didn't change: its smallest group, 217 stores, is far above the line.
 - **Ward only sees up to 3,000 customers.** Its memory grows with the square of the customers; the page says when it used a sample.
 - **The sample needs a product column.** The sample file had none, so it is rebuilt from the raw Iowa download with a "Product Group" column (the 12 spirit families); `scripts\make_sample_sales.py` checks every store-day adds up to the processed table before writing.
+
+## Bringing the code up to a shared baseline
+
+- **Why.** Every IntelliDec project now gets code reviews, and a review is only fair if every project is measured the same way. The coding baseline is a short list of rules a tool can check cheaply, applied to new and changed code only. Old code is brought up to it when it is touched for another reason, never in a big rewrite.
+- **What runs by itself.**
+  - Ruff, a fast Python checker and formatter, on every commit.
+  - gitleaks, a secret scanner, on every commit.
+  - A check that each notebook being committed was run top to bottom in a fresh kernel.
+  - The tests, on every push.
+- **What adopting it changed here.** Ruff found 61 things. It fixed 29 small ones by itself (unused imports, import order, a few older forms) and reformatted the files. The other 32 were fixed by hand, because the commit check refuses any file with a finding left, and the formatting commit touches those files anyway.
+  - **`zip()` calls:** they now say `strict=True`, so two lists of different lengths raise an error instead of being cut short in silence.
+  - **The upload reader:** its two deliberate catch-alls are marked with the reason, so the code review knows they are meant.
+  - The tests passed before and after (253), and all six notebooks re-ran cleanly.
+- **What it showed about the notebooks.** Notebooks 02 and 04 had been saved after re-running some cells without restarting, so their cells ran 14, 15, 16 ... rather than 1, 2, 3. The saved results were right, but nobody could tell that from the file. The commit check now refuses that.
+- **Where results come from.** Each notebook's first code cell now prints the computer, Python version and date it ran on. This was this project's own suggestion to the Desk (item 69), adopted in docs standard 12.
 
 ## The project page
 
@@ -197,9 +213,11 @@ Files kept alongside the standard documents, and what each is for:
 |---|---|
 | `docs\Project-Brief.md` | Why the tool is built, for whom, and what is in and out of scope (written after the fact, 2026-12-18) |
 | `docs\Market-Research.md` | What already exists and why small wholesale distributors were chosen |
+| `docs\Technical-Design.md` | How the code is built: the parts, the data, every route and command, the 25 business rules with the test that proves each, and the code review log |
 | `docs\Tool-Design.md` | The four questions, the owner's design decisions, the portfolio's publishing rules and the page plan for the tool |
 | `data\README.md` | Every dataset: source, licence, how it was checked |
-| `notebooks\` | The six analysis notebooks, one per question or step |
+| `notebooks\` | The six analysis notebooks, one per question or step (the standard's own folder name) |
+| `baseline\`, `.pre-commit-config.yaml`, `pyproject.toml`, `requirements-dev.txt` | IntelliDec's coding baseline: the automatic checks on commit and push, the Ruff rules, and the development tools (Training-Guide.md, "The automatic checks") |
 | `site\` | The portfolio page's front-page text, style sheet and card screenshot |
 | `scripts\build_site.py` | Generates the portfolio page (Training-Guide.md says how to run it) |
 
@@ -226,6 +244,7 @@ One line each, with why. This is the one place they live.
 | The milestone line and milestones page are never typed: the build reads them from `docs\Site-Milestones.md`; rebuild the page after a milestone changes | The portfolio shows employers the plan, and it must match |
 | The sample `data\sample\iowa-sample-sales.csv` ships with the app and is only ever read by it; rebuild it with `scripts\make_sample_sales.py`, never edit it by hand, and re-check the figures in `tests\test_demo.py` if it changes | The demonstration and its tests rely on its exact figures, and its CC BY credit describes how it was made |
 | The answer pages use the tested rules in `segmentation\attrition.py` (and the other notebook modules) unchanged; a cut-off changes there, in one place, with the notebook re-run and its test results re-checked | The page's "How sure is this?" figures come from those tests and are only true for those rules |
+| Re-run a notebook with a restarted kernel before committing it, and never commit with `--no-verify` except in an emergency | The commit check refuses notebooks that didn't run 1, 2, 3 ... from a fresh kernel, and the code review notes any commit that skipped the checks |
 | `data\raw\iowa*` is never committed | 653 MB, and the processed tables are enough to rebuild everything |
 | Name people by role ("the owner"), never by name, in documents | Instructions version 11 |
 

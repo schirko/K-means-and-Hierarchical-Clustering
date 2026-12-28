@@ -1,0 +1,22 @@
+# K-means and Hierarchical Clustering: tool settings.
+# The Ruff section is IntelliDec's coding baseline (IntelliDec Desk, Coding-Baseline.md; docs standard 14, 3.20).
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"          # the owner's PC runs Python 3.14 (Development Guide, Tech stack)
+
+[tool.ruff.lint]
+select = ["F", "E722", "B", "BLE", "S", "PERF", "SIM", "C4", "UP", "RET", "PIE", "I", "T20", "ERA", "NPY"]
+ignore = ["S101"]                 # assert in tests is how pytest works
+unfixable = ["ERA001"]            # never delete a comment automatically
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/**" = ["S", "T20", "ERA"]   # exploratory work: print and scratch code are normal
+"scripts/**" = ["T20"]                 # command-line scripts report with print
+"analysis/**" = ["T20"]
+"tests/**" = ["T20"]
+"baseline/**" = ["T20", "S603"]        # the baseline's own scripts report with print and run pytest
+
+[tool.intellidec.baseline]
+no_rerun = [                           # notebooks the monthly re-run skips, each with its reason
+]

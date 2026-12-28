@@ -51,7 +51,8 @@ Each step in a notebook follows the same pattern: what we are looking for, the c
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pre_commit install
 python -m pytest
 ```
 

@@ -90,13 +90,13 @@ SHA-256: `51516a4283bab5cd2376eec75609ddc4b363a18297e8adeeaac7b03cf7c84dbe`
 
 ## sample/iowa-sample-sales.csv
 
-**What it is.** A small sales export for trying the tool: 10,931 rows for 300 Iowa stores across 2025, one row per store per order day, with export-style column names and formats (`Sold To`, `Inv Date` as MM/DD/YYYY, `Ext Price` with a dollar sign and commas, `Bottles`, `Zip`).
+**What it is.** A small sales export for trying the tool: 80,372 rows for 300 Iowa stores across 2025, one row per store, order day and product group, with export-style column names and formats (`Sold To`, `Inv Date` as MM/DD/YYYY, `Product Group`, `Ext Price` with a dollar sign and commas, `Bottles`, `Zip`). The product group is one of the 12 spirit families from notebook 04, the way a distributor's export carries an item class. 6.2 MB.
 
-**How it was made.** `scripts/make_sample_sales.py`, from `data/processed/iowa-store-day.csv.gz` and `iowa-stores.csv`, with 300 stores drawn at random with a fixed seed (2025), so it is the same every time. Made 2026-12-21.
+**How it was made.** `scripts/make_sample_sales.py`, from the raw Iowa download (read in pieces, with the same repeat filter as the processed tables) and `iowa-stores.csv`, for the same 300 stores as before, drawn at random with a fixed seed (2025) from `iowa-store-day.csv.gz`, so it is the same every time. First made 2026-12-21 (one row per store per order day, 10,931 rows); rebuilt with product groups on the owner's PC on 2026-12-24. The script stops unless every store-day adds up to the processed table to the cent. All 10,931 store-days, and the total of 45,678,561.96, match the first version exactly.
 
 **Licence.** Derived from Iowa Liquor Sales (Iowa Department of Revenue, CC BY 4.0), like the processed tables.
 
-**Checked.** A test reads it and checks that the tool guesses its columns correctly and that it holds 10,931 rows for 300 stores.
+**Checked.** Tests read it and check that the tool guesses its six columns correctly, that it holds 80,372 rows for 300 stores and 12 product groups, and that the tool's pages show its figures (`tests/test_columns.py`, `test_demo.py`, `test_slipping.py`, `test_alike.py`).
 
 ---
 IntelliDec LLC

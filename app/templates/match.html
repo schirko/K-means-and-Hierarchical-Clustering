@@ -4,7 +4,8 @@
 <h1>Match the columns</h1>
 {% if demo %}
 <p class="lede">You are trying the <b>sample file</b> ({{ size }} MB): {{ "{:,}".format(summary.rows) }} rows and
-{{ summary.columns | length }} columns, one row per store per order day, shaped like a distributor's invoice export.
+{{ summary.columns | length }} columns, one row per store, order day and product group, shaped like a distributor's
+invoice export.
 The tool has guessed which column holds what, as it would with your own file. Press "Check the file" to carry on,
 or change a choice to see what happens.</p>
 {% else %}

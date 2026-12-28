@@ -36,7 +36,7 @@ You upload an export of your sales invoices. The tool reads it, asks you to conf
 
 No file to hand, or want to see the tool before sharing yours? On the start page, under **Try it with sample data**, press **Try the sample**. The tool loads a sample sales file and carries on exactly as if you had uploaded it: the same column matching, the same check.
 
-The sample is a year (2025) of orders from 300 Iowa liquor stores, one row per store per order day, with the columns **Sold To**, **Inv Date**, **Ext Price**, **Bottles** and **Zip**. It is made from Iowa Liquor Sales, published by the Iowa Department of Revenue under the CC BY 4.0 licence; the credit is shown on every sample page. The check really runs on it, so what you see (300 customers, a total of 45,678,561.96, a note about 232 credits) is what the sample holds.
+The sample is a year (2025) of orders from 300 Iowa liquor stores, one row per store, order day and product group, with the columns **Sold To**, **Inv Date**, **Product Group**, **Ext Price**, **Bottles** and **Zip**. The product group is one of 12 kinds of spirits, so the sample also shows "Who buys alike". It is made from Iowa Liquor Sales, published by the Iowa Department of Revenue under the CC BY 4.0 licence; the credit is shown on every sample page. The check really runs on it, so what you see (300 customers, a total of 45,678,561.96, a note about 263 credits) is what the sample holds.
 
 Nothing of yours is involved. **Close the sample** ends it; otherwise it is closed 30 minutes after you last use it.
 
@@ -107,7 +107,8 @@ How to read it:
 - **Who is left out:** customers with fewer than 6 order days, or total spend under 7.5% of the typical customer's. A mix worked out from a handful of orders is noise. The page says how many and what share of spend.
 - **What sets each group apart** shows each group's average mix next to the average customer's. **Bold** marks a lean: at least 1.3 times the average share and 5 points above it. A group is named from its leans ("Leans to Tequila and Brandy"), or "Broad-range buyers" if it has none.
 - **The group lists** show the 25 largest customers in each, how firmly each sits (**Firmly**, **Leans this way**, or **Could go either way** when it is about as close to a second group), and that second group.
-- **How sure is this?** shows how the number of groups was chosen (the evidence for 2 to 6 groups, with the chosen one marked), how often a second method agrees, and how many customers could go either way.
+- **How sure is this?** shows how the number of groups was chosen (the evidence for 2 to 6 groups, with the chosen one marked, and each grouping's smallest group), how often a second method agrees, and how many customers could go either way. A grouping whose smallest group holds under 2% of the customers (or under 5) is never chosen: one or two customers on their own are outliers, not a group.
+- **On the sample**, the page shows three groups of 133, 103 and 42 stores, and warns that the grouping isn't stable: 300 stores are too few to be sure.
 
 If the product column has more than 12 values, the 11 with the most spend are kept and the rest are counted together as "Everything else"; the page says so.
 

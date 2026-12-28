@@ -3,10 +3,10 @@
 ## Current Status
 
 - **Status:** In Progress
-- **Updated:** 2026-12-24
-- **Summary:** The tool uploads a file (or tries a built-in sample), matches its columns, checks it and answers who is slipping away and who buys alike, keeping the file in memory only; the buy-alike answer waits on the sample being rebuilt with a product column (item 98), and two more answer pages follow.
-- **Docs standard:** 11 (partial, see 75)
-- **Instructions:** 15
+- **Updated:** 2026-12-27
+- **Summary:** The tool uploads a file (or tries a built-in sample with product groups), matches its columns, checks it and answers who is slipping away and who buys alike, keeping the file in memory only; two more answer pages follow.
+- **Docs standard:** 14 (partial, see 75)
+- **Instructions:** 17
 - **Security checklist:** 3
 
 | # | Milestone | Status | Target date | Done date |

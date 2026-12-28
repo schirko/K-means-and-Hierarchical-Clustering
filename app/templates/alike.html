@@ -62,15 +62,18 @@ no lean is named "broad-range".</p>
 
 <h2>How sure is this?</h2>
 {% set e = result.evidence %}
-<p>The number of groups, {{ result.k }}, was chosen by a written rule: of 2 to 6 groups, the best silhouette (how
-much closer customers are to their own group than to the next) among those that survive resampling the customers
-(the worst 5% of {{ resamples }} redraws still match at 0.80 or better).</p>
+<p>The number of groups, {{ result.k }}, was chosen by a written rule. Of 2 to 6 groups, leaving out any grouping
+with a group smaller than {{ result.min_group }} customers (2% of those grouped, and never under 5), it takes the best
+silhouette (how much closer customers are to their own group than to the next) among those that survive resampling
+the customers (the worst 5% of {{ resamples }} redraws still match at 0.80 or better). If none survive, it takes the
+most stable.</p>
 <div class="scroll"><table class="preview">
 <thead><tr><th>Groups</th><th class="num">Silhouette</th><th class="num">Spread removed by adding the group</th>
-<th class="num">Stability, typical</th><th class="num">Stability, worst 5%</th></tr></thead>
+<th class="num">Stability, typical</th><th class="num">Stability, worst 5%</th><th class="num">Smallest group</th></tr></thead>
 <tbody>{% for k, r in e.iterrows() %}<tr{% if k == result.k %} class="chosen"{% endif %}><td>{{ k }}{% if k == result.k %} (chosen){% endif %}</td>
 <td class="num">{{ "{:.2f}".format(r.silhouette) }}</td><td class="num">{{ "{:.0%}".format(r.spread_removed) }}</td>
-<td class="num">{{ "{:.2f}".format(r.stability_typical) }}</td><td class="num">{{ "{:.2f}".format(r.stability_worst) }}</td></tr>{% endfor %}</tbody>
+<td class="num">{{ "{:.2f}".format(r.stability_typical) }}</td><td class="num">{{ "{:.2f}".format(r.stability_worst) }}</td>
+<td class="num">{{ "{:,}".format(r.smallest_group | int) }}</td></tr>{% endfor %}</tbody>
 </table></div>
 <ul>
 <li><b>A second method agrees on {{ "{:.0%}".format(result.ward_agreement) }}.</b> Ward hierarchical clustering, run on
