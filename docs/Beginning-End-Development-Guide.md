@@ -1297,6 +1297,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-27 | Coding baseline: Ruff's fixes and formatter over the existing Python files, and the 32 findings Ruff couldn't fix, fixed by hand (Step 37, first commit) | 253 tests passed before and after; Ruff reports nothing |
 | 2026-12-27 | Docs standards 12 to 14 and instructions 16 and 17 adopted (Step 37): Technical-Design.md, coding baseline files, run-stamp cells in the notebooks, Data sources table, items 67, 69, 86 and 101 closed, items 102 to 105 added; Claude project files checked (none) | Tests, hook config, notebook re-run, Technical-Design.md references checked by script |
 | 2026-12-27 | The rebuilt sample with product groups committed (item 98) and the buy-alike page checked on it (item 95); the smallest-group rule (Step 37) | 255 tests; the sample matched to the cent; the groups recomputed independently; the page looked at |
+| 2026-12-28 | The first push under the coding baseline was stopped by the push check: `test_the_sample_file_ships_with_the_app` compared the sample's raw bytes with a header ending in LF, but git on the owner's PC (which converts line endings) had restored the file with CRLF while running the commit checks. The test now compares the header line, so either line ending passes; the app reads both the same | The failing test reproduced with a CRLF copy of the sample in Claude's workspace, then passed with the fix; full suite 255 passed |
 
 ---
 IntelliDec LLC

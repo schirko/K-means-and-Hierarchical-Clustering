@@ -195,6 +195,7 @@ The tool lives in `app\`. The first piece is a start page and a file check, buil
   - **The upload reader:** its two deliberate catch-alls are marked with the reason, so the code review knows they are meant.
   - The tests passed before and after (253), and all six notebooks re-ran cleanly.
 - **What it showed about the notebooks.** Notebooks 02 and 04 had been saved after re-running some cells without restarting, so their cells ran 14, 15, 16 ... rather than 1, 2, 3. The saved results were right, but nobody could tell that from the file. The commit check now refuses that.
+- **The push check earned its keep on day one.** The first push under the baseline was stopped by one failing test. While running the commit checks, git had rewritten the sample file with Windows line endings (CRLF); git on the PC is set to convert them. The test compared raw bytes ending in a Unix line ending, so it failed although the content was right. A test should check what matters (the header line), not how the file happens to be saved.
 - **Where results come from.** Each notebook's first code cell now prints the computer, Python version and date it ran on. This was this project's own suggestion to the Desk (item 69), adopted in docs standard 12.
 
 ## The project page

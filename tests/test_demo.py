@@ -39,7 +39,10 @@ def client(store):
 def test_the_sample_file_ships_with_the_app():
     # The demonstration needs this file in the repository (and, at deploy, in the app's image).
     assert S.SAMPLE_FILE.is_file()
-    assert S.SAMPLE_FILE.read_bytes().startswith(b"Sold To,Inv Date,Product Group,Ext Price,Bottles,Zip\n")
+    # Compare the header line, not raw bytes: git on Windows may check the file out with CRLF line endings,
+    # which the tool reads the same way (found 2026-12-28, Development Guide Step 37).
+    header = S.SAMPLE_FILE.read_bytes().splitlines()[0]
+    assert header == b"Sold To,Inv Date,Product Group,Ext Price,Bottles,Zip"
 
 
 def test_the_start_page_offers_the_sample(client):
