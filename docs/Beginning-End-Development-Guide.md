@@ -1277,6 +1277,43 @@ Against the notebook's groups: 99.6% of the 2,083 stores in common are placed th
 - Full suite: 269 passed. Ruff reports nothing.
 - **Looked at:** both pages opened in a headless Chrome at 1200 and 390 pixels; the button and its note sit under the top table and fit a phone.
 
+### Step 39 — The third answer: who doesn't fit their label (2026-12-30, item 96)
+
+**Why.** Question 3 of the tool's brief: customers whose account type says one thing and whose buying says another. They are being treated (priced, called on, stocked) as one kind of business while buying like another. Notebook 05 built and tested the method on Iowa; this step puts it in the tool.
+
+**What was built.**
+
+| File | Change |
+|---|---|
+| `segmentation/misfits.py` | New. `latest_labels()` takes each customer's label from their latest dated line that has one and counts customers whose label changed; `find_misfits()` joins the labels to the buy-alike groups and gives each grouped customer a verdict (Fits its label, Does not fit its label, Does not fit but on a border, Not judged, No label), with the label table and caveats (no label has a typical group, customers with no label, labels that changed, more than 30 labels) |
+| `segmentation/labelcheck.py` | `expected_groups()` gains `min_customers` (default 1, so notebook 05 is unchanged; the tool passes 10) |
+| `app/main.py` | The grouping step moved into `group_customers()`, used by both "Who buys alike" and the label check, so the held file is read once per request. New `labels_result()`, `POST /labels` and `POST /labels.csv`. A missing label column or product column gives a 422 page saying which to choose |
+| `app/downloads.py` | `labels_table()`: every grouped customer, those that don't fit first, then by spend |
+| `app/templates/labels.html` | New page: the counts, the download, the label table (with why a label isn't checked), the firm and border misfit lists (25 largest each), and "How sure is this?" with notebook 05's Iowa figures. On the sample, a note that its store types are guesses |
+| `app/templates/checked.html` | The **Who doesn't fit their label?** button, greyed out unless a product and a label column are chosen; the "still being built" note now names only the map |
+| `data/sample/iowa-sample-sales.csv` | A **Store Type** column, guessed from each store's name with `segmentation/labels.py:store_type` (public data has no account type). 6.2 to 7.4 MB |
+| `scripts/make_sample_sales.py` | Writes the Store Type column too, so a rebuild gives the same file |
+| `tests/test_misfits.py` | New, 12 tests (below). `test_demo.py` and `test_columns.py` updated for the new column |
+
+**Decisions.**
+- **A label is checked only with at least 10 grouped customers** (new; notebook 05 had no minimum, because Iowa's smallest checked type had dozens of stores). Two customers in one group are not a pattern.
+- **80% in one group and the 0.10 border line** stay as notebook 05 tested them.
+- **The latest label wins**, because distributors re-class accounts; the page counts customers whose label changed.
+- **The sample's labels are guesses, and the page says so.** Without them the sample couldn't show this answer. Adding the column needed the raw 653 MB download in the usual way, which isn't in Claude's workspace; since the type depends only on the name, it was added to the existing file and the script updated to match. A check confirmed every other column is byte for byte unchanged.
+- **Not yet:** each customer's place beside it (Tool-Design page 7). It needs the places from item 97, so it is item 106.
+
+**How it was checked.**
+- `tests/test_misfits.py`, 12 tests:
+  - the latest dated label wins over older and undated lines, blank labels are ignored, and changed labels are counted;
+  - the rules on a made-up file: 80% of 10 sets the typical group; firmly elsewhere and on a border are told apart; 6 of 11 is spread; 9 in one group is too few; no label is its own verdict; each caveat appears when it should;
+  - **the sample, independently:** notebook 05's own `check_labels`, run on the buy-alike download and store types worked out again from the names, gives 152 fit, 26 don't (18 firm) and 100 not judged; the page shows 18, 8, 152 and 100, and its label table says which labels are checked and why not;
+  - every sample row's Store Type is the guess from its name, one type per store;
+  - the download: 278 rows, firm misfits then border ones, largest first, headers as for the other downloads;
+  - an uploaded file of 40 customers in which two "Bar" accounts buy like the "=Shop" accounts: exactly those two are found, and the label `=Shop` downloads as `'=Shop`;
+  - the page and download refuse a missing label or product column (422), an expired token (410) and a GET (405); the file-check page greys out the button without a label column.
+- Full suite: 281 passed. Ruff reports nothing.
+- **Looked at:** the page in a headless Chrome at 1200 and 390 pixels. **The first look found a bug**: the label table said "Checked? Yes" for every label, including liquor stores at 49%. The counts were right; the template tested a pandas empty value (NaN), which Jinja treats as true. Fixed to test the reason, with a test on that column, and a new rule in the Learning Guide.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1332,6 +1369,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-27 | The rebuilt sample with product groups committed (item 98) and the buy-alike page checked on it (item 95); the smallest-group rule (Step 37) | 255 tests; the sample matched to the cent; the groups recomputed independently; the page looked at |
 | 2026-12-28 | The first push under the coding baseline was stopped by the push check: `test_the_sample_file_ships_with_the_app` compared the sample's raw bytes with a header ending in LF, but git on the owner's PC (which converts line endings) had restored the file with CRLF while running the commit checks. The test now compares the header line, so either line ending passes; the app reads both the same | The failing test reproduced with a CRLF copy of the sample in Claude's workspace, then passed with the fix; full suite 255 passed |
 | 2026-12-30 | Downloads: each answer's full list as a CSV, with formula cells made plain (Step 38); item 92 closed; items 24 and 102 closed (done 2026-12-28) | 269 tests (14 new); both pages looked at |
+| 2026-12-30 | The third answer, who doesn't fit their label (Step 39), with its download; the sample gains a Store Type guessed from names; item 96 closed, item 106 added | 281 tests (12 new); the page looked at, and a template bug found and fixed |
 
 ---
 IntelliDec LLC

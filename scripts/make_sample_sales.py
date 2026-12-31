@@ -2,12 +2,17 @@
 
 It is shaped like a distributor's invoice export: one row per store, per order
 day, per product group, with the column names and formats a real export might
-use ("Sold To", "Inv Date" as MM/DD/YYYY, "Product Group", "Ext Price" with a
-dollar sign and commas, "Bottles", "Zip").
+use ("Sold To", "Store Type", "Inv Date" as MM/DD/YYYY, "Product Group", "Ext
+Price" with a dollar sign and commas, "Bottles", "Zip").
 
 The product group is the spirit family from notebook 04 (segmentation.labels:
 Iowa's 48 category names gathered into 12 families), the way a distributor's
 export carries an item class.
+
+The store type stands in for a distributor's own account type, which public
+data does not have. It is guessed from the store's name by the rules in
+segmentation.labels (store_type), so it is rough: it is there so the sample
+can show the "who doesn't fit their label" answer, and the tool says so.
 
 The same 300 stores as before are taken (drawn at random with a fixed seed from
 data/processed/iowa-store-day.csv.gz), so the file is the same every time.
@@ -32,7 +37,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT))
 
 from segmentation.iowa import RepeatFilter, clean_lines, read_lines  # noqa: E402
-from segmentation.labels import spirit_family  # noqa: E402
+from segmentation.labels import spirit_family, store_type  # noqa: E402
 
 OUT = PROJECT / "data" / "sample" / "iowa-sample-sales.csv"
 RAW = PROJECT / "data" / "raw"
@@ -89,6 +94,7 @@ def main() -> None:
     sample = pd.DataFrame(
         {
             "Sold To": rows["store_no"].map(stores["store_name"]) + " #" + rows["store_no"],
+            "Store Type": rows["store_no"].map(stores["store_name"]).map(store_type),
             "Inv Date": rows["ordered_on"].dt.strftime("%m/%d/%Y"),
             "Product Group": rows["product_group"],
             "Ext Price": rows["sales_dollars"].map(lambda v: f"-${-v:,.2f}" if v < 0 else f"${v:,.2f}"),

@@ -13,11 +13,13 @@ really is unusual, or a label that is wrong.  Both are worth knowing.
 import pandas as pd
 
 
-def expected_groups(label, group, min_share=0.8):
+def expected_groups(label, group, min_share=0.8, min_customers=1):
     """For each label, the group most of its customers belong to.
 
     A label gets an expected group only when at least ``min_share`` of
-    its customers share one group.  A label whose customers are spread
+    its customers share one group, and it has at least ``min_customers``
+    customers (the web tool uses 10: two customers in one group are not a
+    pattern; the notebooks use the default of 1).  A label whose customers are spread
     across groups tells us nothing about where a customer "should" be,
     so it gets no expectation and its customers are not judged.
 
@@ -33,7 +35,7 @@ def expected_groups(label, group, min_share=0.8):
             "customers": counts.sum(axis=1),
             "most_common_group": top,
             "share": share,
-            "expected": top.where(share >= min_share, None),
+            "expected": top.where((share >= min_share) & (counts.sum(axis=1) >= min_customers), None),
         }
     )
 

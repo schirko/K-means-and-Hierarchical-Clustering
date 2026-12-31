@@ -1,8 +1,8 @@
 # User's Manual — Customer Segmentation for Distributors
 
-What the tool does, how to use each feature, and what to do when something goes wrong. Started 2026-12-19, when the first feature could be used; updated 2026-12-21.
+What the tool does, how to use each feature, and what to do when something goes wrong. Started 2026-12-19, when the first feature could be used; updated 2026-12-30.
 
-The tool is being built. Today a visitor can upload a sales file, match its columns, and get a file check. The four answers (customers who buy alike, who are slipping away, who don't fit their account type, and where each group is) are added one at a time, and this manual grows with them.
+The tool is being built. Today a visitor can upload a sales file, match its columns, get a file check, and three of the four answers: who is slipping away, who buys alike, and who doesn't fit their label. The fourth, where each group is, comes next, and this manual grows with it.
 
 There are two kinds of user:
 
@@ -112,11 +112,26 @@ How to read it:
 
 If the product column has more than 12 values, the 11 with the most spend are kept and the rest are counted together as "Everything else"; the page says so.
 
+### Step 6: who doesn't fit their label
+
+This answer needs a **product** column (it uses the groups from Step 5) and a column with **your own label** for each customer: an account type, customer type, channel or segment. If either is missing, the **Who doesn't fit their label?** button is greyed out; choose them on the match page.
+
+It sets each customer's label against the group they buy like. Most customers with the same label buy alike; the ones who don't are worth a look, because they are being treated as one kind of business and buy like another.
+
+How to read it:
+- **The table at the top** counts the grouped customers four ways: **Does not fit its label** (in another group, and firmly inside it), **Does not fit, but on a border** (in another group, but about as close to a second one), **Fits its label**, and **Not judged**. Customers with no label on any line are counted as **No label**.
+- **Each label and the group typical of it** shows, for every label, how many grouped customers carry it, the group most of them are in, and the share. A label is **checked** only when at least **10** grouped customers carry it and at least **80%** of them are in one group. A label whose customers are spread across groups (a liquor store can buy any way) says nothing about how a customer with it should buy, so its customers are not judged.
+- **The two lists** show the 25 largest customers that don't fit, firm ones first, with their label, the group they buy like, the group typical of their label, and how firmly they sit. The download has them all.
+- **The tool never says which is right.** A customer who doesn't fit may be a business that really is different, or its label may be out of date. Either is worth knowing.
+- **If a customer's label changes during the file,** the label on their latest line is used, and the page says how many changed.
+- **On the sample**, the labels are store types guessed from the stores' names (public data has no account type), and the page says so. Three types are checked: convenience stores, grocery stores and big-box stores. 18 stores firmly don't fit their type and 8 more don't but sit on a border; 152 fit; 100 aren't judged.
+
 ### Downloading a list
 
-Both answer pages have a **Download** button under their top table:
+Each answer page has a **Download** button under its top table:
 - **Who is slipping away:** "Download all N customers". It gives every customer judged, not just the 25 largest the page shows.
 - **Who buys alike:** "Download all N grouped customers".
+- **Who doesn't fit their label:** "Download all N checked customers".
 
 The file is a CSV, which opens in Excel, Google Sheets or most accounting tools. It is made when you press the button, sent straight to your browser, and not kept on the server.
 
@@ -124,9 +139,10 @@ The file is a CSV, which opens in Excel, Google Sheets or most accounting tools.
 |---|---|---|
 | `slipping-away-…-YYYY-MM-DD.csv` (the date the file was judged as of) | Customer, largest spend first | Customer, Status, Buying less (Yes/No), Last order, Order days, Usual gap (days), Days since last order, Usual gaps since last order, Spend in the last 12 months, Spend in the earlier and latest 13 weeks, Spend change after the market (%) |
 | `who-buys-alike-….csv` | Grouped customer, by group (largest first), then spend | Customer, Group, How firmly, Border margin, Next nearest group, Spend, and each product group's share of the customer's spend (%) |
+| `label-check-….csv` | Grouped customer: those that don't fit first, then those on a border, those that fit, not judged and no label; largest spend first within each | Customer, Label, Verdict, Group, Group typical of the label, How firmly, Border margin, Next nearest group, Spend |
 
 **Tips:**
-- Filter the Status or Group column to get one list; add your own columns (who called, when) next to them.
+- Filter the Status, Group or Verdict column to get one list; add your own columns (who called, when) next to them.
 - The figures are the same ones the page shows. A test checks that the two always agree.
 - **A customer name that starts with `=`, `+`, `-` or `@` shows with an apostrophe in front** ("'=SUM…"). That is deliberate: spreadsheets would otherwise treat the name as a formula, which a malicious file could use to run something on your computer. The apostrophe makes it plain text.
 
@@ -151,6 +167,9 @@ The file is a CSV, which opens in Excel, Google Sheets or most accounting tools.
 | "Your file is no longer held" | 30 minutes passed, the file was deleted, or the tool restarted | Upload it again |
 | "The tool is busy" | Many files are being held at once | Try again in a few minutes. The sample still works while the tool is busy |
 | "There are no groups to download" | The buy-alike page found too few customers or a single product group, so there was nothing to group | See the page's "Read this first" for the reason |
+| "Checking customers against their labels needs a column with your own label" | No label column was chosen | Go back to the match page and choose the column with your account types, then check the file again |
+| "There are no groups to check labels against" | The buy-alike step found no groups (too few customers, or one product group) | The reason follows the message; see Step 5 |
+| "No label has a typical group" on the label page | No label has 10 grouped customers with 80% in one group | Your label column may describe something else (a region, a sales rep); try another column, or read it as "your labels don't predict buying" |
 | "Grouping customers by what they buy needs a product or product group column" | No product column was chosen | Go back to the match page and choose one, then check the file again |
 | "Too few customers to group" or "Only one product group" on the buy-alike page | Fewer than 30 customers have enough history, or the product column holds one value | Use a longer export, or a column with several product groups |
 | "No line in the file has a readable customer, date and amount" on the slipping-away page | The columns chosen hold no usable values | Go back to the file check: it shows what could not be read, and the match page lets you change the columns |

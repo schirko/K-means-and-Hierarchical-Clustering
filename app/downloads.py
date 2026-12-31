@@ -19,6 +19,7 @@ import io
 import pandas as pd
 
 from segmentation.alike import Alike, firmness
+from segmentation.misfits import VERDICTS, Misfits
 from segmentation.slipping import Slipping
 
 FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
@@ -84,6 +85,26 @@ def alike_table(result: Alike) -> pd.DataFrame:
     for product in result.product_groups:
         table[f"{product} (% of spend)"] = _round(shares[product] * 100, 1).to_numpy()
     return table
+
+
+def labels_table(result: Misfits) -> pd.DataFrame:
+    """Every grouped customer, the ones that don't fit first, then by spend, with their label and group."""
+    order = {verdict: i for i, verdict in enumerate(VERDICTS)}
+    m = result.members.assign(_order=result.members["verdict"].map(order))
+    m = m.sort_values(["_order", "spend"], ascending=[True, False])
+    return pd.DataFrame(
+        {
+            "Customer": m.index.astype(str),
+            "Label": m["label"].fillna("").to_numpy(),
+            "Verdict": m["verdict"].to_numpy(),
+            "Group": m["group"].to_numpy(),
+            "Group typical of the label": m["expected"].fillna("").to_numpy(),
+            "How firmly": [firmness(x) for x in m["margin"]],
+            "Border margin": _round(m["margin"], 3).to_numpy(),
+            "Next nearest group": m["runner_up"].to_numpy(),
+            "Spend": _round(m["spend"], 2).to_numpy(),
+        }
+    )
 
 
 def filename(answer: str, as_of: pd.Timestamp | None, demo: bool) -> str:

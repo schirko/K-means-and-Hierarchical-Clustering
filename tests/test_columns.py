@@ -127,5 +127,5 @@ def test_the_sample_sales_file_is_guessed_correctly():
         "Product Group",
         "Zip",
     )
-    assert g["account_type"].column is None
+    assert g["account_type"].column == "Store Type"
     assert len(t) == 80_372 and t["Sold To"].nunique() == 300 and t["Product Group"].nunique() == 12

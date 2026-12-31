@@ -42,7 +42,7 @@ def test_the_sample_file_ships_with_the_app():
     # Compare the header line, not raw bytes: git on Windows may check the file out with CRLF line endings,
     # which the tool reads the same way (found 2026-12-28, Development Guide Step 37).
     header = S.SAMPLE_FILE.read_bytes().splitlines()[0]
-    assert header == b"Sold To,Inv Date,Product Group,Ext Price,Bottles,Zip"
+    assert header == b"Sold To,Store Type,Inv Date,Product Group,Ext Price,Bottles,Zip"
 
 
 def test_the_start_page_offers_the_sample(client):
@@ -62,7 +62,7 @@ def test_the_sample_guesses_every_column_right(client):
         "date": "Inv Date",
         "amount": "Ext Price",
         "product": "Product Group",
-        "account_type": "",
+        "account_type": "Store Type",
         "zip": "Zip",
     }
     assert S.SAMPLE_LICENCE in page.text  # the CC BY credit is on the page

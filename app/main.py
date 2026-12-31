@@ -8,7 +8,9 @@ The visitor's path through the tool:
   3. Answer: who is slipping away.       POST /slipping -> overdue, buying less and gone quiet customers,
                                                          judged as of the last date in the file
      Answer: who buys alike.             POST /alike    -> groups by the make-up of spend (needs a product column)
-     Download either answer's full list. POST /slipping.csv, POST /alike.csv -> a CSV built in memory
+     Answer: who doesn't fit their label. POST /labels -> grouped customers whose group differs from the one
+                                                         typical of their label (needs product and label columns)
+     Download any answer's full list.    POST /slipping.csv, /alike.csv, /labels.csv -> a CSV built in memory
   4. Delete my file now (any page).      POST /forget  -> the file is removed from memory at once
   Or, instead of step 1: Try the sample. POST /demo    -> the built-in sample is held like an upload
 
@@ -36,6 +38,18 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from segmentation.alike import BORDER_AT, LEAN_AT, LEAN_POINTS, RESAMPLES, find_groups, firmness, spend_by_product
 from segmentation.columns import HELP, LABELS, OPTIONAL, REQUIRED, ROLES, check_mapping, guess_roles
 from segmentation.filecheck import check_file, month_bars_svg
+from segmentation.misfits import (
+    MIN_LABEL_CUSTOMERS,
+    MIN_SHARE,
+    MISFIT,
+    MISFIT_BORDER,
+    NOT_JUDGED,
+    SPREAD,
+    TOO_FEW,
+    VERDICTS,
+    find_misfits,
+    latest_labels,
+)
 from segmentation.slipping import BUYING_LESS, GONE_QUIET, OVERDUE, STATUS_TEXT, customer_days, find_slipping
 
 from . import downloads
@@ -275,12 +289,8 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
             ), None
         return None, (token, held, mapping, find_slipping(days))
 
-    async def alike_result(request: Request):
-        """Read the form and group the customers. Returns (page, None) on a problem."""
-        page, found = await held_and_mapping(request)
-        if page is not None:
-            return page, None
-        token, held, summary, mapping = found
+    def group_customers(request: Request, summary, mapping):
+        """Group the customers of a table already read. Returns (page, None) on a problem, else (None, (result, no_product))."""
         if not mapping.get("product"):
             return problem(
                 request,
@@ -296,7 +306,42 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
                 "there is nothing to group. The file check page shows what could not be read.",
                 422,
             ), None
-        return None, (token, held, mapping, find_groups(spend, order_days), no_product)
+        return None, (find_groups(spend, order_days), no_product)
+
+    async def alike_result(request: Request):
+        """Read the form and group the customers. Returns (page, None) on a problem."""
+        page, found = await held_and_mapping(request)
+        if page is not None:
+            return page, None
+        token, held, summary, mapping = found
+        page, grouped = group_customers(request, summary, mapping)
+        if page is not None:
+            return page, None
+        return None, (token, held, mapping, *grouped)
+
+    async def labels_result(request: Request):
+        """Read the form, group the customers and check them against their labels. Returns (page, None) on a problem."""
+        page, found = await held_and_mapping(request)
+        if page is not None:
+            return page, None
+        token, held, summary, mapping = found
+        if not mapping.get("account_type"):
+            return problem(
+                request,
+                "Checking customers against their labels needs a column with your own label for each customer, "
+                "such as an account type or customer type. Go back to matching the columns and choose one.",
+                422,
+            ), None
+        page, grouped = group_customers(request, summary, mapping)
+        if page is not None:
+            return page, None
+        groups, _ = grouped
+        if groups.k is None:
+            return problem(
+                request, "There are no groups to check labels against: " + groups.caveats[0].detail, 422
+            ), None
+        labels, changed = latest_labels(summary.table, mapping)
+        return None, (token, held, mapping, groups, find_misfits(groups, labels, changed))
 
     def csv_download(content: bytes, name: str) -> Response:
         # Built in memory and sent once; the browser is told not to keep a copy.
@@ -369,6 +414,44 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
             return problem(request, "There are no groups to download: " + result.caveats[0].detail, 422)
         table = downloads.alike_table(result)
         return csv_download(downloads.to_csv_bytes(table), downloads.filename("who-buys-alike", None, held.demo))
+
+    @app.post("/labels", response_class=HTMLResponse)
+    async def label_check(request: Request):
+        page, found = await labels_result(request)
+        if page is not None:
+            return page
+        token, held, mapping, groups, result = found
+        return render(
+            request,
+            "labels.html",
+            private=True,
+            token=token,
+            filename=held.filename,
+            demo=held.demo,
+            mapping=mapping,
+            groups=groups,
+            result=result,
+            list_limit=LIST_LIMIT,
+            verdicts=VERDICTS,
+            misfit=MISFIT,
+            misfit_border=MISFIT_BORDER,
+            not_judged=NOT_JUDGED,
+            too_few=TOO_FEW,
+            spread=SPREAD,
+            min_share=MIN_SHARE,
+            min_label_customers=MIN_LABEL_CUSTOMERS,
+            border_at=BORDER_AT,
+            firmness=firmness,
+        )
+
+    @app.post("/labels.csv")
+    async def labels_csv(request: Request):
+        page, found = await labels_result(request)
+        if page is not None:
+            return page
+        _, held, _, _, result = found
+        table = downloads.labels_table(result)
+        return csv_download(downloads.to_csv_bytes(table), downloads.filename("label-check", None, held.demo))
 
     @app.post("/forget", response_class=HTMLResponse)
     async def forget(request: Request):

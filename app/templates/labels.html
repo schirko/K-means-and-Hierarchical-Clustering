@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block page_title %}Who doesn't fit their label · {{ title }}{% endblock %}
+{% block content %}
+<h1>Who doesn't fit their label</h1>
+<p class="lede">{% if demo %}The sample file{% else %}{{ filename }}{% endif %}: each customer's label, from the
+<b>{{ mapping.account_type }}</b> column, set against the group they buy like (the <b>{{ groups.k }}</b> groups from
+"Who buys alike"). Most customers with a label buy alike; the ones who don't are worth a look.</p>
+
+{% if demo %}<ul class="findings"><li class="warning"><b>The sample's store types are guesses</b><br>Public data has no
+account type, so the sample's Store Type was guessed from each store's name ("Kwik Stop" is a convenience store,
+"Fareway" a grocery). Some guesses are wrong, which is one reason a store can disagree with its label. Your own
+account types will be more reliable.</li></ul>{% endif %}
+
+{% set c = result.counts %}
+<div class="fit"><table class="facts statuses">
+<thead><tr><th>Customers</th><th class="num">Number</th><th class="num">Share</th></tr></thead>
+<tbody>
+{% for v in verdicts %}{% if v != "No label" or c[v] %}
+<tr><th>{{ v }}</th><td class="num">{{ "{:,}".format(c[v]) }}</td><td class="num">{{ "{:.0%}".format(c[v] / result.grouped) }}</td></tr>
+{% endif %}{% endfor %}
+</tbody></table></div>
+<p class="note">{{ "{:,}".format(result.grouped) }} grouped customers checked. {{ "{:,}".format(groups.customers_left_out) }}
+customers were left out of the groups (too few orders or too little spend to read their mix), so they are not checked here.</p>
+{% set download_action = "/labels.csv" %}{% set download_label = "Download all " ~ "{:,}".format(result.grouped) ~ " checked customers" %}
+{% include "_download.html" %}
+
+{% if result.caveats %}
+<h2>Read this first</h2>
+<ul class="findings">{% for x in result.caveats %}<li class="warning"><b>{{ x.title }}</b><br>{{ x.detail }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>Each label and the group typical of it</h2>
+<div class="scroll"><table class="preview">
+<thead><tr><th>Label</th><th class="num">Customers</th><th>Most are in</th><th class="num">Share</th><th>Checked?</th></tr></thead>
+<tbody>{% for label, r in result.labels.iterrows() %}
+<tr><td>{{ label }}</td><td class="num">{{ "{:,}".format(r.customers) }}</td><td>{{ r.most_common_group }}</td>
+<td class="num">{{ "{:.0%}".format(r.share) }}</td>
+<td>{% if not r.why_not %}Yes{% elif r.why_not == too_few %}No: fewer than {{ min_label_customers }} customers{% else %}No: spread across groups{% endif %}</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="hint">A label is checked when at least {{ min_label_customers }} grouped customers carry it and at least
+{{ "{:.0%}".format(min_share) }} of them are in one group. That group is then the one typical of the label. A label whose
+customers are spread across groups says nothing about how a customer with it should buy, so they are not judged.</p>
+
+{% for verdict, heading, text in [
+  (misfit, "Don't fit their label", "In a different group from most customers with their label, and clearly inside it. Either an unusual customer or a label to correct: both are worth knowing."),
+  (misfit_border, "Don't fit, but on a border", "In a different group from their label's, but about as close to a second group as to their own. Some may only be near a dividing line, so look at the list above first.")] %}
+{% set rows = result.with_verdict(verdict) %}
+<h2>{{ heading }} ({{ "{:,}".format(rows | length) }})</h2>
+<p class="hint">{{ text }}</p>
+{% if rows | length %}
+<div class="scroll"><table class="preview people">
+<thead><tr><th>Customer</th><th>Label</th><th>Buys like</th><th>Typical of the label</th><th>How firmly</th><th class="num">Spend</th></tr></thead>
+<tbody>{% for customer, m in rows.head(list_limit).iterrows() %}
+<tr><td>{{ customer }}</td><td>{{ m.label }}</td><td>{{ m.group }}</td><td>{{ m.expected }}</td><td>{{ firmness(m.margin) }}</td>
+<td class="num">{{ "{:,.0f}".format(m.spend) }}</td></tr>{% endfor %}</tbody></table></div>
+{% if rows | length > list_limit %}<p class="note">The {{ list_limit }} largest are shown, of {{ "{:,}".format(rows | length) }}. The download has them all.</p>{% endif %}
+{% else %}<p>None.</p>{% endif %}
+{% endfor %}
+
+<h2>How sure is this?</h2>
+<ul>
+<li><b>The tool does not decide which is right.</b> A customer who doesn't fit may be a business that really is
+different (a grocery that sells like a liquor store), or the label may be out of date or wrong. Both are worth knowing.</li>
+<li><b>It rests on the groups.</b> The groups are leanings, not sharp types (see "Who buys alike"), so a customer on a
+border is kept apart from one firmly inside another group.</li>
+<li><b>In the Iowa test</b> (2,085 liquor stores, store types guessed from names), 1,447 stores could be checked and
+88% fitted their type. 132 clearly did not, 4.5% of all spend. Three of the four kinds of mismatch were confirmed by bottle
+size and price, which the grouping never used: for example, convenience stores buying like the tequila-and-brandy group
+spent more than two and a half times what a typical convenience store did.</li>
+</ul>
+
+<form class="answer" action="/check" method="post">
+{% include "_carry.html" %}
+<button type="submit" class="secondary">Back to the file check</button>
+</form>
+{% if demo %}{% include "_sample_credit.html" %}{% endif %}
+{% include "_forget.html" %}
+{% endblock %}

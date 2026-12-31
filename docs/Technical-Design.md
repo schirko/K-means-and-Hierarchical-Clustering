@@ -1,7 +1,7 @@
 # Technical Design: K-means and Hierarchical Clustering (Customer Segmentation for Distributors)
 
 - **Last updated:** 2026-12-30
-- **Matches code at:** 81d4a83 plus Development Guide Step 38 (2026-12-30): the downloads
+- **Matches code at:** 80b8a7b plus Development Guide Step 39 (2026-12-30): who doesn't fit their label
 - **Template version:** 4
 
 ## 1. Overview
@@ -35,7 +35,7 @@ How to read it: data flows from left to right. The `segmentation` package is sha
 | Part | What it does | Where it lives in the code | Runs on |
 |---|---|---|---|
 | Iowa table builder | Reads the 653 MB Iowa download in pieces, removes exact repeated lines, writes three small tables | `scripts/build_iowa_tables.py`, `segmentation/iowa.py` | The owner's PC (the download isn't in git) |
-| Sample builder | Writes the demonstration file: 300 stores, one row per store, day and product group, checked against the processed table | `scripts/make_sample_sales.py` | The owner's PC |
+| Sample builder | Writes the demonstration file: 300 stores, one row per store, day and product group, with a store type guessed from the name, checked against the processed table | `scripts/make_sample_sales.py` | The owner's PC |
 | Analysis package | Preparation, clustering, evidence for the number of groups, stability, mix of spend, attrition, label check, maps, column guessing, file check, the tool's answers | `segmentation/` | PC, Claude's workspace, the server |
 | Notebooks | The analysis, step by step: 01 prepare, 02 cluster (wholesale); 03 slipping away, 04 buy alike, 05 doesn't fit the label, 06 where each group is (Iowa) | `notebooks/` | The owner's PC, in PyCharm |
 | Web tool | Upload, column matching, file check, the answer pages and their downloads, delete now | `app/main.py`, `app/uploads.py`, `app/store.py`, `app/downloads.py`, `app/settings.py`, `app/templates/` | The server (planned); the PC for development |
@@ -52,7 +52,7 @@ How to read it: data flows from left to right. The `segmentation` package is sha
 | `data/processed/iowa-store-day.csv.gz` | store_no, ordered_on, dollars | one row per store per order day | No | git | GitHub; rebuilt by `build_iowa_tables.py` |
 | `data/processed/iowa-store-category.csv.gz` | store_no, month, category_name, dollars | one row per store, month and category | No | git | As above |
 | `data/processed/iowa-stores.csv` | store_no, name, address, zip, county, order days | 2,243 stores | No (public business addresses) | git | As above |
-| `data/sample/iowa-sample-sales.csv` | Sold To, Inv Date, Product Group, Ext Price, Bottles, Zip | 80,372 rows for 300 stores and 12 product groups, 6.2 MB | No | git; shipped with the app | GitHub; rebuilt by `make_sample_sales.py` |
+| `data/sample/iowa-sample-sales.csv` | Sold To, Store Type (guessed from the name), Inv Date, Product Group, Ext Price, Bottles, Zip | 80,372 rows for 300 stores and 12 product groups, 7.4 MB | No | git; shipped with the app | GitHub; rebuilt by `make_sample_sales.py` |
 | A visitor's upload | Whatever columns their export has; at least customer, date, amount | Up to 50 MB and 1,000,000 rows (settings) | Possibly: their customers' names | **Memory only**, in `MemoryStore`, for 30 minutes after last use, or until "Delete my file now" | **Never backed up or written to disk, by design** (Security.md) |
 | Notebook outputs and charts | Saved results inside each `.ipynb` | Six notebooks | No | git | GitHub |
 
@@ -66,7 +66,8 @@ How to read it: data flows from left to right. The `segmentation` package is sha
 | `POST /check` | Page (small form: token and columns) | No | The file check: counts, warnings, the month chart |
 | `POST /slipping` | Page (small form) | No | Answer: who is slipping away |
 | `POST /alike` | Page (small form) | No | Answer: who buys alike (needs a product column) |
-| `POST /slipping.csv`, `POST /alike.csv` | Download (small form) | No | Each answer's full list as a CSV, built in memory from the same result as the page (`app/downloads.py`) |
+| `POST /labels` | Page (small form) | No | Answer: who doesn't fit their label (needs a product and a label column; `segmentation/misfits.py`) |
+| `POST /slipping.csv`, `POST /alike.csv`, `POST /labels.csv` | Download (small form) | No | Each answer's full list as a CSV, built in memory from the same result as the page (`app/downloads.py`) |
 | `POST /forget` | Page (small form) | No | Deletes the held file at once |
 | `GET /robots.txt`, `GET /health` | Text | No | Lets crawlers read the noindex rule; a health check for the server |
 | `python scripts/build_iowa_tables.py` | Command | — | Builds the three Iowa tables from the download |
@@ -112,6 +113,9 @@ The calculations and choices the notebooks and the tool apply. Every rule has a 
 | BR-24 | Every response, crash pages included, carries the noindex and security headers | `app/main.py:with_security_headers`, `ToolApp` | `test_app.py::test_every_response_carries_the_privacy_and_security_headers`, `test_a_crash_shows_a_plain_page_with_the_headers` |
 | BR-26 | A download's text cells that start with `=`, `+`, `-`, `@`, a tab or a carriage return get a leading apostrophe; numbers are left alone | `app/downloads.py:safe_cell` | `test_downloads.py::test_text_that_could_be_a_formula_is_made_plain`, `test_a_customer_named_like_a_formula_downloads_as_plain_text` |
 | BR-27 | A download holds every customer of the answer, with the same figures as its page; how firmly a customer sits uses one rule for both (under 0.10 could go either way, under 0.30 leans this way, else firmly) | `app/downloads.py`, `segmentation/alike.py:firmness` | `test_downloads.py::test_the_slipping_away_download_has_every_customer_and_the_pages_figures`, `test_the_buy_alike_download_has_every_grouped_customer`, `test_the_border_count_matches_the_page` |
+| BR-28 | A customer's label is the one on their latest dated line that has one; blank labels are ignored; customers with more than one label are counted and the page says so | `segmentation/misfits.py:latest_labels` | `test_misfits.py::test_the_latest_label_is_used_and_changes_are_counted` |
+| BR-29 | The tool checks a label only when at least 10 grouped customers carry it and 80% of them share one group (the notebooks keep BR-8 without the 10) | `segmentation/misfits.py:MIN_LABEL_CUSTOMERS`, `labelcheck.py:expected_groups(min_customers=)` | `test_misfits.py::test_the_rules_for_fits_misfits_and_not_judged` |
+| BR-30 | A grouped customer in another group than its label's typical one does not fit; firmly at a margin of 0.10 or more, "on a border" below | `segmentation/misfits.py:find_misfits` | `test_misfits.py::test_the_rules_for_fits_misfits_and_not_judged`, `test_the_sample_figures_match_notebook_05s_function` |
 | BR-25 | The project page names IntelliDec LLC in the footer, has no outside scripts, and never overwrites the portfolio's own files | `scripts/build_site.py` | `test_site.py::test_no_personal_details_and_the_footer_names_the_company`, `test_never_touches_the_portfolio_page`, `test_no_external_scripts` |
 
 ## 6. Key design decisions
@@ -129,12 +133,13 @@ The full reasons are in the Decisions table of [the Development Guide](Beginning
 | No JavaScript in the tool's pages | Simple, and the security policy stays strict | 2026-12-19 | — |
 | Guess columns from names and contents; the visitor confirms | Exports name columns many ways | 2026-12-21 | Tool pieces |
 | Judge slipping away as of the last date in the file | An old export would show everyone gone quiet | Development Guide Step 35 | "The web tool's fourth piece" |
+| The label check needs 10 customers per label, and the sample's labels are guessed from names | Two or three customers in one group are not a pattern; public data has no account type, and a guessed one that the page names as a guess shows the answer working | Development Guide Step 39 | "Who doesn't fit their label" |
 | Downloads are CSV built in memory, with formula cells made plain | Opens anywhere, needs no new package, and nothing of a visitor's is kept; a native Excel file is item 73 | Development Guide Step 38 | "Downloads" |
 | Live tool at `segments.schirko.com`, its own Coolify app | The portfolio is static files | 2026-12-18 | — |
 
 ## 7. Quality
 
-- **Tests:** `python -m pytest -q` from the project folder. 269 pass at the commit above, in Claude's workspace (Python 3.13). The owner's PC (Python 3.14) runs the same suite, which needs no local-only data. Every business rule above names its test.
+- **Tests:** `python -m pytest -q` from the project folder. 281 pass at the commit above, in Claude's workspace (Python 3.13). The owner's PC (Python 3.14) runs the same suite, which needs no local-only data. Every business rule above names its test.
 - **Coding baseline (docs standard 14, 3.20):** adopted 2026-12-27 (Development Guide Step 37).
   - Pre-commit runs Ruff, gitleaks and the notebook check on commit, and the tests on push.
   - The Ruff rule set is in `pyproject.toml`; tools are in `requirements-dev.txt`; dependencies are pinned in `requirements.txt`.
@@ -159,7 +164,8 @@ The full reasons are in the Decisions table of [the Development Guide](Beginning
 - Not deployed yet: Dockerfile, Coolify app and checks on the live address (tasks 74, 78, 80, 81).
 - No rate limit on uploads and the sample (task 71).
 - Each answer page re-reads the whole held file (task 94).
-- Two answer pages still to build: doesn't fit the label, and where each group is (tasks 96, 97).
+- One answer page still to build: where each group is (task 97).
+- The label page doesn't yet show each customer's place beside it, as Tool-Design page 7 asks (task 106, after task 97 adds places).
 - Excel files aren't accepted (task 73).
 
 ### Code reviews

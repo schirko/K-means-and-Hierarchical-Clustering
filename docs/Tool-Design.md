@@ -98,6 +98,11 @@ Carried into the tool's design from the notebook:
 - **Every misfit list is ranked by account size** and shows the margin beside each customer.
 - **Wording matters.** The tool never says a label is wrong or a customer is odd. It says the two disagree.
 
+In the tool (built 2026-12-30, Development Guide Step 39):
+- **One rule added: a label needs at least 10 grouped customers to be checked.** Notebook 05 had no minimum because Iowa's smallest checked type had dozens of stores. In a visitor's file, two customers with a rare label who happen to share a group would set an "expected" group for it; that isn't a pattern.
+- **The label is the customer's latest.** A distributor re-classes accounts; the latest label is the one the business acts on.
+- **On the sample** the labels are store types guessed from names, because public data has no account type; the page says so. It gives 152 fit, 18 firm misfits, 8 on a border, 100 not judged, matching notebook 05's own function run separately.
+
 ## Question 4 as built and tested (2026-12-14)
 
 | Shown to the user | How it is worked out | What the tests support saying |
@@ -223,7 +228,7 @@ The tool needs a name and a web address. The site must read as a small business 
 | 6 | Buy alike | The groups, named by what they buy, described in money, with how firmly each customer sits |
 | 7 | Label check | Customers that do not fit their account type, firm cases separated from border ones, shown with their place |
 | 8 | Map | Customers by group, and whether each group is gathered in places |
-| 9 | Download | Built 2026-12-30 (`POST /slipping.csv`, `POST /alike.csv`): each answer's full list as a CSV, built in memory, with formula-looking cells made plain text. The two answers still to build get theirs when they are built |
+| 9 | Download | Built 2026-12-30 (`POST /slipping.csv`, `POST /alike.csv`, `POST /labels.csv`): each answer's full list as a CSV, built in memory, with formula-looking cells made plain text. The map gets its own when it is built |
 
 Every page keeps the pattern of the notebooks: how to read it, what it means, how far it can be trusted.
 
@@ -253,6 +258,7 @@ Every page keeps the pattern of the notebooks: how to read it, what it means, ho
 | 3 | File check | Built 2026-12-21: counts, dates, total, findings (repeats, unreadable values, credits, future dates, odd, missing and partial months, short history, few customers) and a month chart |
 | 5 | Slipping away | Built 2026-12-24 (`POST /slipping`, from the check page): judged as of the last date in the file; counts and 12-month spend per status; overdue, buying less and gone quiet lists, 25 largest each; warnings for holidays, seasons, short history, few customers and returns-only customers; "How sure is this?" from the Iowa tests. Two changes from notebook 03, both tested: a returns-only day is not an order, and the small-account floor is a tenth of the median customer's quarter instead of a fixed 2,000 dollars |
 | 6 | Buy alike | Built 2026-12-24 (`POST /alike`, from the check page, needs a product column): groups by the make-up of spend; customers with 6 order days and 7.5% of the median spend; the visitor's product values, 11 largest kept; 2 to 6 groups chosen by silhouette among stable groupings, never one with a group under 2% of the customers (added 2026-12-27); names from leans; group lists with how firmly each customer sits; the evidence table; Ward agreement. On Iowa the rules give notebook 04's three groups (99.6% the same) |
+| 7 | Label check | Built 2026-12-30 (`POST /labels`, from the check page, needs a product and a label column): the visitor's label against the buy-alike group; each customer's latest label; a label checked at 10 customers and 80% in one group; firm misfits separated from border ones, 25 largest each; the label table with why a label isn't checked; the Iowa figures from notebook 05. Not yet: each customer's place beside it (task 106) |
 | — | Delete my file now | Built 2026-12-21: on every page after the upload |
 
 Technical shape: `app\main.py` holds the pages and the privacy headers; `app\uploads.py` reads an upload into memory; the analysis will come from the tested `segmentation` package unchanged.

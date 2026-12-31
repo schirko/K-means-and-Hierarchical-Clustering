@@ -182,6 +182,15 @@ The tool lives in `app\`. The first piece is a start page and a file check, buil
 - **Ward only sees up to 3,000 customers.** Its memory grows with the square of the customers; the page says when it used a sample.
 - **The sample needs a product column.** The sample file had none, so it is rebuilt from the raw Iowa download with a "Product Group" column (the 12 spirit families); `scripts\make_sample_sales.py` checks every store-day adds up to the processed table before writing.
 
+## The web tool's sixth piece: the third answer, who doesn't fit their label
+
+- **What it does.** A distributor labels each account (convenience store, restaurant). "Who buys alike" groups customers by what they buy. This page lines the two up: for each label, which group most of its customers are in, and which customers are somewhere else. Notebook 05 built and tested the method on Iowa; the page uses its function, `expected_groups`, unchanged apart from one new option.
+- **One new rule: at least 10 customers before a label is checked.** With no minimum, a label carried by two customers who happen to share a group would get an "expected" group, and a third customer with that label would be called a misfit on the strength of two others. Ten is a judgement call, written down and tested, like the 80% and the 0.10 margin.
+- **The latest label wins.** Labels are often on every invoice line and can change; the one on the latest line is the one the business uses now. The page counts customers whose label changed.
+- **The sample needed a label.** Public Iowa data has no account type, so the sample got a Store Type column guessed from each store's name, with the same rules notebook 05 used. The page says plainly that the sample's labels are guesses. Some "misfits" are really bad guesses: "WMART / DAVENPORT" is read as a convenience store because its name ends in "MART". That is a good example of what the page is for: either the customer or the label needs a look.
+- **Adding the column without the raw data.** The sample is normally built from the 653 MB Iowa download, which isn't in Claude's workspace. Because the store type depends only on the store's name, it was added to the existing file and the script was updated to produce it too; a check proved every other column stayed byte for byte the same.
+- **A template bug caught by looking.** The first screenshot showed "Checked? Yes" for every label, including liquor stores at 49%. The counts were right (the code judged correctly) but the template tested the expected group with `if r.expected`, and an empty value in pandas (NaN) counts as true in Jinja. It now tests the reason instead, and a test reads that column.
+
 ## Bringing the code up to a shared baseline
 
 - **Why.** Every IntelliDec project now gets code reviews, and a review is only fair if every project is measured the same way. The coding baseline is a short list of rules a tool can check cheaply, applied to new and changed code only. Old code is brought up to it when it is touched for another reason, never in a big rewrite.
@@ -253,6 +262,7 @@ One line each, with why. This is the one place they live.
 | The sample `data\sample\iowa-sample-sales.csv` ships with the app and is only ever read by it; rebuild it with `scripts\make_sample_sales.py`, never edit it by hand, and re-check the figures in `tests\test_demo.py` if it changes | The demonstration and its tests rely on its exact figures, and its CC BY credit describes how it was made |
 | The answer pages use the tested rules in `segmentation\attrition.py` (and the other notebook modules) unchanged; a cut-off changes there, in one place, with the notebook re-run and its test results re-checked | The page's "How sure is this?" figures come from those tests and are only true for those rules |
 | Re-run a notebook with a restarted kernel before committing it, and never commit with `--no-verify` except in an emergency | The commit check refuses notebooks that didn't run 1, 2, 3 ... from a fresh kernel, and the code review notes any commit that skipped the checks |
+| In templates, never test a pandas value for "empty" with a plain `if`: test a string or a count instead | A missing pandas value (NaN) counts as true in Jinja, so `if value` passes for empty cells (found on the label page, Step 39) |
 | `data\raw\iowa*` is never committed | 653 MB, and the processed tables are enough to rebuild everything |
 | Name people by role ("the owner"), never by name, in documents | Instructions version 11 |
 
