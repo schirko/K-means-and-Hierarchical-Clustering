@@ -112,6 +112,24 @@ How to read it:
 
 If the product column has more than 12 values, the 11 with the most spend are kept and the rest are counted together as "Everything else"; the page says so.
 
+### Downloading a list
+
+Both answer pages have a **Download** button under their top table:
+- **Who is slipping away:** "Download all N customers". It gives every customer judged, not just the 25 largest the page shows.
+- **Who buys alike:** "Download all N grouped customers".
+
+The file is a CSV, which opens in Excel, Google Sheets or most accounting tools. It is made when you press the button, sent straight to your browser, and not kept on the server.
+
+| File | One row per | Columns |
+|---|---|---|
+| `slipping-away-…-YYYY-MM-DD.csv` (the date the file was judged as of) | Customer, largest spend first | Customer, Status, Buying less (Yes/No), Last order, Order days, Usual gap (days), Days since last order, Usual gaps since last order, Spend in the last 12 months, Spend in the earlier and latest 13 weeks, Spend change after the market (%) |
+| `who-buys-alike-….csv` | Grouped customer, by group (largest first), then spend | Customer, Group, How firmly, Border margin, Next nearest group, Spend, and each product group's share of the customer's spend (%) |
+
+**Tips:**
+- Filter the Status or Group column to get one list; add your own columns (who called, when) next to them.
+- The figures are the same ones the page shows. A test checks that the two always agree.
+- **A customer name that starts with `=`, `+`, `-` or `@` shows with an apostrophe in front** ("'=SUM…"). That is deliberate: spreadsheets would otherwise treat the name as a formula, which a malicious file could use to run something on your computer. The apostrophe makes it plain text.
+
 ### Deleting your file
 
 **Delete my file now** is on every page after the upload. It removes the file from the server's memory at once, and the next page confirms it. If you don't press it, the file is deleted 30 minutes after you last used it.
@@ -132,6 +150,7 @@ If the product column has more than 12 values, the 11 with the most spend are ke
 | "… is chosen for more than one thing" | One column was picked twice | Each column can be used once |
 | "Your file is no longer held" | 30 minutes passed, the file was deleted, or the tool restarted | Upload it again |
 | "The tool is busy" | Many files are being held at once | Try again in a few minutes. The sample still works while the tool is busy |
+| "There are no groups to download" | The buy-alike page found too few customers or a single product group, so there was nothing to group | See the page's "Read this first" for the reason |
 | "Grouping customers by what they buy needs a product or product group column" | No product column was chosen | Go back to the match page and choose one, then check the file again |
 | "Too few customers to group" or "Only one product group" on the buy-alike page | Fewer than 30 customers have enough history, or the product column holds one value | Use a longer export, or a column with several product groups |
 | "No line in the file has a readable customer, date and amount" on the slipping-away page | The columns chosen hold no usable values | Go back to the file check: it shows what could not be read, and the match page lets you change the columns |

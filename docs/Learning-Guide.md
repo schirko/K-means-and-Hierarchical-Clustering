@@ -198,6 +198,13 @@ The tool lives in `app\`. The first piece is a start page and a file check, buil
 - **The push check earned its keep on day one.** The first push under the baseline was stopped by one failing test. While running the commit checks, git had rewritten the sample file with Windows line endings (CRLF); git on the PC is set to convert them. The test compared raw bytes ending in a Unix line ending, so it failed although the content was right. A test should check what matters (the header line), not how the file happens to be saved.
 - **Where results come from.** Each notebook's first code cell now prints the computer, Python version and date it ran on. This was this project's own suggestion to the Desk (item 69), adopted in docs standard 12.
 
+## Downloads: taking the lists away
+
+- **Why.** A sales manager acts on a list, not a web page: sorting it, adding "called on", splitting it among reps. The pages show the 25 largest customers in each list; the download has every customer.
+- **CSV, not Excel.** A CSV opens in Excel, Google Sheets and accounting tools, needs no new package, and is the same format the tool takes in. A native Excel file is a separate item (73).
+- **The trap every CSV export must avoid.** Spreadsheets treat a cell that starts with `=`, `+`, `-` or `@` as a formula. The tool echoes customer names from the visitor's file, so a file could carry a "customer" named `=HYPERLINK(...)` that runs when the download is opened. This is CSV (or formula) injection. Every text cell starting with one of those characters gets an apostrophe in front, which spreadsheets show as plain text. Numbers are left alone, so a negative spend change stays a number. A real Iowa store name, `'DA BOOZE BARN`, already starts with an apostrophe; it passes through unchanged.
+- **One calculation, two outputs.** Each answer is worked out once by a shared helper, then either drawn as the page or written as the file, so they cannot disagree. The wording for how firmly a customer sits moved from the page template into one function, `firmness()`, which both use.
+
 ## The project page
 
 The page on the owner's portfolio is generated, never written by hand. `scripts\build_site.py` takes the saved notebooks, the documents and the front-page text in `site\index.html`, and writes a static folder into the portfolio project. Three things to know:

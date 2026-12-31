@@ -223,7 +223,7 @@ The tool needs a name and a web address. The site must read as a small business 
 | 6 | Buy alike | The groups, named by what they buy, described in money, with how firmly each customer sits |
 | 7 | Label check | Customers that do not fit their account type, firm cases separated from border ones, shown with their place |
 | 8 | Map | Customers by group, and whether each group is gathered in places |
-| 9 | Download | Every list as a spreadsheet |
+| 9 | Download | Built 2026-12-30 (`POST /slipping.csv`, `POST /alike.csv`): each answer's full list as a CSV, built in memory, with formula-looking cells made plain text. The two answers still to build get theirs when they are built |
 
 Every page keeps the pattern of the notebooks: how to read it, what it means, how far it can be trusted.
 

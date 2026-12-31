@@ -1,7 +1,7 @@
 # Technical Design: K-means and Hierarchical Clustering (Customer Segmentation for Distributors)
 
-- **Last updated:** 2026-12-27
-- **Matches code at:** b1d4476 plus Development Guide Step 37 (2026-12-27): the coding baseline, the rebuilt sample, and the smallest-group rule for "Who buys alike"
+- **Last updated:** 2026-12-30
+- **Matches code at:** 81d4a83 plus Development Guide Step 38 (2026-12-30): the downloads
 - **Template version:** 4
 
 ## 1. Overview
@@ -38,7 +38,7 @@ How to read it: data flows from left to right. The `segmentation` package is sha
 | Sample builder | Writes the demonstration file: 300 stores, one row per store, day and product group, checked against the processed table | `scripts/make_sample_sales.py` | The owner's PC |
 | Analysis package | Preparation, clustering, evidence for the number of groups, stability, mix of spend, attrition, label check, maps, column guessing, file check, the tool's answers | `segmentation/` | PC, Claude's workspace, the server |
 | Notebooks | The analysis, step by step: 01 prepare, 02 cluster (wholesale); 03 slipping away, 04 buy alike, 05 doesn't fit the label, 06 where each group is (Iowa) | `notebooks/` | The owner's PC, in PyCharm |
-| Web tool | Upload, column matching, file check, the answer pages, delete now | `app/main.py`, `app/uploads.py`, `app/store.py`, `app/settings.py`, `app/templates/` | The server (planned); the PC for development |
+| Web tool | Upload, column matching, file check, the answer pages and their downloads, delete now | `app/main.py`, `app/uploads.py`, `app/store.py`, `app/downloads.py`, `app/settings.py`, `app/templates/` | The server (planned); the PC for development |
 | Project page build | Turns the documents and `site/` into static pages for the portfolio | `scripts/build_site.py`, `site/` | The owner's PC; output copied to the portfolio |
 | Coding baseline checks | Ruff, gitleaks and the notebook check on commit; tests on push; monthly notebook re-run | `.pre-commit-config.yaml`, `baseline/` | The owner's PC |
 
@@ -66,6 +66,7 @@ How to read it: data flows from left to right. The `segmentation` package is sha
 | `POST /check` | Page (small form: token and columns) | No | The file check: counts, warnings, the month chart |
 | `POST /slipping` | Page (small form) | No | Answer: who is slipping away |
 | `POST /alike` | Page (small form) | No | Answer: who buys alike (needs a product column) |
+| `POST /slipping.csv`, `POST /alike.csv` | Download (small form) | No | Each answer's full list as a CSV, built in memory from the same result as the page (`app/downloads.py`) |
 | `POST /forget` | Page (small form) | No | Deletes the held file at once |
 | `GET /robots.txt`, `GET /health` | Text | No | Lets crawlers read the noindex rule; a health check for the server |
 | `python scripts/build_iowa_tables.py` | Command | — | Builds the three Iowa tables from the download |
@@ -109,6 +110,8 @@ The calculations and choices the notebooks and the tool apply. Every rule has a 
 | BR-22 | An upload is read into memory only, refused over 50 MB or 1,000,000 rows, and never written to disk or logs | `app/uploads.py:read_file_field`, `read_table` | `test_app.py::test_the_upload_never_touches_the_disk`, `test_a_file_over_the_size_limit_is_refused`, `test_nothing_from_the_file_reaches_the_logs` |
 | BR-23 | A held file is deleted 30 minutes after last use or at once on request; all held files together stay under 300 MB (the shared sample doesn't count) | `app/store.py:MemoryStore` | `test_store.py::test_files_expire_after_the_idle_time_and_use_keeps_them`, `test_the_memory_limit_is_kept`; `test_demo.py::test_each_visitor_gets_their_own_token_and_the_sample_is_shared` |
 | BR-24 | Every response, crash pages included, carries the noindex and security headers | `app/main.py:with_security_headers`, `ToolApp` | `test_app.py::test_every_response_carries_the_privacy_and_security_headers`, `test_a_crash_shows_a_plain_page_with_the_headers` |
+| BR-26 | A download's text cells that start with `=`, `+`, `-`, `@`, a tab or a carriage return get a leading apostrophe; numbers are left alone | `app/downloads.py:safe_cell` | `test_downloads.py::test_text_that_could_be_a_formula_is_made_plain`, `test_a_customer_named_like_a_formula_downloads_as_plain_text` |
+| BR-27 | A download holds every customer of the answer, with the same figures as its page; how firmly a customer sits uses one rule for both (under 0.10 could go either way, under 0.30 leans this way, else firmly) | `app/downloads.py`, `segmentation/alike.py:firmness` | `test_downloads.py::test_the_slipping_away_download_has_every_customer_and_the_pages_figures`, `test_the_buy_alike_download_has_every_grouped_customer`, `test_the_border_count_matches_the_page` |
 | BR-25 | The project page names IntelliDec LLC in the footer, has no outside scripts, and never overwrites the portfolio's own files | `scripts/build_site.py` | `test_site.py::test_no_personal_details_and_the_footer_names_the_company`, `test_never_touches_the_portfolio_page`, `test_no_external_scripts` |
 
 ## 6. Key design decisions
@@ -126,11 +129,12 @@ The full reasons are in the Decisions table of [the Development Guide](Beginning
 | No JavaScript in the tool's pages | Simple, and the security policy stays strict | 2026-12-19 | — |
 | Guess columns from names and contents; the visitor confirms | Exports name columns many ways | 2026-12-21 | Tool pieces |
 | Judge slipping away as of the last date in the file | An old export would show everyone gone quiet | Development Guide Step 35 | "The web tool's fourth piece" |
+| Downloads are CSV built in memory, with formula cells made plain | Opens anywhere, needs no new package, and nothing of a visitor's is kept; a native Excel file is item 73 | Development Guide Step 38 | "Downloads" |
 | Live tool at `segments.schirko.com`, its own Coolify app | The portfolio is static files | 2026-12-18 | — |
 
 ## 7. Quality
 
-- **Tests:** `python -m pytest -q` from the project folder. 255 pass at the commit above, in Claude's workspace (Python 3.13). The owner's PC (Python 3.14) runs the same suite, which needs no local-only data. Every business rule above names its test.
+- **Tests:** `python -m pytest -q` from the project folder. 269 pass at the commit above, in Claude's workspace (Python 3.13). The owner's PC (Python 3.14) runs the same suite, which needs no local-only data. Every business rule above names its test.
 - **Coding baseline (docs standard 14, 3.20):** adopted 2026-12-27 (Development Guide Step 37).
   - Pre-commit runs Ruff, gitleaks and the notebook check on commit, and the tests on push.
   - The Ruff rule set is in `pyproject.toml`; tools are in `requirements-dev.txt`; dependencies are pinned in `requirements.txt`.

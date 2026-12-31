@@ -17,6 +17,8 @@ their own usual pattern, so a customer who orders monthly is not called late aft
 <td class="num">{% if status == "Buying less" and not result.buying_less_checked %}—{% else %}{{ "{:.1%}".format(s.loc[status, "share"]) }}{% endif %}</td></tr>
 {% endfor %}
 </tbody></table></div>
+{% set download_action = "/slipping.csv" %}{% set download_label = "Download all " ~ "{:,}".format(result.customers | length) ~ " customers" %}
+{% include "_download.html" %}
 
 {% if result.caveats %}
 <h2>Read this first</h2>

@@ -1244,6 +1244,39 @@ Against the notebook's groups: 99.6% of the 2,083 stores in common are placed th
 1. Ruff's fixes and formatting of the existing Python files alone (the `.py` files), so they can be read apart from the rest.
 2. Everything else, after re-running the six notebooks.
 
+### Step 38 — Downloads: each answer's full list as a CSV (2026-12-30, item 92)
+
+**Why.** The answer pages show the 25 largest customers in each list. A sales manager needs the whole list to work from: to sort it, mark who was called, and split it among reps.
+
+**What was built.**
+
+| File | Change |
+|---|---|
+| `app/downloads.py` | New. `safe_cell()` makes formula-looking text plain; `to_csv_bytes()` writes UTF-8 with a byte-order mark and CRLF line ends (what Excel expects); `slipping_table()` and `alike_table()` lay out each answer's columns; `filename()` names the file (`slipping-away-sample-2025-12-31.csv`) |
+| `app/main.py` | Each answer's calculation moved into one helper (`slipping_result`, `alike_result`) used by both the page and the new `POST /slipping.csv` and `POST /alike.csv`, so the page and the file cannot disagree. `csv_download()` sends the bytes with `Content-Disposition: attachment` and `Cache-Control: no-store` |
+| `segmentation/alike.py` | `firmness()`: the wording for how firmly a customer sits, moved out of the page template so the page and the download share one rule. The result keeps each customer's shares (`result.shares`) for the download's product columns |
+| `app/templates/_download.html` | New: the download button, carrying the token and columns like the other buttons |
+| `app/templates/slipping.html`, `alike.html` | The button under the top table ("Download all 300 customers", "Download all 278 grouped customers" on the sample); the firmness column uses `firmness()` |
+| `tests/test_downloads.py` | New, 14 tests (below) |
+
+**Decisions.**
+- **CSV, not a native Excel file:** it opens everywhere, needs no new package, and matches what the tool takes in. Excel is item 73.
+- **Every customer, not only the flagged ones:** a status column lets the visitor filter. On the sample, 300 rows for slipping away and 278 for buy alike (the 22 left out of grouping are not in it; the page says how many and why).
+- **CSV injection:** a text cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading apostrophe (OWASP's advice). Only text is changed: numbers, negative ones included, stay numbers, and a dash inside a name (`HY-VEE #3`) is untouched.
+- **Buy alike with no groups:** when a file has too few customers or one product group, the download answers 422 with the page's reason, rather than an empty file.
+
+**How it was checked.**
+- `tests/test_downloads.py`, 14 tests:
+  - each of the six starting characters is escaped, and ordinary text and numbers are not;
+  - the file has the byte-order mark and CRLF line ends, and quotes, commas and accents survive a round trip;
+  - **slipping away on the sample:** 300 rows, statuses 260 / 22 / 16 / 2, 24 buying less, 194,523 overdue spend (the page's independently checked figures), largest first, with the right headers (CSV, attachment and file name, no-store, noindex, nosniff);
+  - **buy alike on the sample:** 278 rows in groups of 133 / 103 / 42, largest group first; 12 product-share columns that add to 100% per row (within rounding); the border count matches the page's;
+  - both pages' buttons carry exactly the chosen columns;
+  - an uploaded file with customers named `=HYPERLINK(...)`, `+cmd`, `-2+3` and `@SUM(A1)` downloads them as plain text;
+  - an expired token, a GET, a multipart body, and buy alike without a product column are refused (410, 405, 400, 422).
+- Full suite: 269 passed. Ruff reports nothing.
+- **Looked at:** both pages opened in a headless Chrome at 1200 and 390 pixels; the button and its note sit under the top table and fit a phone.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1298,6 +1331,7 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-27 | Docs standards 12 to 14 and instructions 16 and 17 adopted (Step 37): Technical-Design.md, coding baseline files, run-stamp cells in the notebooks, Data sources table, items 67, 69, 86 and 101 closed, items 102 to 105 added; Claude project files checked (none) | Tests, hook config, notebook re-run, Technical-Design.md references checked by script |
 | 2026-12-27 | The rebuilt sample with product groups committed (item 98) and the buy-alike page checked on it (item 95); the smallest-group rule (Step 37) | 255 tests; the sample matched to the cent; the groups recomputed independently; the page looked at |
 | 2026-12-28 | The first push under the coding baseline was stopped by the push check: `test_the_sample_file_ships_with_the_app` compared the sample's raw bytes with a header ending in LF, but git on the owner's PC (which converts line endings) had restored the file with CRLF while running the commit checks. The test now compares the header line, so either line ending passes; the app reads both the same | The failing test reproduced with a CRLF copy of the sample in Claude's workspace, then passed with the fix; full suite 255 passed |
+| 2026-12-30 | Downloads: each answer's full list as a CSV, with formula cells made plain (Step 38); item 92 closed; items 24 and 102 closed (done 2026-12-28) | 269 tests (14 new); both pages looked at |
 
 ---
 IntelliDec LLC

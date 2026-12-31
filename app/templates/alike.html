@@ -23,6 +23,8 @@ afterwards.</p>
 left out ({{ "{:.1%}".format(result.spend_left_out_share) }} of spend): fewer than 6 order days, or under
 {{ "{:,.0f}".format(result.min_spend) }} in total (7.5% of the typical customer's), because a mix worked out from a
 few orders is noise.{% if no_product %} {{ "{:,}".format(no_product) }} lines with no product are left out of the mix.{% endif %}</p>
+{% set download_action = "/alike.csv" %}{% set download_label = "Download all " ~ "{:,}".format(result.customers_judged) ~ " grouped customers" %}
+{% include "_download.html" %}
 
 {% if result.caveats %}
 <h2>Read this first</h2>
@@ -53,7 +55,7 @@ no lean is named "broad-range".</p>
 <tbody>
 {% for customer, m in rows.head(list_limit).iterrows() %}
 <tr><td>{{ customer }}</td><td class="num">{{ "{:,.0f}".format(m.spend) }}</td>
-<td>{% if m.margin < border_at %}Could go either way{% elif m.margin < 0.3 %}Leans this way{% else %}Firmly{% endif %}</td>
+<td>{{ firmness(m.margin) }}</td>
 <td>{{ m.runner_up }}</td></tr>
 {% endfor %}
 </tbody></table></div>

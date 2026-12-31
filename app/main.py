@@ -8,6 +8,7 @@ The visitor's path through the tool:
   3. Answer: who is slipping away.       POST /slipping -> overdue, buying less and gone quiet customers,
                                                          judged as of the last date in the file
      Answer: who buys alike.             POST /alike    -> groups by the make-up of spend (needs a product column)
+     Download either answer's full list. POST /slipping.csv, POST /alike.csv -> a CSV built in memory
   4. Delete my file now (any page).      POST /forget  -> the file is removed from memory at once
   Or, instead of step 1: Try the sample. POST /demo    -> the built-in sample is held like an upload
 
@@ -27,16 +28,17 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from segmentation.alike import BORDER_AT, LEAN_AT, LEAN_POINTS, RESAMPLES, find_groups, spend_by_product
+from segmentation.alike import BORDER_AT, LEAN_AT, LEAN_POINTS, RESAMPLES, find_groups, firmness, spend_by_product
 from segmentation.columns import HELP, LABELS, OPTIONAL, REQUIRED, ROLES, check_mapping, guess_roles
 from segmentation.filecheck import check_file, month_bars_svg
 from segmentation.slipping import BUYING_LESS, GONE_QUIET, OVERDUE, STATUS_TEXT, customer_days, find_slipping
 
+from . import downloads
 from . import settings as S
 from .store import MemoryStore, StoreFull
 from .uploads import UploadError, read_file_field, read_table
@@ -257,11 +259,11 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
             chart=month_bars_svg(result.monthly),
         )
 
-    @app.post("/slipping", response_class=HTMLResponse)
-    async def slipping(request: Request):
+    async def slipping_result(request: Request):
+        """Read the form and work out who is slipping away. Returns (page, None) on a problem."""
         page, found = await held_and_mapping(request)
         if page is not None:
-            return page
+            return page, None
         token, held, summary, mapping = found
         days = customer_days(summary.table, mapping)
         if days.empty:
@@ -270,8 +272,46 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
                 "No line in the file has a readable customer, date and amount, so there is "
                 "nothing to judge. The file check page shows what could not be read.",
                 422,
-            )
-        result = find_slipping(days)
+            ), None
+        return None, (token, held, mapping, find_slipping(days))
+
+    async def alike_result(request: Request):
+        """Read the form and group the customers. Returns (page, None) on a problem."""
+        page, found = await held_and_mapping(request)
+        if page is not None:
+            return page, None
+        token, held, summary, mapping = found
+        if not mapping.get("product"):
+            return problem(
+                request,
+                "Grouping customers by what they buy needs a product or product group column. "
+                "Go back to matching the columns and choose one.",
+                422,
+            ), None
+        spend, order_days, no_product = spend_by_product(summary.table, mapping)
+        if spend.empty:
+            return problem(
+                request,
+                "No line in the file has a readable customer, date, amount and product, so "
+                "there is nothing to group. The file check page shows what could not be read.",
+                422,
+            ), None
+        return None, (token, held, mapping, find_groups(spend, order_days), no_product)
+
+    def csv_download(content: bytes, name: str) -> Response:
+        # Built in memory and sent once; the browser is told not to keep a copy.
+        return Response(
+            content,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"},
+        )
+
+    @app.post("/slipping", response_class=HTMLResponse)
+    async def slipping(request: Request):
+        page, found = await slipping_result(request)
+        if page is not None:
+            return page
+        token, held, mapping, result = found
         return render(
             request,
             "slipping.html",
@@ -286,28 +326,21 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
             lists=[(OVERDUE, "Overdue"), (BUYING_LESS, "Buying less"), (GONE_QUIET, "Gone quiet")],
         )
 
-    @app.post("/alike", response_class=HTMLResponse)
-    async def alike(request: Request):
-        page, found = await held_and_mapping(request)
+    @app.post("/slipping.csv")
+    async def slipping_csv(request: Request):
+        page, found = await slipping_result(request)
         if page is not None:
             return page
-        token, held, summary, mapping = found
-        if not mapping.get("product"):
-            return problem(
-                request,
-                "Grouping customers by what they buy needs a product or product group column. "
-                "Go back to matching the columns and choose one.",
-                422,
-            )
-        spend, order_days, no_product = spend_by_product(summary.table, mapping)
-        if spend.empty:
-            return problem(
-                request,
-                "No line in the file has a readable customer, date, amount and product, so "
-                "there is nothing to group. The file check page shows what could not be read.",
-                422,
-            )
-        result = find_groups(spend, order_days)
+        _, held, _, result = found
+        table = downloads.slipping_table(result)
+        return csv_download(downloads.to_csv_bytes(table), downloads.filename("slipping-away", result.as_of, held.demo))
+
+    @app.post("/alike", response_class=HTMLResponse)
+    async def alike(request: Request):
+        page, found = await alike_result(request)
+        if page is not None:
+            return page
+        token, held, mapping, result, no_product = found
         return render(
             request,
             "alike.html",
@@ -323,7 +356,19 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
             lean_at=LEAN_AT,
             lean_points=LEAN_POINTS,
             resamples=RESAMPLES,
+            firmness=firmness,
         )
+
+    @app.post("/alike.csv")
+    async def alike_csv(request: Request):
+        page, found = await alike_result(request)
+        if page is not None:
+            return page
+        _, held, _, result, _ = found
+        if result.k is None:
+            return problem(request, "There are no groups to download: " + result.caveats[0].detail, 422)
+        table = downloads.alike_table(result)
+        return csv_download(downloads.to_csv_bytes(table), downloads.filename("who-buys-alike", None, held.demo))
 
     @app.post("/forget", response_class=HTMLResponse)
     async def forget(request: Request):

@@ -75,6 +75,7 @@ class Alike:
     ward_agreement: float | None = None
     ward_customers: int = 0
     min_group: int = 0  # the smallest group size allowed when choosing k
+    shares: pd.DataFrame | None = None  # each grouped customer's share of spend by product group
     border: int = 0
     caveats: list[Caveat] = field(default_factory=list)
 
@@ -83,6 +84,18 @@ class Alike:
 
     def on_the_border(self) -> pd.DataFrame:
         return self.members[self.members["margin"] < BORDER_AT].sort_values("spend", ascending=False)
+
+
+FIRMLY_AT = 0.30  # a border margin of 0.30 or more is "Firmly"; under BORDER_AT is "Could go either way"
+
+
+def firmness(margin: float) -> str:
+    """How firmly a customer sits in its group, in the words the page and the download use."""
+    if margin < BORDER_AT:
+        return "Could go either way"
+    if margin < FIRMLY_AT:
+        return "Leans this way"
+    return "Firmly"
 
 
 def spend_by_product(table: pd.DataFrame, mapping: dict[str, str | None]) -> tuple[pd.DataFrame, pd.Series, int]:
@@ -219,6 +232,7 @@ def find_groups(spend: pd.DataFrame, order_days: pd.Series) -> Alike:
 
     shares = judged.clip(lower=0)
     shares = shares.div(shares.sum(axis=1), axis=0)
+    result.shares = shares
     prepared, _ = standardize(shares)
     prepared = prepared.loc[:, prepared.std() > 0]
 
