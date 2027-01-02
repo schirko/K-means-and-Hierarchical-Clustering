@@ -116,6 +116,13 @@ In the tool (built 2026-12-30, Development Guide Step 39):
 Carried into the tool's design from the notebook:
 - **No address leaves the user's computer.** Placement uses a file that ships with the tool. This is a selling point for a cautious small business and should be said plainly.
 - **Show the label and the place together.** Notebook 6 found that customers who do not fit their label often fit their place.
+
+In the tool (built 2026-12-30, Development Guide Step 40):
+- **One map per group, not one map in many colours.** A scatter map can only keep three groups apart by colour for every reader; the tool finds up to six. Each panel shows one group in the accent colour over everyone else in pale grey.
+- **No base map.** Map tiles would mean an outside service and a script; the customers trace the region, as in notebook 06.
+- **The test is notebook 06's, computed on neighbour pairs.** Same seed, same figures (tested), without an n x n table. At most 3,000 customers, and 199 shuffles above a million neighbour pairs.
+- **Territories are zip areas** (the first three digits) until a visitor can choose a territory column (task 108).
+- **On the sample** the page reproduces the Iowa finding: tequila-and-brandy buyers gathered (32% against 14% by chance, p = 0.001), not explained by the store type; the other groups not gathered.
 - **Territories are the user's own** (item 52); counties were a stand-in.
 - **A base map is needed** (item 50), chosen so that it too sends no customer data out.
 - **The tool says where, never why.**
@@ -228,7 +235,7 @@ The tool needs a name and a web address. The site must read as a small business 
 | 6 | Buy alike | The groups, named by what they buy, described in money, with how firmly each customer sits |
 | 7 | Label check | Customers that do not fit their account type, firm cases separated from border ones, shown with their place |
 | 8 | Map | Customers by group, and whether each group is gathered in places |
-| 9 | Download | Built 2026-12-30 (`POST /slipping.csv`, `POST /alike.csv`, `POST /labels.csv`): each answer's full list as a CSV, built in memory, with formula-looking cells made plain text. The map gets its own when it is built |
+| 9 | Download | Built 2026-12-30 (`POST /slipping.csv`, `POST /alike.csv`, `POST /labels.csv`, `POST /places.csv`): each answer's full list as a CSV, built in memory, with formula-looking cells made plain text |
 
 Every page keeps the pattern of the notebooks: how to read it, what it means, how far it can be trusted.
 
@@ -258,7 +265,8 @@ Every page keeps the pattern of the notebooks: how to read it, what it means, ho
 | 3 | File check | Built 2026-12-21: counts, dates, total, findings (repeats, unreadable values, credits, future dates, odd, missing and partial months, short history, few customers) and a month chart |
 | 5 | Slipping away | Built 2026-12-24 (`POST /slipping`, from the check page): judged as of the last date in the file; counts and 12-month spend per status; overdue, buying less and gone quiet lists, 25 largest each; warnings for holidays, seasons, short history, few customers and returns-only customers; "How sure is this?" from the Iowa tests. Two changes from notebook 03, both tested: a returns-only day is not an order, and the small-account floor is a tenth of the median customer's quarter instead of a fixed 2,000 dollars |
 | 6 | Buy alike | Built 2026-12-24 (`POST /alike`, from the check page, needs a product column): groups by the make-up of spend; customers with 6 order days and 7.5% of the median spend; the visitor's product values, 11 largest kept; 2 to 6 groups chosen by silhouette among stable groupings, never one with a group under 2% of the customers (added 2026-12-27); names from leans; group lists with how firmly each customer sits; the evidence table; Ward agreement. On Iowa the rules give notebook 04's three groups (99.6% the same) |
-| 7 | Label check | Built 2026-12-30 (`POST /labels`, from the check page, needs a product and a label column): the visitor's label against the buy-alike group; each customer's latest label; a label checked at 10 customers and 80% in one group; firm misfits separated from border ones, 25 largest each; the label table with why a label isn't checked; the Iowa figures from notebook 05. Not yet: each customer's place beside it (task 106) |
+| 8 | Map | Built 2026-12-30 (`POST /places`, from the check page, needs a product and a zip code column): customers at zip code centres from the Census file shipped with the tool; one small map per group, drawn on the server; the gathering test at 10 miles with 999 shuffles, within labels too when present; a table by zip area with the mix of groups and customers at risk. Page 4's territory summary is this table for now |
+| 7 | Label check | Built 2026-12-30 (`POST /labels`, from the check page, needs a product and a label column): the visitor's label against the buy-alike group; each customer's latest label; a label checked at 10 customers and 80% in one group; firm misfits separated from border ones, 25 largest each; the label table with why a label isn't checked; the Iowa figures from notebook 05. Each customer's zip code beside them when the file has one (task 106, done 2026-12-30) |
 | — | Delete my file now | Built 2026-12-21: on every page after the upload |
 
 Technical shape: `app\main.py` holds the pages and the privacy headers; `app\uploads.py` reads an upload into memory; the analysis will come from the tested `segmentation` package unchanged.

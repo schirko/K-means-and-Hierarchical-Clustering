@@ -66,3 +66,11 @@ button.secondary { background: transparent; color: var(--ink); border: 1px solid
 .mixes td.lean { font-weight: 700; color: var(--ink); }
 tr.chosen td { font-weight: 700; }
 button[disabled] { opacity: .45; cursor: not-allowed; }
+.maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 12px 0 24px; }
+.map-card { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.map-card figcaption { font-size: 15px; margin-bottom: 6px; }
+.map { width: 100%; height: auto; display: block; }
+.map .others { fill: var(--muted); opacity: .3; }
+.map .mine { fill: var(--accent); fill-opacity: .8; stroke: var(--surface); stroke-width: 1.5; }
+.tag { display: inline-block; font-size: 13px; padding: 1px 10px; border-radius: 999px; background: var(--bg); color: var(--muted); margin-top: 4px; }
+.tag.gathered { background: var(--accent); color: var(--surface); }

@@ -2,7 +2,7 @@
 
 What the tool does, how to use each feature, and what to do when something goes wrong. Started 2026-12-19, when the first feature could be used; updated 2026-12-30.
 
-The tool is being built. Today a visitor can upload a sales file, match its columns, get a file check, and three of the four answers: who is slipping away, who buys alike, and who doesn't fit their label. The fourth, where each group is, comes next, and this manual grows with it.
+The tool is being built. Today a visitor can upload a sales file, match its columns, get a file check, and all four answers: who is slipping away, who buys alike, who doesn't fit their label, and where each group is. It is not yet online (it runs on the admin's computer); this manual grows with it.
 
 There are two kinds of user:
 
@@ -124,7 +124,21 @@ How to read it:
 - **The two lists** show the 25 largest customers that don't fit, firm ones first, with their label, the group they buy like, the group typical of their label, and how firmly they sit. The download has them all.
 - **The tool never says which is right.** A customer who doesn't fit may be a business that really is different, or its label may be out of date. Either is worth knowing.
 - **If a customer's label changes during the file,** the label on their latest line is used, and the page says how many changed.
+- **If the file has a zip code column,** each customer's zip code is shown beside them, because a customer that doesn't fit its label often buys like the customers around it (Step 7 shows where each group is).
 - **On the sample**, the labels are store types guessed from the stores' names (public data has no account type), and the page says so. Three types are checked: convenience stores, grocery stores and big-box stores. 18 stores firmly don't fit their type and 8 more don't but sit on a border; 152 fit; 100 aren't judged.
+
+### Step 7: where each group is
+
+This answer needs a **product** column (it maps the groups from Step 5) and a **zip code** column (US 5-digit codes; ZIP+4 is fine, and codes that lost their leading zero in a spreadsheet, like 2134 for 02134, are put right). If either is missing, the **Where is each group?** button is greyed out.
+
+Each customer is placed at the **centre of their zip code**, from a public Census Bureau file that ships with the tool. **No address is sent anywhere to be looked up.** Outside cities a zip code covers about 70 square miles, so a customer can be about 5 miles from where the map puts them: good for towns and territories, not for streets. If a customer's zip code changes during the file, the latest is used.
+
+How to read it:
+- **The count at the top** says how many grouped customers were placed, and how many weren't: no zip code, or a code that isn't a US zip code area (a post office box, a mistype, or an address abroad).
+- **One map per group.** The group's customers are in colour, everyone else pale, one circle per zip code (bigger where more customers share it). There is no map underneath; your customers trace your region. Hover over a circle for its zip code. The maps can't be zoomed, because the page runs no scripts. A customer far from all the others (often a mistyped zip code) is left off the map so the rest stay readable; the page says how many.
+- **Is each group gathered in places?** For each group, of the customers within 10 miles of its members, the share in the same group, against the same figure with the groups shuffled 999 times among the customers. A group is called **gathered in particular places** only when no more than 5 shuffles in 1,000 reach its real figure. If the file has a label column, a second figure shuffles only among customers with the same label: a group still gathered then isn't just following where that kind of business is found.
+- **By zip area.** A zip area is the first three digits of the zip code, a region of a few counties, standing in for a sales territory. Each row gives customers, 12-month spend, the mix of groups, and the customers **at risk** (overdue or gone quiet on Step 4) with their spend. The 15 areas with the most spend are shown; the download has every customer with their zip area, so you can build your own territories in a spreadsheet.
+- **On the sample**, 276 of the 278 grouped stores are placed. One group, the tequila-and-brandy buyers, is gathered in particular places (32% of their neighbours are in the same group, against 14% by chance), and the store type doesn't explain it; the other two groups are not. That mirrors the full Iowa test.
 
 ### Downloading a list
 
@@ -132,6 +146,7 @@ Each answer page has a **Download** button under its top table:
 - **Who is slipping away:** "Download all N customers". It gives every customer judged, not just the 25 largest the page shows.
 - **Who buys alike:** "Download all N grouped customers".
 - **Who doesn't fit their label:** "Download all N checked customers".
+- **Where each group is:** "Download all N customers with their places".
 
 The file is a CSV, which opens in Excel, Google Sheets or most accounting tools. It is made when you press the button, sent straight to your browser, and not kept on the server.
 
@@ -139,7 +154,8 @@ The file is a CSV, which opens in Excel, Google Sheets or most accounting tools.
 |---|---|---|
 | `slipping-away-…-YYYY-MM-DD.csv` (the date the file was judged as of) | Customer, largest spend first | Customer, Status, Buying less (Yes/No), Last order, Order days, Usual gap (days), Days since last order, Usual gaps since last order, Spend in the last 12 months, Spend in the earlier and latest 13 weeks, Spend change after the market (%) |
 | `who-buys-alike-….csv` | Grouped customer, by group (largest first), then spend | Customer, Group, How firmly, Border margin, Next nearest group, Spend, and each product group's share of the customer's spend (%) |
-| `label-check-….csv` | Grouped customer: those that don't fit first, then those on a border, those that fit, not judged and no label; largest spend first within each | Customer, Label, Verdict, Group, Group typical of the label, How firmly, Border margin, Next nearest group, Spend |
+| `where-each-group-is-….csv` | Customer judged on Step 4, largest spend first | Customer, Zip code, Zip area, Placed (by zip code, no zip code, or not a US zip code area), Latitude, Longitude, Group (or Not grouped), Slipping-away status, Spend in the last 12 months |
+| `label-check-….csv` | Grouped customer: those that don't fit first, then those on a border, those that fit, not judged and no label; largest spend first within each | Customer, Zip code (when the file has one), Label, Verdict, Group, Group typical of the label, How firmly, Border margin, Next nearest group, Spend |
 
 **Tips:**
 - Filter the Status, Group or Verdict column to get one list; add your own columns (who called, when) next to them.
@@ -170,6 +186,9 @@ The file is a CSV, which opens in Excel, Google Sheets or most accounting tools.
 | "Checking customers against their labels needs a column with your own label" | No label column was chosen | Go back to the match page and choose the column with your account types, then check the file again |
 | "There are no groups to check labels against" | The buy-alike step found no groups (too few customers, or one product group) | The reason follows the message; see Step 5 |
 | "No label has a typical group" on the label page | No label has 10 grouped customers with 80% in one group | Your label column may describe something else (a region, a sales rep); try another column, or read it as "your labels don't predict buying" |
+| "Putting customers on a map needs a zip code column" | No zip code column was chosen | Go back to the match page and choose it, then check the file again |
+| "None of the zip codes in the chosen column is a US zip code area" | The column holds something else, or addresses outside the US | Check the column; the map works for US 5-digit zip codes only |
+| "The map's zip code data is not available right now" | The Census file wasn't installed with the tool | The other answers still work; the admin should check the file (below) |
 | "Grouping customers by what they buy needs a product or product group column" | No product column was chosen | Go back to the match page and choose one, then check the file again |
 | "Too few customers to group" or "Only one product group" on the buy-alike page | Fewer than 30 customers have enough history, or the product column holds one value | Use a longer export, or a column with several product groups |
 | "No line in the file has a readable customer, date and amount" on the slipping-away page | The columns chosen hold no usable values | Go back to the file check: it shows what could not be read, and the match page lets you change the columns |
@@ -189,6 +208,8 @@ The tool has no admin pages: nothing is stored, so there is nothing to manage fr
 | `MAX_HELD_MB` | 300 | All visitors' files held at once; beyond it, new uploads are asked to wait |
 
 **If "Try the sample" is missing or reports a problem:** the sample file `data\sample\iowa-sample-sales.csv` was not shipped with the app or is damaged. How to rebuild it and check it is in **Training-Guide.md**, *Run the web tool on this PC*.
+
+**If "Where is each group?" says the zip code data is not available:** the Census file `data\raw\2025_Gaz_zcta_national.zip` was not shipped with the app or is damaged. It is in the repository; copy it back from a fresh clone (its size and checksum are in `data\README.md`) and restart the app. The other answers keep working meanwhile.
 
 ---
 IntelliDec LLC

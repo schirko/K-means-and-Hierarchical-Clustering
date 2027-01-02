@@ -1,9 +1,9 @@
 # K-means and Hierarchical Clustering: tool settings.
-# The Ruff section is IntelliDec's coding baseline (IntelliDec Desk, Coding-Baseline.md; docs standard 14, 3.20).
+# The Ruff section is IntelliDec's coding baseline (IntelliDec Desk, Coding-Baseline.md; docs standard 15, 3.20).
 
 [tool.ruff]
 line-length = 120
-target-version = "py314"          # the owner's PC runs Python 3.14 (Development Guide, Tech stack)
+target-version = "py313"          # the OLDEST Python the code must run on (baseline 15): the PC has 3.14, Claude's workspace 3.13
 
 [tool.ruff.lint]
 select = ["F", "E722", "B", "BLE", "S", "PERF", "SIM", "C4", "UP", "RET", "PIE", "I", "T20", "ERA", "NPY"]

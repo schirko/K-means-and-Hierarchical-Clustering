@@ -10,7 +10,9 @@ The visitor's path through the tool:
      Answer: who buys alike.             POST /alike    -> groups by the make-up of spend (needs a product column)
      Answer: who doesn't fit their label. POST /labels -> grouped customers whose group differs from the one
                                                          typical of their label (needs product and label columns)
-     Download any answer's full list.    POST /slipping.csv, /alike.csv, /labels.csv -> a CSV built in memory
+     Answer: where each group is.        POST /places -> a map per group, whether each is gathered, and zip areas
+                                                         (needs product and zip columns)
+     Download any answer's full list.    POST /slipping.csv, /alike.csv, /labels.csv, /places.csv -> a CSV in memory
   4. Delete my file now (any page).      POST /forget  -> the file is removed from memory at once
   Or, instead of step 1: Try the sample. POST /demo    -> the built-in sample is held like an upload
 
@@ -36,8 +38,9 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from segmentation.alike import BORDER_AT, LEAN_AT, LEAN_POINTS, RESAMPLES, find_groups, firmness, spend_by_product
-from segmentation.columns import HELP, LABELS, OPTIONAL, REQUIRED, ROLES, check_mapping, guess_roles
+from segmentation.columns import HELP, LABELS, OPTIONAL, REQUIRED, ROLES, check_mapping, guess_roles, latest_by_customer
 from segmentation.filecheck import check_file, month_bars_svg
+from segmentation.geo import load_zip_centres
 from segmentation.misfits import (
     MIN_LABEL_CUSTOMERS,
     MIN_SHARE,
@@ -49,6 +52,17 @@ from segmentation.misfits import (
     VERDICTS,
     find_misfits,
     latest_labels,
+)
+from segmentation.places import (
+    AT_RISK,
+    GATHER_MILES,
+    GATHERED,
+    GATHERED_P,
+    NO_NEIGHBOURS,
+    SHUFFLES,
+    TEST_MAX_CUSTOMERS,
+    find_places,
+    group_map_svg,
 )
 from segmentation.slipping import BUYING_LESS, GONE_QUIET, OVERDUE, STATUS_TEXT, customer_days, find_slipping
 
@@ -105,6 +119,7 @@ class ToolApp(FastAPI):
 SMALL_FORM_BYTES = 64 * 1024
 SAMPLE_MAX_ROWS = 200_000  # the sample has 80,372 rows (one per store, day and product group)
 LIST_LIMIT = 25  # customers shown in each list on the slipping-away page
+AREA_LIMIT = 15  # zip areas shown on the map page (the download has every customer)
 
 
 async def small_form(request: Request):
@@ -135,6 +150,12 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
         sample = settings.sample_file.read_bytes()  # read once; shared, never written
     except OSError:
         sample = None  # no sample shipped: the demo button is hidden
+    try:
+        zip_centres = load_zip_centres(settings.zip_centres_file)  # read once; about 34,000 rows
+    except OSError:
+        zip_centres = None  # not shipped: the map page says so instead of failing
+    except ValueError:
+        zip_centres = None  # damaged
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
     common = {
@@ -341,7 +362,47 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
                 request, "There are no groups to check labels against: " + groups.caveats[0].detail, 422
             ), None
         labels, changed = latest_labels(summary.table, mapping)
-        return None, (token, held, mapping, groups, find_misfits(groups, labels, changed))
+        zips = (
+            latest_by_customer(summary.table, mapping["customer"], mapping["zip"], mapping["date"])[0]
+            if mapping.get("zip")
+            else None
+        )
+        return None, (token, held, mapping, groups, find_misfits(groups, labels, changed, zips))
+
+    async def places_result(request: Request):
+        """Read the form, group the customers, judge them and place them. Returns (page, None) on a problem."""
+        page, found = await held_and_mapping(request)
+        if page is not None:
+            return page, None
+        token, held, summary, mapping = found
+        if not mapping.get("zip"):
+            return problem(
+                request,
+                "Putting customers on a map needs a zip code column. Go back to matching the columns and choose one.",
+                422,
+            ), None
+        if zip_centres is None:
+            return problem(
+                request, "The map's zip code data is not available right now. The other answers still work.", 503
+            ), None
+        page, grouped = group_customers(request, summary, mapping)
+        if page is not None:
+            return page, None
+        groups, _ = grouped
+        if groups.k is None:
+            return problem(request, "There are no groups to put on the map: " + groups.caveats[0].detail, 422), None
+        slipping = find_slipping(customer_days(summary.table, mapping))
+        zips, changed = latest_by_customer(summary.table, mapping["customer"], mapping["zip"], mapping["date"])
+        labels = latest_labels(summary.table, mapping)[0] if mapping.get("account_type") else None
+        result = find_places(groups, slipping, zips, zip_centres, labels, changed)
+        if result.placed.empty:
+            return problem(
+                request,
+                "None of the zip codes in the chosen column is a US zip code area, so no customer could be placed. "
+                "Check that the column holds 5-digit US zip codes.",
+                422,
+            ), None
+        return None, (token, held, mapping, groups, result)
 
     def csv_download(content: bytes, name: str) -> Response:
         # Built in memory and sent once; the browser is told not to keep a copy.
@@ -452,6 +513,44 @@ def create_app(settings: S.Settings | None = None, store: MemoryStore | None = N
         _, held, _, _, result = found
         table = downloads.labels_table(result)
         return csv_download(downloads.to_csv_bytes(table), downloads.filename("label-check", None, held.demo))
+
+    @app.post("/places", response_class=HTMLResponse)
+    async def places(request: Request):
+        page, found = await places_result(request)
+        if page is not None:
+            return page
+        token, held, mapping, groups, result = found
+        return render(
+            request,
+            "places.html",
+            private=True,
+            token=token,
+            filename=held.filename,
+            demo=held.demo,
+            mapping=mapping,
+            groups=groups,
+            result=result,
+            maps={name: group_map_svg(result, name) for name in groups.groups.index},
+            areas=result.areas.head(AREA_LIMIT),
+            area_limit=AREA_LIMIT,
+            gathered=GATHERED,
+            no_neighbours=NO_NEIGHBOURS,
+            miles=GATHER_MILES,
+            gathered_p=GATHERED_P,
+            shuffles=SHUFFLES,
+            test_max=TEST_MAX_CUSTOMERS,
+            at_risk=AT_RISK,
+            zip_source=S.ZIP_CENTRES_SOURCE,
+        )
+
+    @app.post("/places.csv")
+    async def places_csv(request: Request):
+        page, found = await places_result(request)
+        if page is not None:
+            return page
+        _, held, _, _, result = found
+        table = downloads.places_table(result)
+        return csv_download(downloads.to_csv_bytes(table), downloads.filename("where-each-group-is", None, held.demo))
 
     @app.post("/forget", response_class=HTMLResponse)
     async def forget(request: Request):

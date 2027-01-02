@@ -20,6 +20,7 @@ import pandas as pd
 
 from segmentation.alike import Alike, firmness
 from segmentation.misfits import VERDICTS, Misfits
+from segmentation.places import Places
 from segmentation.slipping import Slipping
 
 FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
@@ -92,7 +93,7 @@ def labels_table(result: Misfits) -> pd.DataFrame:
     order = {verdict: i for i, verdict in enumerate(VERDICTS)}
     m = result.members.assign(_order=result.members["verdict"].map(order))
     m = m.sort_values(["_order", "spend"], ascending=[True, False])
-    return pd.DataFrame(
+    table = pd.DataFrame(
         {
             "Customer": m.index.astype(str),
             "Label": m["label"].fillna("").to_numpy(),
@@ -103,6 +104,31 @@ def labels_table(result: Misfits) -> pd.DataFrame:
             "Border margin": _round(m["margin"], 3).to_numpy(),
             "Next nearest group": m["runner_up"].to_numpy(),
             "Spend": _round(m["spend"], 2).to_numpy(),
+        }
+    )
+    if result.has_zip:
+        table.insert(1, "Zip code", m["zip"].fillna("").to_numpy())
+    return table
+
+
+def places_table(result: Places) -> pd.DataFrame:
+    """Every customer judged, largest spend first, with their zip code, zip area, position and group."""
+    c = result.customers
+    placed = c["lat"].notna()
+    why = pd.Series("Placed by zip code", index=c.index)
+    why[c["zip"].isna()] = "No zip code"
+    why[c["zip"].notna() & ~placed] = "Not a US zip code area"
+    return pd.DataFrame(
+        {
+            "Customer": c.index.astype(str),
+            "Zip code": c["zip"].fillna("").to_numpy(),
+            "Zip area": c["zip_area"].fillna("").to_numpy(),
+            "Placed": why.to_numpy(),
+            "Latitude": _round(c["lat"], 4).to_numpy(),
+            "Longitude": _round(c["lon"], 4).to_numpy(),
+            "Group": c["group"].fillna("Not grouped").to_numpy(),
+            "Slipping-away status": c["status"].to_numpy(),
+            "Spend, last 12 months": _round(c["spend_12m"], 2).to_numpy(),
         }
     )
 

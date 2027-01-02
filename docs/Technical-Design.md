@@ -1,8 +1,8 @@
 # Technical Design: K-means and Hierarchical Clustering (Customer Segmentation for Distributors)
 
-- **Last updated:** 2026-12-30
-- **Matches code at:** 80b8a7b plus Development Guide Step 39 (2026-12-30): who doesn't fit their label
-- **Template version:** 4
+- **Last updated:** 2027-01-01
+- **Matches code at:** the commit after 18f550c that adds Development Guide Steps 40 and 41 (where each group is; instructions 18 and docs standard 15)
+- **Template version:** 5
 
 ## 1. Overview
 
@@ -48,7 +48,7 @@ How to read it: data flows from left to right. The `segmentation` package is sha
 |---|---|---|---|---|---|
 | `data/raw/wholesale-customers.csv` | Channel, Region, six spend columns | 440 rows | No | git | GitHub (rebuilt from UCI if lost) |
 | `data/raw/iowa_liquor_sales_2025_1262_rows.zip` | invoice line: date, store, category, bottles, dollars | 3,044,689 lines, 653 MB | No (businesses) | The owner's PC only (too big for git) | Re-downloaded from the Iowa Data Hub (data/README.md) |
-| `data/raw/2025_Gaz_zcta_national.zip` | zip code, latitude, longitude | about 33,800 zip codes | No | git | GitHub |
+| `data/raw/2025_Gaz_zcta_national.zip` | zip code, latitude, longitude | 33,791 zip codes; read by the tool at start-up, so it ships with the app | No | git | GitHub |
 | `data/processed/iowa-store-day.csv.gz` | store_no, ordered_on, dollars | one row per store per order day | No | git | GitHub; rebuilt by `build_iowa_tables.py` |
 | `data/processed/iowa-store-category.csv.gz` | store_no, month, category_name, dollars | one row per store, month and category | No | git | As above |
 | `data/processed/iowa-stores.csv` | store_no, name, address, zip, county, order days | 2,243 stores | No (public business addresses) | git | As above |
@@ -67,7 +67,8 @@ How to read it: data flows from left to right. The `segmentation` package is sha
 | `POST /slipping` | Page (small form) | No | Answer: who is slipping away |
 | `POST /alike` | Page (small form) | No | Answer: who buys alike (needs a product column) |
 | `POST /labels` | Page (small form) | No | Answer: who doesn't fit their label (needs a product and a label column; `segmentation/misfits.py`) |
-| `POST /slipping.csv`, `POST /alike.csv`, `POST /labels.csv` | Download (small form) | No | Each answer's full list as a CSV, built in memory from the same result as the page (`app/downloads.py`) |
+| `POST /places` | Page (small form) | No | Answer: where each group is (needs a product and a zip code column; `segmentation/places.py`) |
+| `POST /slipping.csv`, `POST /alike.csv`, `POST /labels.csv`, `POST /places.csv` | Download (small form) | No | Each answer's full list as a CSV, built in memory from the same result as the page (`app/downloads.py`) |
 | `POST /forget` | Page (small form) | No | Deletes the held file at once |
 | `GET /robots.txt`, `GET /health` | Text | No | Lets crawlers read the noindex rule; a health check for the server |
 | `python scripts/build_iowa_tables.py` | Command | — | Builds the three Iowa tables from the download |
@@ -116,6 +117,11 @@ The calculations and choices the notebooks and the tool apply. Every rule has a 
 | BR-28 | A customer's label is the one on their latest dated line that has one; blank labels are ignored; customers with more than one label are counted and the page says so | `segmentation/misfits.py:latest_labels` | `test_misfits.py::test_the_latest_label_is_used_and_changes_are_counted` |
 | BR-29 | The tool checks a label only when at least 10 grouped customers carry it and 80% of them share one group (the notebooks keep BR-8 without the 10) | `segmentation/misfits.py:MIN_LABEL_CUSTOMERS`, `labelcheck.py:expected_groups(min_customers=)` | `test_misfits.py::test_the_rules_for_fits_misfits_and_not_judged` |
 | BR-30 | A grouped customer in another group than its label's typical one does not fit; firmly at a margin of 0.10 or more, "on a border" below | `segmentation/misfits.py:find_misfits` | `test_misfits.py::test_the_rules_for_fits_misfits_and_not_judged`, `test_the_sample_figures_match_notebook_05s_function` |
+| BR-31 | A customer's zip code is the latest on their lines; ZIP+4 and ".0" are dropped and 3- or 4-digit codes padded with leading zeros; anything else is no zip code | `segmentation/places.py:clean_zip`, `columns.py:latest_by_customer` | `test_places.py::test_zip_codes_are_cleaned`, `test_lost_leading_zeros_are_put_back` |
+| BR-32 | A group is "gathered in particular places" when, of the customers within 10 miles of its members, the share in the same group is reached by no more than 5 in 1,000 of 999 shuffles (p <= 0.005); repeated within labels when the file has them | `segmentation/places.py:gathering_test` (notebook 06's test on neighbour pairs) | `test_places.py::test_the_fast_test_gives_notebook_06s_figures`, `test_the_sample_gathering_matches_notebook_06s_function` |
+| BR-33 | The test runs on at most 3,000 customers (a seeded draw) and uses 199 shuffles above a million neighbour pairs; the page says when | `segmentation/places.py:find_places` | `test_places.py` (the sample is under both limits; the caveats are read in code review) |
+| BR-34 | A customer outside the middle 96% of customers widened by a quarter on each side is left off the map and counted | `segmentation/places.py:_extent` | `test_places.py::test_a_customer_far_from_the_rest_is_left_off_the_map_and_counted` |
+| BR-35 | A zip area is the first three digits of the zip code; at risk means overdue or gone quiet | `segmentation/places.py:_areas`, `AT_RISK` | `test_places.py::test_the_download_and_the_zip_areas_add_up` |
 | BR-25 | The project page names IntelliDec LLC in the footer, has no outside scripts, and never overwrites the portfolio's own files | `scripts/build_site.py` | `test_site.py::test_no_personal_details_and_the_footer_names_the_company`, `test_never_touches_the_portfolio_page`, `test_no_external_scripts` |
 
 ## 6. Key design decisions
@@ -133,13 +139,15 @@ The full reasons are in the Decisions table of [the Development Guide](Beginning
 | No JavaScript in the tool's pages | Simple, and the security policy stays strict | 2026-12-19 | — |
 | Guess columns from names and contents; the visitor confirms | Exports name columns many ways | 2026-12-21 | Tool pieces |
 | Judge slipping away as of the last date in the file | An old export would show everyone gone quiet | Development Guide Step 35 | "The web tool's fourth piece" |
+| One small map per group, drawn on the server as SVG, no base map | Colour can only keep three groups apart on a scatter map and the tool finds up to six; one hue per panel works for colour-blind readers and dark mode; no tiles means no outside service and no script | Development Guide Step 40 | "Where each group is" |
+| The gathering test runs on neighbour pairs | Notebook 06's full n x n table would need gigabytes for a large file; pairs give identical figures from the same seed | Development Guide Step 40 | "Where each group is" |
 | The label check needs 10 customers per label, and the sample's labels are guessed from names | Two or three customers in one group are not a pattern; public data has no account type, and a guessed one that the page names as a guess shows the answer working | Development Guide Step 39 | "Who doesn't fit their label" |
 | Downloads are CSV built in memory, with formula cells made plain | Opens anywhere, needs no new package, and nothing of a visitor's is kept; a native Excel file is item 73 | Development Guide Step 38 | "Downloads" |
 | Live tool at `segments.schirko.com`, its own Coolify app | The portfolio is static files | 2026-12-18 | — |
 
 ## 7. Quality
 
-- **Tests:** `python -m pytest -q` from the project folder. 281 pass at the commit above, in Claude's workspace (Python 3.13). The owner's PC (Python 3.14) runs the same suite, which needs no local-only data. Every business rule above names its test.
+- **Tests:** `python -m pytest -q` from the project folder. 296 pass at the commit above, in Claude's workspace (Python 3.13). The owner's PC (Python 3.14) runs the same suite, which needs no local-only data. Every business rule above names its test.
 - **Coding baseline (docs standard 14, 3.20):** adopted 2026-12-27 (Development Guide Step 37).
   - Pre-commit runs Ruff, gitleaks and the notebook check on commit, and the tests on push.
   - The Ruff rule set is in `pyproject.toml`; tools are in `requirements-dev.txt`; dependencies are pinned in `requirements.txt`.
@@ -164,8 +172,8 @@ The full reasons are in the Decisions table of [the Development Guide](Beginning
 - Not deployed yet: Dockerfile, Coolify app and checks on the live address (tasks 74, 78, 80, 81).
 - No rate limit on uploads and the sample (task 71).
 - Each answer page re-reads the whole held file (task 94).
-- One answer page still to build: where each group is (task 97).
-- The label page doesn't yet show each customer's place beside it, as Tool-Design page 7 asks (task 106, after task 97 adds places).
+- The map page doesn't test whether customers slipping away are gathered (notebook 06 step 6 found they mostly aren't); task 107.
+- Zip areas stand in for territories; a visitor's own territory column isn't read yet (task 108).
 - Excel files aren't accepted (task 73).
 
 ### Code reviews

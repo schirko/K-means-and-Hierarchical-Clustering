@@ -3,10 +3,10 @@
 ## Current Status
 
 - **Status:** In Progress
-- **Updated:** 2026-12-30
-- **Summary:** The tool uploads a file (or tries a built-in sample with product groups), matches its columns, checks it and answers who is slipping away, who buys alike and who doesn't fit their label, with each list downloadable, keeping the file in memory only; the map answer follows.
-- **Docs standard:** 14 (partial, see 75)
-- **Instructions:** 17
+- **Updated:** 2027-01-01
+- **Summary:** The tool uploads a file (or tries a built-in sample with product groups), matches its columns, checks it and gives all four answers (who is slipping away, who buys alike, who doesn't fit their label, where each group is), each downloadable, keeping the file in memory only; deployment is next.
+- **Docs standard:** 15 (partial, see 75 and 109)
+- **Instructions:** 18
 - **Security checklist:** 3
 
 | # | Milestone | Status | Target date | Done date |

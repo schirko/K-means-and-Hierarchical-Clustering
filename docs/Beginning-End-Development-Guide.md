@@ -1314,6 +1314,79 @@ Against the notebook's groups: 99.6% of the 2,083 stores in common are placed th
 - Full suite: 281 passed. Ruff reports nothing.
 - **Looked at:** the page in a headless Chrome at 1200 and 390 pixels. **The first look found a bug**: the label table said "Checked? Yes" for every label, including liquor stores at 49%. The counts were right; the template tested a pandas empty value (NaN), which Jinja treats as true. Fixed to test the reason, with a test on that column, and a new rule in the Learning Guide.
 
+### Step 40 — The fourth answer: where each group is (2026-12-30, items 97 and 106)
+
+**Why.** Question 4 of the tool's brief. A distributor's work is organised by place (territories, routes, warehouses), so "217 customers buy mostly tequila and brandy" becomes useful when it is followed by "and most of them are in six cities". Notebook 06 built and tested the method on Iowa; this step puts it in the tool.
+
+**What was built.**
+
+| File | Change |
+|---|---|
+| `segmentation/places.py` | New. `clean_zip()` (ZIP+4 and ".0" dropped, lost leading zeros padded); `neighbour_pairs()` (every pair of customers within 10 miles, in chunks); `gathering_test()` (notebook 06's shuffle test on those pairs, the same shuffles from the same seed); `find_places()` (places every customer judged on "Who is slipping away", counts those not placed, leaves far-off ones off the map, runs the test, within labels too when the file has them, and builds the zip-area table); `group_map_svg()` (one map per group, drawn as SVG) |
+| `segmentation/columns.py` | `latest_by_customer()`: each customer's latest value of a column. The label check now uses it too |
+| `segmentation/misfits.py` | Takes each customer's zip code when the file has one (item 106) |
+| `app/settings.py` | `ZIP_CENTRES_FILE`: the Census zip code centres, read once at start-up |
+| `app/main.py` | `places_result()`, `POST /places`, `POST /places.csv`; 422 pages for a missing zip or product column and for a column with no US zip codes, a 503 page if the Census file is missing (the other answers keep working); the label page passes zip codes |
+| `app/downloads.py` | `places_table()`; the label download gains a Zip code column when the file has one |
+| `app/templates/places.html` | New page: the placed count, the download, the maps, the gathering table, the zip-area table (15 largest), and "How sure is this?" with notebook 06's Iowa figures |
+| `app/templates/labels.html` | Zip code beside each misfit, with a note why |
+| `app/templates/checked.html` | **Where is each group?** button, greyed out without a product and a zip code column; the "still being built" note removed |
+| `app/templates/_sample_credit.html` | Says the store type was added, guessed from the names |
+| `app/static/app.css` | The map grid, map colours (the page's accent and muted colours, so dark mode follows), the gathered tag |
+| `tests/test_places.py` | New, 15 tests (below) |
+
+**Decisions.**
+- **One map per group, not one map in many colours.** By the colour guidance used for charts here, a scatter map keeps groups apart by colour for every reader only up to three; the tool finds up to six. Each panel shows one group in the accent colour over everyone else in pale grey, so colour never has to carry which group is which.
+- **No base map, drawn on the server.** Map tiles would mean an outside service and a script. The customers trace the region, as in notebook 06. Hover titles are SVG `<title>` elements, which work without a script. The maps can't be zoomed; the page says so.
+- **The test on neighbour pairs.** Notebook 06's function holds a table of every customer against every other, gigabytes for a large file. Listing only the pairs within 10 miles gives identical figures (tested on random points and on the sample). At most 3,000 customers are tested, and 199 shuffles are used above a million neighbour pairs; the page says when either applies.
+- **"Gathered" at p <= 0.005,** the Tool-Design wording "no more than a few shuffles in a thousand".
+- **Zip areas stand in for territories.** The first three digits of a zip code are the Postal Service's regions of a few counties. A visitor's own territory column is item 108.
+- **A customer far from the rest is left off the map,** outside the middle 96% of customers widened by a quarter on each side, and counted; it still counts in the tables.
+- **The Census file now ships with the app.** Item 74 (deployment) and Pre-Launch-Checklist row 17 say so.
+- **Not built:** notebook 06's test of whether customers slipping away are gathered (item 107).
+
+**How it was checked.**
+- `tests/test_places.py`, 15 tests:
+  - zip codes cleaned (ZIP+4, ".0", 4- and 3-digit codes, junk);
+  - neighbour pairs equal notebook 06's table on 150 random points, across several chunks;
+  - the pairs test gives exactly notebook 06's figures, plainly and within labels;
+  - **the sample:** 276 of 278 grouped stores placed (the 2 others have post-office zip codes, 52303 and 52733, checked in the raw file); tequila-and-brandy buyers gathered at 32% against 14% by chance and 18% within store types; the other two groups not gathered. Notebook 06's own function, run on the download, gives the same figures;
+  - each map draws one circle per zip code of its group, and the page has no script;
+  - the download has all 300 customers (298 placed), and the top zip area's customers, spend, at-risk count and spend at risk add up from its rows;
+  - the label page shows each misfit's zip code, and doesn't when no zip column is chosen;
+  - the refusals: missing zip or product column (422), an expired token (410), a GET (405), a column of UK postcodes (422), a missing Census file (503, with the other answers still working);
+  - an Anchorage customer among Iowa ones is left off the map and counted; Boston codes saved as 2134 come back as 02134;
+  - the Census file is the documented one (33,791 zip codes, 952,026 bytes).
+- Full suite: 296 passed. Ruff reports nothing.
+- **Looked at:** the page in a headless Chrome at 1200 and 390 pixels. The first look showed the maps using two thirds of their frame (the margin for spotting far-off customers was also the drawing margin); fixed. A test then found "10.0" customers in the zip-area table (reading a table row by row turns whole numbers into decimals when the row has some); fixed, with a rule in the Learning Guide.
+- **Python 3.13 and 3.14.** Ruff, set for Python 3.14, rewrote `except (OSError, ValueError):` in 3.14's new form without brackets, which Python 3.13 can't read. The two are now separate `except` lines, which both read.
+
+### Step 41 — Instructions 18 and docs standard 15 adopted (2027-01-01)
+
+**Why.** IntelliDec Desk's letter of 2026-12-31: the owner put instructions version 18 in the project's instructions, which bring docs standard 15, coding baseline 15 and Technical-Design template 5.
+
+**What changed, and what it meant here.**
+
+| Change | Here |
+|---|---|
+| Notebooks' first cell prints a label from `.env`, never the computer's name (standard 3.14) | All six notebooks' first cell now reads `RUN_LABEL` from the project's `.env`, looking in the notebook's folder and its parents, and prints "unlabelled" when there is none. Its old output, which named the computer, was cleared; the owner re-runs all six (item 109). Tested: "unlabelled" with no `.env`, the label found from a subfolder, quotes stripped; only the first cell of each notebook changed; the notebook check passes |
+| Ruff's `target-version` is the **oldest** Python the code must run on (baseline 15) | `py314` became `py313`: the code runs on the owner's 3.14 and Claude's workspace's 3.13, and Ruff no longer writes 3.14-only syntax (the problem found in Step 40). The server image may use either (item 74) |
+| `pip-audit` on `requirements-dev.txt` too (baseline 15) | Added to the monthly routine in the Training Guide |
+| Commit a notebook only after it has run; nbconvert for long runs (baseline 7, standard 3.14) | Training Guide: the nbconvert line for all six, and the rule. Learning Guide rule added |
+| Ruff also formats Python blocks inside `.md` files (baseline 15) | Kept (the default). This project's documents hold PowerShell and text blocks, which Ruff leaves alone |
+| The `Copy-Item` line for `.pre-commit-config.yaml` (baseline 15) | Answers Desk item 105, closed |
+| Technical-Design template 5 | Header updated; section 7 already says which machine the test count comes from |
+| Helpers and local models may be used without asking; one job on the graphics card at a time | No change to files: the project uses no local model |
+| Code reviews after a change to personal data, and before a public release | Item 110: ask for one before deployment, because items 92, 96 and 97 changed what the tool reads from visitors' files |
+| Keep local copies of the Claude project's .md files in `docs\claude-project-files\` | The Claude project has no files (checked 2027-01-01), so no folder was made; Desk item 112 asks whether that is right |
+| The portfolio may show the owner's name and photo, never the personal email; the separate personal domain once planned for it is dropped | No change: the project's documents don't mention that domain, and the project page on the portfolio is the portfolio project's |
+| Disaster-Recovery for hosted projects or those depending on outside services; server rules only where there's a server | No change: Disaster-Recovery.md already exists (GitHub now, the server at item 74) |
+| Holding pages, Study maps, Project-Guide.md, models in the Tech stack, a project hosted on another's site | Don't apply here |
+
+**Feedback for the Desk:** items 111 (what the first cell prints with no `RUN_LABEL`), 112 (the claude-project-files folder when there are no files) and 113 (whether business customer lists count as personal data for a code review).
+
+**How it was checked.** The full test suite, Ruff and the notebook check after the changes; the label cell run in a temporary folder with and without a `.env`; every notebook compared with GitHub, with only its first cell changed.
+
 ## How each change is checked
 
 Each change log row matches a Step above, and that Step records what was run, opened or compared. Rows for document-only changes were checked by re-reading the changed document.
@@ -1370,6 +1443,8 @@ Each change log row matches a Step above, and that Step records what was run, op
 | 2026-12-28 | The first push under the coding baseline was stopped by the push check: `test_the_sample_file_ships_with_the_app` compared the sample's raw bytes with a header ending in LF, but git on the owner's PC (which converts line endings) had restored the file with CRLF while running the commit checks. The test now compares the header line, so either line ending passes; the app reads both the same | The failing test reproduced with a CRLF copy of the sample in Claude's workspace, then passed with the fix; full suite 255 passed |
 | 2026-12-30 | Downloads: each answer's full list as a CSV, with formula cells made plain (Step 38); item 92 closed; items 24 and 102 closed (done 2026-12-28) | 269 tests (14 new); both pages looked at |
 | 2026-12-30 | The third answer, who doesn't fit their label (Step 39), with its download; the sample gains a Store Type guessed from names; item 96 closed, item 106 added | 281 tests (12 new); the page looked at, and a template bug found and fixed |
+| 2026-12-30 | The fourth answer, where each group is (Step 40): a map per group, the gathering test, zip areas, and its download; zip codes on the label page; items 97 and 106 closed, 107 and 108 added | 296 tests (15 new); the page looked at, two display bugs fixed |
+| 2027-01-01 | Instructions 18 and docs standard 15 adopted (Step 41): notebook run labels from `.env`, Ruff's target Python 3.13, pip-audit on the tools too, template 5; item 105 closed; items 109 to 113 added | Full suite, Ruff and the notebook check; the label cell tested with and without `.env` |
 
 ---
 IntelliDec LLC

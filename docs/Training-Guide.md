@@ -169,13 +169,27 @@ git push
 
 How to tell it worked:
 - No cell shows a red error.
-- The first code cell prints `Ran on <this PC's name> with Python 3.14... on <today>`: the saved results now show where they came from.
+- The first code cell prints `Ran on project PC with Python 3.14... on <today>`: the saved results now show where they came from. The label is the `RUN_LABEL` line in the project's `.env`, never the computer's name (docs standard 3.14: on Windows it can hold the owner's name, and notebooks are published). If it prints `Ran on unlabelled`, the `.env` has no `RUN_LABEL` line: add one (below) and run again.
 - Notebook 1: Step 1 prints `Check against UCI's published figures: PASSED`, and six charts appear (two explaining the methods on made-up shops, then two sets of six histograms, a bar chart and a correlation grid).
 - Notebook 2: Step 1 prints `Number of groups the gap statistic rule picks: 2`, Step 2 lists 252 and 188 customers, and four charts appear (a panel of four, a scatter of dots, a tree and a stacked bar chart). Step 1 takes the longest, up to a minute, because it clusters the data several hundred times.
 - Notebook 3: Step 0 prints `Stores: 2,243` and `Dollars: 424,814,286`, three charts appear (monthly sales, how often stores order, and what each group did next), and several tables follow. It runs in a few seconds.
 - Notebook 4: Step 1 prints `Stores grouped: 2,085`, Step 2 prints `Number of groups the gap statistic rule picks: None` (that is expected and explained in the notebook), and Step 3 lists groups of 1,075, 793 and 217 stores. Two charts appear. Step 2 takes the longest, a minute or two.
 - Notebook 5: Step 0 lists groups of 1,075, 793 and 217, Step 1 prints `Stores with a margin under 0.10: 242 of 2,085`, and Step 3 prints `Do not fit: 175 (12%), of which firm: 132`. One chart appears. It runs in a few seconds.
 - Notebook 6: Step 1 prints `placed by zip code    2,237` and `Placed stores that fall inside Iowa's bounds: 2,242 of 2,242`, and Step 4 prints `hold 142 of 217 of them (65%)`. Three charts appear. Steps 3 and 6 shuffle labels 999 times, so allow up to a minute.
+
+**The run label, once per PC.** In the project folder, this adds `RUN_LABEL=project PC` to `.env` if it isn't there yet (`.env` is git-ignored and may hold other settings, which it leaves alone):
+
+```powershell
+if (-not (Test-Path .env) -or -not (Select-String -Path .env -Pattern '^RUN_LABEL=' -Quiet)) { Add-Content .env 'RUN_LABEL=project PC' }
+```
+
+**From the terminal instead of PyCharm** (for a long run, or when Run All can't): this runs all six in order in fresh kernels and saves their results in place, about two minutes:
+
+```powershell
+.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace notebooks\01-explore-and-prepare.ipynb notebooks\02-cluster-the-customers.ipynb notebooks\03-customers-slipping-away.ipynb notebooks\04-customers-who-buy-alike.ipynb notebooks\05-customers-who-do-not-fit-their-label.ipynb notebooks\06-where-each-group-is.ipynb
+```
+
+**Commit a notebook only after it has run** (coding baseline 7): its saved results are then the real ones.
 
 If a cell fails with `ModuleNotFoundError`, the notebook is not using the `.venv` interpreter. Check Settings > Project > Python Interpreter, then restart the notebook's kernel.
 
@@ -187,7 +201,7 @@ Recurring jobs. Each one done is logged in the Development Guide's change log.
 
 | How often | Job | How |
 |---|---|---|
-| Monthly | The coding baseline's routine: the vulnerability scan and the notebook re-run | `python -m pip_audit -r requirements.txt`, then `python baseline\rerun_notebooks.py` (about two minutes; the committed notebooks are not changed). Each problem becomes a task |
+| Monthly | The coding baseline's routine: the vulnerability scan and the notebook re-run | `python -m pip_audit -r requirements.txt`, `python -m pip_audit -r requirements-dev.txt` (the tools need checking too, baseline 15), then `python baseline\rerun_notebooks.py` (about two minutes; the committed notebooks are not changed). Each problem becomes a task |
 | Monthly | Check for package updates and security fixes | `pip list --outdated`; update one package at a time in `requirements.txt`, run the full test suite, and re-run the notebooks if a numerical package changed |
 | Monthly | Act on what the vulnerability scan found | Fix, or record the reason in Security.md (S21) |
 | Monthly | Confirm the repository still restores | Clone it into an empty folder and run the tests (Disaster-Recovery.md, Restore tests) |

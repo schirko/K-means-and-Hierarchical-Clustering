@@ -31,8 +31,9 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from .alike import BORDER_AT, Alike
-from .columns import parse_dates
+from .columns import latest_by_customer
 from .labelcheck import expected_groups
+from .places import clean_zip
 from .slipping import Caveat
 
 MIN_SHARE = 0.80  # notebook 05: a label is consistent when 80% of its customers share a group
@@ -56,6 +57,7 @@ class Misfits:
     members: pd.DataFrame  # one row per grouped customer: label, group, expected, verdict, margin, runner_up, spend
     counts: dict[str, int]  # customers per verdict, in VERDICTS order
     changed_label: int = 0  # customers with more than one label in the file
+    has_zip: bool = False  # the file has a zip code column, shown beside each customer
     caveats: list[Caveat] = field(default_factory=list)
 
     def with_verdict(self, verdict: str) -> pd.DataFrame:
@@ -67,22 +69,16 @@ def latest_labels(table: pd.DataFrame, mapping: dict[str, str | None]) -> tuple[
 
     Lines with no readable date still count when a customer has no dated line with a label.
     """
-    customer = table[mapping["customer"]].astype(str).str.strip()
-    label = table[mapping["account_type"]].astype(str).str.strip()
-    label = label.where(~label.str.lower().isin(["", "nan", "none", "null"]))
-    dates, _ = parse_dates(table[mapping["date"]])
-    lines = pd.DataFrame({"customer": customer, "label": label, "day": dates})
-    lines = lines[(lines["customer"] != "") & lines["label"].notna()]
-    if lines.empty:
-        return pd.Series(dtype=object, name="label"), 0
-    changed = int((lines.groupby("customer")["label"].nunique() > 1).sum())
-    # Latest dated line wins; undated lines sort first, so they only decide when nothing is dated.
-    lines = lines.assign(order=range(len(lines))).sort_values(["day", "order"], na_position="first")
-    return lines.groupby("customer")["label"].last().rename("label"), changed
+    labels, changed = latest_by_customer(table, mapping["customer"], mapping["account_type"], mapping["date"])
+    return labels.rename("label"), changed
 
 
-def find_misfits(groups: Alike, labels: pd.Series, changed_label: int = 0) -> Misfits:
-    """Compare each grouped customer's group with the one expected for its label."""
+def find_misfits(groups: Alike, labels: pd.Series, changed_label: int = 0, zips: pd.Series | None = None) -> Misfits:
+    """Compare each grouped customer's group with the one expected for its label.
+
+    ``zips`` (optional) is each customer's zip code, shown beside them: notebook 06 found that a customer who
+    doesn't fit its label often buys like the customers around it.
+    """
     members = groups.members[["group", "runner_up", "margin", "spend"]].copy()
     members["label"] = labels.reindex(members.index)
     labelled = members[members["label"].notna()]
@@ -102,10 +98,11 @@ def find_misfits(groups: Alike, labels: pd.Series, changed_label: int = 0) -> Mi
     differs = judged & (members["group"] != members["expected"])
     members.loc[differs & (members["margin"] >= BORDER_AT), "verdict"] = MISFIT
     members.loc[differs & (members["margin"] < BORDER_AT), "verdict"] = MISFIT_BORDER
-    members = members[["label", "group", "expected", "verdict", "margin", "runner_up", "spend"]]
+    members["zip"] = clean_zip(zips.reindex(members.index).fillna("")) if zips is not None else None
+    members = members[["label", "group", "expected", "verdict", "margin", "runner_up", "spend", "zip"]]
 
     counts = {v: int((members["verdict"] == v).sum()) for v in VERDICTS}
-    result = Misfits(len(members), table, members, counts, changed_label)
+    result = Misfits(len(members), table, members, counts, changed_label, has_zip=zips is not None)
     result.caveats = _caveats(result)
     return result
 

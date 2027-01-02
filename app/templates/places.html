@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block page_title %}Where each group is · {{ title }}{% endblock %}
+{% block content %}
+<h1>Where each group is</h1>
+<p class="lede">{% if demo %}The sample file{% else %}{{ filename }}{% endif %}: each customer placed at the centre of
+their zip code, from the <b>{{ mapping.zip }}</b> column, and the {{ groups.k }} groups from "Who buys alike" shown one
+map each. A distributor's work is organised by place, so the question is whether a kind of buyer is spread out or
+gathered in particular towns.</p>
+
+{% set placed = result.placed | length %}{% set grouped = result.grouped | length %}
+<div class="fit"><table class="facts statuses">
+<thead><tr><th>Grouped customers</th><th class="num">Number</th></tr></thead>
+<tbody>
+<tr><th>Placed by zip code</th><td class="num">{{ "{:,}".format(placed) }}</td></tr>
+{% if result.unknown_zip %}<tr><th>Zip code not a US zip area</th><td class="num">{{ "{:,}".format(result.unknown_zip) }}</td></tr>{% endif %}
+{% if result.no_zip %}<tr><th>No zip code</th><td class="num">{{ "{:,}".format(result.no_zip) }}</td></tr>{% endif %}
+</tbody></table></div>
+<p class="note">Positions are zip code centres from the {{ zip_source }}, a public file that ships with the tool: no
+address is sent anywhere to be looked up. A typical zip code outside a city covers about 70 square miles, so a
+customer can be about 5 miles from where the map puts it. Good for towns and territories, not for streets.</p>
+{% set download_action = "/places.csv" %}{% set download_label = "Download all " ~ "{:,}".format(result.customers | length) ~ " customers with their places" %}
+{% include "_download.html" %}
+
+{% if result.caveats %}
+<h2>Read this first</h2>
+<ul class="findings">{% for x in result.caveats %}<li class="warning"><b>{{ x.title }}</b><br>{{ x.detail }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>One map per group</h2>
+<p class="hint">Each map shows one group in colour; all other customers are pale, for reference. One circle per zip
+code, larger where more of the group's customers share it. There is no map underneath: the customers trace your
+region themselves. Hover over a circle for its zip code. The maps can't be zoomed, because the page runs no scripts.</p>
+<div class="maps">
+{% for name, row in groups.groups.iterrows() %}
+{% set g = result.gathering.loc[name] if result.gathering is not none and name in result.gathering.index else none %}
+<figure class="map-card">
+<figcaption><b>{{ name }}</b> · {{ "{:,}".format((result.placed.group == name) | sum) }} placed
+{% if g is not none %}<br><span class="{% if g.verdict == gathered %}tag gathered{% else %}tag{% endif %}">{{ g.verdict }}</span>{% endif %}</figcaption>
+{{ maps[name] | safe }}
+</figure>
+{% endfor %}
+</div>
+
+{% if result.gathering is not none %}
+{% set t = result.gathering %}
+<h2>Is each group gathered in places?</h2>
+<p>For each group: of the customers within {{ "{:g}".format(miles) }} miles of its members, the share in the same group,
+against the same figure when the groups are shuffled among the customers {{ "{:,}".format(shuffles) }} times, leaving
+everyone where they are. If a group were scattered at random, the two would be about the same.</p>
+<div class="scroll"><table class="preview">
+<thead><tr><th>Group</th><th class="num">Neighbours in the same group</th><th class="num">By chance</th>
+{% if result.by_label %}<th class="num">By chance, same label</th>{% endif %}<th>Verdict</th></tr></thead>
+<tbody>{% for name, r in t.iterrows() %}
+<tr><td>{{ name }}</td>
+<td class="num">{% if r.verdict == no_neighbours %}—{% else %}{{ "{:.0%}".format(r.observed) }}{% endif %}</td>
+<td class="num">{% if r.verdict == no_neighbours %}—{% else %}{{ "{:.0%}".format(r.by_chance) }}{% endif %}</td>
+{% if result.by_label %}<td class="num">{% if r.verdict == no_neighbours %}—{% else %}{{ "{:.0%}".format(r.by_chance_same_label) }}{% endif %}</td>{% endif %}
+<td>{{ r.verdict }}{% if result.by_label and r.verdict == gathered %}{% if r.verdict_same_label == gathered %}, and not explained by the label{% else %}, but the label may explain it{% endif %}{% endif %}</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="hint">A group is called <b>gathered</b> only when no more than {{ "{:g}".format(gathered_p * 1000) }} shuffles in 1,000
+reach its real figure.{% if result.by_label %} <b>By chance, same label</b> repeats the shuffles only among customers
+with the same <b>{{ mapping.account_type }}</b>: if a group is still gathered then, it isn't just following where that
+kind of business is found.{% endif %} "Too spread out to test" means its customers have no one within {{ "{:g}".format(miles) }} miles.</p>
+{% endif %}
+
+{% if areas | length %}
+<h2>By zip area</h2>
+<div class="scroll"><table class="preview">
+<thead><tr><th>Zip area</th><th class="num">Customers</th><th class="num">Spend, 12 months</th>
+{% for name in groups.groups.index %}<th class="num">{{ name }}</th>{% endfor %}
+<th class="num">At risk</th><th class="num">Spend at risk</th></tr></thead>
+<tbody>{% for area, a in areas.iterrows() %}
+<tr><td>{{ area }}xx</td><td class="num">{{ "{:,.0f}".format(a.customers) }}</td><td class="num">{{ "{:,.0f}".format(a.spend_12m) }}</td>
+{% for name in groups.groups.index %}<td class="num">{% if a.grouped %}{{ "{:.0%}".format(a[name]) }}{% else %}—{% endif %}</td>{% endfor %}
+<td class="num">{{ "{:,.0f}".format(a.at_risk) }}</td><td class="num">{{ "{:,.0f}".format(a.spend_at_risk) }}</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="hint">A zip area is the first three digits of the zip code: the Postal Service's region of a few counties,
+standing in for a sales territory. The group columns are the mix of buyers among the area's grouped customers and add
+up to 100%. <b>At risk</b> counts customers who are {{ at_risk | join(" or ") | lower }} on "Who is slipping away", with
+their 12-month spend.{% if result.areas | length > area_limit %} The {{ area_limit }} areas with the most spend are shown,
+of {{ "{:,}".format(result.areas | length) }}; the download has every customer with their zip area.{% endif %}</p>
+{% endif %}
+
+<h2>How sure is this?</h2>
+<ul>
+<li><b>Places are approximate</b>: zip code centres, right to about 5 miles outside cities.</li>
+<li><b>The test is fair to chance</b>: it compares the real map with {{ "{:,}".format(shuffles) }} shuffled ones{% if result.tested < placed %}, on {{ "{:,}".format(result.tested) }} customers drawn at random (it runs on at most {{ "{:,}".format(test_max) }}){% endif %}.</li>
+<li><b>In the Iowa test</b> (2,242 stores placed), one group, the tequila-and-brandy buyers, was strongly gathered: within 5
+miles, 32% of their neighbours were in the same group against 10% by chance, and the kind of business did not explain it.
+Six cities held 65% of them. Customers slipping away, by contrast, were spread across the state.</li>
+</ul>
+
+<form class="answer" action="/check" method="post">
+{% include "_carry.html" %}
+<button type="submit" class="secondary">Back to the file check</button>
+</form>
+{% if demo %}{% include "_sample_credit.html" %}{% endif %}
+{% include "_forget.html" %}
+{% endblock %}

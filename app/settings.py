@@ -20,6 +20,9 @@ CODE_URL = "https://github.com/schirko/K-means-and-Hierarchical-Clustering"
 # It ships with the app and is read once at start-up; it is not a visitor's file.
 SAMPLE_FILE = Path(__file__).resolve().parents[1] / "data" / "sample" / "iowa-sample-sales.csv"
 SAMPLE_NAME = "iowa-sample-sales.csv"
+# The Census Bureau's zip code centres (public domain), for "Where each group is". Shipped with the app, read once.
+ZIP_CENTRES_FILE = Path(__file__).resolve().parents[1] / "data" / "raw" / "2025_Gaz_zcta_national.zip"
+ZIP_CENTRES_SOURCE = "U.S. Census Bureau, 2025 Gazetteer Files (ZIP Code Tabulation Areas)"
 SAMPLE_SOURCE = "Iowa Liquor Sales 2025, Iowa Department of Revenue"
 SAMPLE_SOURCE_URL = "https://data.iowa.gov/catalog/dataset/1262"
 SAMPLE_LICENCE = "CC BY 4.0"
@@ -33,6 +36,7 @@ class Settings:
     hold_minutes: float = 30.0  # how long an idle file stays in memory
     max_held_mb: float = 300.0  # all visitors' files together
     sample_file: Path = SAMPLE_FILE  # the demonstration's file (tests may point elsewhere)
+    zip_centres_file: Path = ZIP_CENTRES_FILE  # zip code centres for the map (tests may point elsewhere)
 
     @property
     def max_upload_bytes(self) -> int:

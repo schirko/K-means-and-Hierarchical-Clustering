@@ -22,6 +22,7 @@ Checks to finish before the live tool goes public at segments.schirko.com (Miles
 | 14 | All documents are current and agree with each other | Read them together | — |
 | 15 | Disaster-Recovery.md covers every outside service in use | Compare with Coolify and DNS | — |
 | 16 | Security.md open checks are closed or accepted | Security.md | — |
+| 17 | The app ships with its two data files: the sample (`data\sample\iowa-sample-sales.csv`) and the Census zip code centres (`data\raw\2025_Gaz_zcta_national.zip`) | On the live address: **Try the sample** works, and **Where is each group?** shows maps, not "zip code data is not available" | — |
 
 ---
 IntelliDec LLC

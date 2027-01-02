@@ -151,6 +151,29 @@ def parse_dates(values: pd.Series) -> tuple[pd.Series, str | None]:
     return best, (best_fmt if best_n > 0 else None)
 
 
+_BLANKS = ("", "nan", "none", "null")
+
+
+def latest_by_customer(table: pd.DataFrame, customer: str, column: str, date: str) -> tuple[pd.Series, int]:
+    """Each customer's value of ``column`` from their latest dated line that has one, and how many have more than one.
+
+    Used for a customer's label and zip code, which an export repeats on every line and which can change
+    (an account re-classed, a store moved): the latest is the one the business uses now. Blank values are ignored.
+    Undated lines only decide when a customer has no dated line with a value.
+    """
+    who = table[customer].astype(str).str.strip()
+    value = table[column].astype(str).str.strip()
+    value = value.where(~value.str.lower().isin(_BLANKS))
+    dates, _ = parse_dates(table[date])
+    lines = pd.DataFrame({"customer": who, "value": value, "day": dates})
+    lines = lines[(lines["customer"] != "") & lines["value"].notna()]
+    if lines.empty:
+        return pd.Series(dtype=object), 0
+    changed = int((lines.groupby("customer")["value"].nunique() > 1).sum())
+    lines = lines.assign(order=range(len(lines))).sort_values(["day", "order"], na_position="first")
+    return lines.groupby("customer")["value"].last(), changed
+
+
 _AMOUNT_CLEAN = re.compile(r"[\s$€£]")
 
 

@@ -72,7 +72,7 @@ Derived from Iowa Liquor Sales, Iowa Department of Revenue, CC BY 4.0.
 
 **What it is.** The Census Bureau's 2025 gazetteer file for ZIP Code Tabulation Areas: one row per zip code area in the United States (33,791 of them) with the latitude and longitude of its centre and its land area.
 
-**Why it is needed.** The Iowa file has each store's zip code and no coordinates. This file turns a zip code into a point on a map, and works for any US business. Notebook 6 uses it.
+**Why it is needed.** The Iowa file has each store's zip code and no coordinates. This file turns a zip code into a point on a map, and works for any US business. Notebook 6 uses it, and since 2026-12-30 the tool does too: "Where is each group?" reads it once when the app starts (`app/settings.py: ZIP_CENTRES_FILE`), so **it must ship with the app** (in the Docker image, item 74). Without it, only that page stops working, and it says so.
 
 **Source.** U.S. Census Bureau, Gazetteer Files, downloaded 2026-12-14 from
 https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/
@@ -86,7 +86,7 @@ SHA-256: `51516a4283bab5cd2376eec75609ddc4b363a18297e8adeeaac7b03cf7c84dbe`
 
 **Checked.** Every code is 5 digits and appears once; every latitude and longitude is in range; 2,237 of 2,243 Iowa stores match a code, and all of them fall inside Iowa.
 
-**In the repository?** Yes. It is small and free to share, and having it lets notebook 6 run from a fresh clone.
+**In the repository?** Yes. It is small and free to share, and having it lets notebook 6 and the tool run from a fresh clone. A test checks its row count and size, so a replaced file is noticed.
 
 ## sample/iowa-sample-sales.csv
 

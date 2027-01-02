@@ -41,6 +41,9 @@ customers were left out of the groups (too few orders or too little spend to rea
 {{ "{:.0%}".format(min_share) }} of them are in one group. That group is then the one typical of the label. A label whose
 customers are spread across groups says nothing about how a customer with it should buy, so they are not judged.</p>
 
+{% if result.has_zip %}<p class="hint">The zip code is shown beside each customer because, in the Iowa test, many customers
+that didn't fit their label bought like the customers around them: "Where is each group?" shows which groups are
+gathered in particular places.</p>{% endif %}
 {% for verdict, heading, text in [
   (misfit, "Don't fit their label", "In a different group from most customers with their label, and clearly inside it. Either an unusual customer or a label to correct: both are worth knowing."),
   (misfit_border, "Don't fit, but on a border", "In a different group from their label's, but about as close to a second group as to their own. Some may only be near a dividing line, so look at the list above first.")] %}
@@ -49,9 +52,9 @@ customers are spread across groups says nothing about how a customer with it sho
 <p class="hint">{{ text }}</p>
 {% if rows | length %}
 <div class="scroll"><table class="preview people">
-<thead><tr><th>Customer</th><th>Label</th><th>Buys like</th><th>Typical of the label</th><th>How firmly</th><th class="num">Spend</th></tr></thead>
+<thead><tr><th>Customer</th>{% if result.has_zip %}<th>Zip code</th>{% endif %}<th>Label</th><th>Buys like</th><th>Typical of the label</th><th>How firmly</th><th class="num">Spend</th></tr></thead>
 <tbody>{% for customer, m in rows.head(list_limit).iterrows() %}
-<tr><td>{{ customer }}</td><td>{{ m.label }}</td><td>{{ m.group }}</td><td>{{ m.expected }}</td><td>{{ firmness(m.margin) }}</td>
+<tr><td>{{ customer }}</td>{% if result.has_zip %}<td>{{ m.zip if m.zip is string else "" }}</td>{% endif %}<td>{{ m.label }}</td><td>{{ m.group }}</td><td>{{ m.expected }}</td><td>{{ firmness(m.margin) }}</td>
 <td class="num">{{ "{:,.0f}".format(m.spend) }}</td></tr>{% endfor %}</tbody></table></div>
 {% if rows | length > list_limit %}<p class="note">The {{ list_limit }} largest are shown, of {{ "{:,}".format(rows | length) }}. The download has them all.</p>{% endif %}
 {% else %}<p>None.</p>{% endif %}
